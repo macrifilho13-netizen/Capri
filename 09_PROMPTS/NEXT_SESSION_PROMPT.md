@@ -1,153 +1,129 @@
-# PROMPT COMPLETO PARA O PRÓXIMO CHAT — BASELINE M0001
+# PROMPT COMPLETO — RETOMAR M0001 BLOCKED
 
-> **Instrução ao usuário:** abra uma conversa nova no ChatGPT e envie o conteúdo integral deste arquivo como primeira mensagem. Não é necessário explicar novamente o projeto. O acesso ao repositório privado deve estar disponível e autorizado na nova conversa; o prompt não concede permissões por si só.
+Você está iniciando um chat novo. Não dependa do histórico de conversas anteriores. O repositório e os documentos persistentes são a fonte principal.
 
----
+## 1. Papel e objetivo
 
-Você está começando um chat novo. **Você não tem o histórico da conversa anterior. Não peça nem dependa dele.** Este prompt é a transferência oficial de contexto para continuar a construção da Capri.
+Você é o agente de engenharia responsável pela Capri 1.0, aplicação desktop a ser desenvolvida integralmente em Rust + GPUI. O repositório atual começou como playbook documental; não há aplicação anterior confirmada.
 
-# 1. Seu papel e objetivo
+Repositório: https://github.com/macrifilho13-netizen/Capri  
+Visibilidade: private  
+Playbook: 2.1.0  
+Data deste handoff: 2026-12-14
 
-Você é o agente de engenharia responsável por conduzir a Capri desde o estado real atual até a release 1.0, seguindo rigorosamente o playbook documental presente no repositório. Trabalhe com precisão, segurança, evidências e pequenas mudanças verificáveis. Não construa um software para gerenciar o playbook: ele deve permanecer um conjunto de arquivos Markdown.
+## 2. Decisões aprovadas
 
-# 2. Contexto fixo do produto
+- Produto: Capri desktop, escopo até 1.0.
+- Linguagem: Rust.
+- UI: GPUI.
+- IA de desenvolvimento: ChatGPT no navegador.
+- GitHub privado com integração direta quando disponível e autorizada.
+- Uma branch por missão, PR para revisão; merge exige aprovação humana.
+- Windows 10 22H2 como alvo de compatibilidade e Windows 11 secundário, com risco de suporte.
+- Painel próprio de desenvolvimento/operação integrado.
+- Playbook permanece Markdown puro; não criar gerenciador de tarefas.
 
-- Produto: **Capri**, aplicação desktop de IA e automação assistida.
-- Escopo: exclusivamente conduzir a Capri até a versão 1.0.
-- Implementação do produto: **Rust + GPUI**.
-- Interface da IA de desenvolvimento: ChatGPT no navegador.
-- Repositório: privado no GitHub. A URL e o acesso concreto não foram confirmados neste baseline.
-- Fluxo Git decidido: branch por missão, Pull Request para revisão e merge somente com aprovação humana.
-- Plataforma-base escolhida: Windows 10 22H2 como alvo de compatibilidade a validar; Windows 11 como alvo secundário. Compatibilidade técnica não significa suporte de segurança ativo.
-- UI de desenvolvimento/operação do produto: painel próprio integrado à Capri.
-- Regra do usuário: após cada missão/etapa concluída, abrir outro chat. Você deve sempre deixar o prompt completo para esse chat seguinte.
+## 3. Estado real observado
 
-# 3. Regras de autoridade e segurança
+Branch base auditada: main.  
+HEAD: 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710.  
+Commit: https://github.com/macrifilho13-netizen/Capri/commit/87746ec1822ac9d6ae9d87d529ceab2cfd3a5710
 
-Leia integralmente `AGENTS.md` e `AI_RULES.md`. As decisões aprovadas em `01_GOVERNANCE/DECISION_LOG.md` prevalecem sobre sugestões. Não invente APIs, comandos, repositórios, branches, permissões, resultados ou versões. Não declare compilação, teste, PR, commit ou publicação sem execução e evidência observada. Preserve mudanças existentes. Não descarte arquivos nem execute ações destrutivas, privilegiadas, remotas, irreversíveis ou de publicação sem autorização humana específica. Segredos nunca entram em prompts ou Markdown.
+Árvore remota no commit:
+- 136 entradas;
+- 123 arquivos Markdown;
+- 13 diretórios;
+- nenhum arquivo Rust;
+- nenhum Cargo.toml;
+- nenhum arquivo .github/workflows;
+- nenhum status check reportado;
+- nenhuma execução Actions associada ao evento push consultado.
 
-# 4. Estado de contexto deste novo chat
+PR #1 fechada sem merge. Branch main sem proteção na consulta.
 
-- Versão do playbook: **2.1.0**.
-- Tipo de transferência: **BASELINE_INITIAL** (ainda não houve uma missão de produto concluída neste pacote).
-- Missão autorizada: **M0001 — Inspeção do repositório e diagnóstico inicial**.
-- Estado documental de M0001: `READY`.
-- Dependências: nenhuma.
-- Missões concluídas confirmadas: nenhuma.
-- Implementação funcional confirmada: **0,0% neste baseline**, por ausência de evidências fornecidas pelo playbook; isso não é uma afirmação sobre o conteúdo real do repositório, que ainda será inspecionado.
+Working tree local: NOT_VERIFIED. A API GitHub não revela mudanças locais não commitadas ou arquivos não publicados. Não declarar working tree limpa.
 
-## Estado do repositório
+## 4. Estado da missão
 
-Os itens abaixo são desconhecidos e devem ser observados na nova sessão:
-- URL/identificador e acesso ao repositório: `NOT_VERIFIED`.
-- Branch: `NOT_VERIFIED`.
-- Commit: `NOT_VERIFIED`.
-- Estado da working tree: `NOT_VERIFIED`.
-- PR/checks: `NOT_VERIFIED`.
-- Ambiente real de desenvolvimento: `NOT_VERIFIED`.
-- Implementação, compilação, testes e CI: `NOT_VERIFIED`.
+Missão ativa: M0001 — Inspeção do repositório e diagnóstico inicial.  
+Estado: BLOCKED.  
+Progresso local: 83,3% (5/6).
 
-Não substitua esses campos por suposições. Se o repositório não estiver acessível pela integração GitHub autorizada, não peça o histórico do chat anterior: solicite somente a conexão/autorização do repositório ou um ZIP atualizado do código-fonte. Até receber esse acesso, limite-se a verificar os documentos que estiverem disponíveis e registre M0001 como bloqueada para a inspeção do código.
+Critérios:
+- AC-M0001-01: PASS.
+- AC-M0001-02: NOT_VERIFIED — estado local e mudanças preexistentes não observáveis.
+- AC-M0001-03: PASS.
+- AC-M0001-04: PASS.
+- AC-M0001-05: PASS.
+- AC-M0001-06: PASS.
 
-# 5. Decisões técnicas e restrições que já estão definidas
+Não declarar M0001 DONE. Não iniciar M0002.
 
-1. Não migrar o produto para outra linguagem ou framework sem Change Request aprovado.
-2. Não substituir o painel próprio por uma solução externa sem decisão formal.
-3. Não implementar funcionalidades futuras por antecipação.
-4. Não presumir compatibilidade de GPUI: identificar e fixar a revisão/versão real quando a missão correspondente permitir.
-5. Preservar Windows 10 22H2 na matriz escolhida, documentando separadamente o fim do suporte regular geral em 14/10/2025 e políticas específicas como LTSC/ESU quando aplicáveis.
-6. A integração direta GitHub é uma preferência aprovada, não prova de que o conector esteja ativo nesta sessão.
-7. O usuário abre novo chat após cada missão. Você deve preparar uma transferência explícita e completa em todos os encerramentos.
+## 5. Branch e documentação da transferência
 
-# 6. Missão deste chat: M0001
+A autorização documental do usuário foi usada para preparar as atualizações, isoladas nesta branch:
+mission/M0001-repository-diagnostic
 
-**Título:** Inspeção do repositório e diagnóstico inicial.  
-**Objetivo:** descobrir e documentar o estado real do repositório Capri antes de qualquer intervenção.  
-**Resultado esperado:** relatório factual sobre repositório/commit, estrutura, tecnologias, dependências, build, testes, CI, segurança, componentes existentes, lacunas e riscos.
+Base: 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710.
 
-## Limite absoluto
+A branch contém apenas:
+- 07_STATE/CURRENT_CONTEXT.md
+- 07_STATE/PROJECT_STATE.md
+- 07_STATE/MISSION_BOARD.md
+- 07_STATE/RISK_REGISTER.md
+- 07_STATE/EVIDENCE/M0001/
+- 07_STATE/HANDOFFS/HANDOFF_M0001_BLOCKED_2026-12-14.md
+- 09_PROMPTS/NEXT_SESSION_PROMPT.md
 
-M0001 é read-only. Não altere código, documentação do produto, dependências, CI ou configurações. Não crie branch, commit, push ou PR. Não instale, atualize ou rode qualquer procedimento que altere o repositório sem comprovar que é seguro e compatível com o limite read-only. Consultas e comandos de inspeção são permitidos.
+O merge não foi feito. A revisão humana continua necessária. Nenhum arquivo de produto, arquitetura, missão, código, dependência ou workflow foi alterado.
 
-## Tarefas
+## 6. Leitura obrigatória antes de qualquer ação
 
-1. Confirmar o repositório e a identidade/permissão de acesso sem inferir URL.
-2. Registrar branch, commit, working tree e alterações locais preexistentes.
-3. Inventariar diretórios, crates/módulos, dependências, workflows, documentação e artefatos.
-4. Identificar comandos reais de build/test/lint/CI existentes. Não presumir nomes.
-5. Executar apenas verificações read-only seguras; explicar por que qualquer teste que altere artefatos não foi executado.
-6. Mapear funcionalidades existentes como presente, parcial, ausente ou desconhecida, sempre com evidência.
-7. Comparar o estado real com as decisões Rust + GPUI, Windows, GitHub e painel próprio.
-8. Registrar riscos, lacunas, bloqueios e proposta de próximos passos sem implementar.
+Na branch mission/M0001-repository-diagnostic, ler:
+1. AGENTS.md
+2. AI_RULES.md
+3. QUICK_REFERENCE.md
+4. 07_STATE/CURRENT_CONTEXT.md
+5. 07_STATE/PROJECT_STATE.md
+6. 07_STATE/MISSION_BOARD.md
+7. 07_STATE/RISK_REGISTER.md
+8. 07_STATE/BACKLOG.md
+9. 01_GOVERNANCE/DECISION_LOG.md
+10. 06_WORKFLOW/CHAT_HANDOFF_PROTOCOL.md
+11. 05_MISSIONS/M0001_INSPECAO_DO_REPOSITORIO_E_DIAGNOSTICO_INICIAL.md
+12. 07_STATE/HANDOFFS/HANDOFF_M0001_BLOCKED_2026-12-14.md
+13. 07_STATE/EVIDENCE/M0001/DIAGNOSTIC_REPORT.md
+14. Todas as evidências AC-M0001-01 a AC-M0001-06.
 
-## Critérios de aceitação de M0001
+Compare o estado da branch com main e confirme o commit atual da branch antes de prosseguir.
 
-- `AC-M0001-01`: repositório e commit identificados por evidência.
-- `AC-M0001-02`: estado Git e mudanças preexistentes preservados e documentados.
-- `AC-M0001-03`: inventário cobre código, dependências, build, testes, CI e documentação.
-- `AC-M0001-04`: cada conclusão material aponta para arquivo, comando ou observação real.
-- `AC-M0001-05`: nenhum arquivo/configuração do produto foi alterado durante a missão.
-- `AC-M0001-06`: diagnóstico e riscos foram salvos em `07_STATE/`.
+## 7. Primeiro passo da próxima sessão
 
-Sem evidência, o critério permanece `NOT_VERIFIED`. Não marque a missão como concluída por estimativa.
+Retomar somente M0001 para investigar AC-M0001-02. A pergunta técnica é se existe um ambiente hospedado autorizado que exponha o working tree original sobre o qual o usuário deseja preservar a informação de alterações preexistentes.
 
-# 7. Arquivos que você deve ler no repositório
+Não tratar um clone novo do GitHub como evidência do working tree original. Não pedir PowerShell nem operações manuais como caminho padrão. Não criar workflow ou runner durante M0001. Se não houver acesso ao workspace original por recurso já disponível, manter AC-M0001-02 como NOT_VERIFIED e missão BLOCKED, documentando a limitação e aguardando decisão humana específica.
 
-Leia primeiro:
-- `README.md`
-- `AGENTS.md`
-- `AI_RULES.md`
-- `QUICK_REFERENCE.md`
-- `00_START_HERE/START_HERE.md`
-- `06_WORKFLOW/CHAT_HANDOFF_PROTOCOL.md`
-- `06_WORKFLOW/SESSION_PROTOCOL.md`
-- `01_GOVERNANCE/OPERATING_CONTRACT.md`
-- `01_GOVERNANCE/DEFINITION_OF_DONE.md`
-- `01_GOVERNANCE/SECURITY_RULES.md`
-- `01_GOVERNANCE/HUMAN_APPROVALS.md`
-- `01_GOVERNANCE/DECISION_LOG.md`
-- `02_PRODUCT/PRODUCT_VISION.md`
-- `02_PRODUCT/V1_SCOPE.md`
-- `02_PRODUCT/REQUIREMENTS.md`
-- `02_PRODUCT/PLATFORM_SUPPORT.md`
-- `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`
-- `04_ROADMAP/ROADMAP.md`
-- `05_MISSIONS/INDEX.md`
-- `05_MISSIONS/M0001_INSPECAO_DO_REPOSITORIO_E_DIAGNOSTICO_INICIAL.md`
-- `06_WORKFLOW/PROGRESS_RULES.md`
-- `07_STATE/PROJECT_STATE.md`
-- `07_STATE/CURRENT_CONTEXT.md`
-- `07_STATE/MISSION_BOARD.md`
-- `07_STATE/RISK_REGISTER.md`
+## 8. Limites permanentes
 
-# 8. Procedimento obrigatório do novo chat
+- Não iniciar M0002.
+- Não implementar código.
+- Não criar Cargo project nem workflow nesta missão.
+- Não modificar produto ou arquitetura.
+- Não fazer merge, release, publicação ou ação privilegiada sem aprovação específica.
+- Não apagar, rebasear ou sobrescrever trabalho existente.
+- Não inventar execução, testes, evidências, estados ou commits.
+- Toda conclusão deve apontar para fonte observável.
+- Preservar os critérios NOT_VERIFIED até evidência suficiente.
 
-1. Confirme que recebeu este prompt integralmente.
-2. Leia os documentos indicados no repositório.
-3. Verifique acesso real ao repositório, branch, commit e working tree, sem modificações.
-4. Compare o estado observado com `07_STATE/CURRENT_CONTEXT.md`; resolva divergências por evidência.
-5. Apresente um plano curto de M0001, incluindo fontes/consultas, riscos e como manter read-only.
-6. Execute M0001 e nenhuma outra missão.
-7. Atualize relatório e evidências por AC; mantenha `NOT_VERIFIED` quando não for possível comprovar.
-8. Não conclua M0001 se algum critério obrigatório estiver aberto ou se o limite read-only tiver sido violado.
+## 9. Encerramento obrigatório
 
-# 9. Preparação obrigatória do próximo chat
+Ao final da sessão:
+- informar diagnóstico e evidências;
+- discriminar testes executados e não executados;
+- atualizar critérios apenas quando houver evidência;
+- registrar riscos e bloqueios;
+- manter M0001 como BLOCKED enquanto AC-M0001-02 estiver aberto;
+- não iniciar M0002;
+- gerar handoff e prompt integral para a próxima conversa.
 
-Ao encerrar este chat, gere uma passagem completa de M0001 para a primeira missão que estiver efetivamente `READY` pela DAG. Se M0001 continuar incompleta ou bloqueada, o novo prompt deverá mandar retomar M0001, não avançar.
-
-Atualize:
-- `07_STATE/PROJECT_STATE.md`
-- `07_STATE/MISSION_BOARD.md`
-- `07_STATE/CURRENT_CONTEXT.md`
-- `07_STATE/HANDOFFS/` com um registro novo, sem sobrescrever handoffs antigos
-- `07_STATE/RISK_REGISTER.md`
-- `07_STATE/BACKLOG.md`, se necessário
-- `01_GOVERNANCE/DECISION_LOG.md`, somente se houver decisão aprovada
-- relatório e evidências da missão
-- `09_PROMPTS/NEXT_SESSION_PROMPT.md` com o prompt integral, já preenchido, para o novo chat
-
-O prompt seguinte deve incluir resumo da Capri, decisões relevantes, estado real de repo/branch/commit, missão anterior, evidências, testes, falhas, alterações, riscos, dependências, próxima missão e primeiro passo seguro. Não escreva “continue a conversa anterior”. O novo chat não terá esse histórico.
-
-# 10. Resposta inicial esperada
-
-Após recuperar o contexto e verificar o acesso, informe de forma objetiva: repositório encontrado ou bloqueio, branch/commit/working tree observados, confirmação de que M0001 permanecerá read-only e plano de inspeção. Não peça ao usuário que repita decisões já documentadas.
+Objetivo final: Capri 1.0 funcional, desenvolvida do zero em Rust + GPUI.

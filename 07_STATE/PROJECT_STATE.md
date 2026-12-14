@@ -1,58 +1,73 @@
 # Estado persistente do projeto Capri
 
 **Versão do playbook:** 2.1.0  
-**Data de atualização:** baseline documental 2.0.0  
+**Data da atualização:** 2026-12-14  
 **Fase ativa:** P00 — Descoberta e controle  
 **Missão ativa:** M0001 — Inspeção do repositório e diagnóstico inicial  
-**Estado:** READY  
-**Implementação funcional confirmada:** 0,0% (nenhuma evidência de implementação foi fornecida por este playbook)  
-**Estado de acesso GitHub:** não confirmado nesta sessão.
+**Estado:** BLOCKED  
+**Progresso local M0001:** 83,3% (5/6 critérios PASS)  
+**Implementação funcional confirmada:** 0,0%  
+**Branch de revisão documental:** mission/M0001-repository-diagnostic  
+**Base da revisão:** 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710  
+**Merge:** não realizado; revisão humana pendente.
 
 ## Decisões vigentes
 
-- Produto desktop Capri.
+- Aplicação desktop Capri até 1.0.
 - Rust + GPUI.
 - ChatGPT no navegador como interface de desenvolvimento.
-- GitHub privado; integração direta quando conectada/autorizada; branch por missão; PR; merge com aprovação humana.
-- Windows 10 22H2 como alvo-base de compatibilidade e Windows 11 como alvo secundário.
-- Painel próprio de desenvolvimento/operação integrado à Capri.
-- Playbook exclusivamente Markdown; não existe software de gestão do plano.
+- Repositório privado macrifilho13-netizen/Capri.
+- Branch por missão, PR e merge somente com aprovação humana.
+- Windows 10 22H2 como alvo de compatibilidade; Windows 11 secundário, com risco de suporte.
+- Painel próprio de desenvolvimento/operação integrado.
+- Playbook exclusivamente Markdown.
 
-## Estado do produto
+## Estado remoto do produto
 
-| Área | Estado |
+| Área | Estado observado |
 |---|---|
-| Repositório real | Não inspecionado nesta versão documental |
-| App GPUI | Não verificado |
-| Providers | Não verificado |
-| Conversa/histórico | Não verificado |
-| Tools/Skills/agents | Não verificado |
-| Browser/MCP | Não verificado |
-| Computer Use | Não verificado |
-| Painel | Requisito decidido; implementação não verificada |
-| Voz/avatar | Decisão pendente em M0016 |
-| Testes/CI | Não verificado |
-| Distribuição | Não verificado |
+| Repositório | Privado, acessível via integração GitHub |
+| Branch main | HEAD 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710 |
+| Árvore remota | 123 Markdown; 13 diretórios |
+| Código Rust / Cargo | Não encontrado |
+| GPUI app | Não encontrado |
+| Dependências de aplicação | Nenhum manifest Cargo encontrado |
+| Build e testes de aplicação | Não identificados |
+| GitHub Actions | Nenhum workflow encontrado |
+| Status checks | Nenhum reportado |
+| Working tree local | NOT_VERIFIED |
+| Providers, conversa, tools, skills e agents | Não implementados no snapshot remoto |
+| Browser/MCP | Não implementados no snapshot remoto |
+| Computer Use | Não implementado no snapshot remoto |
+| Painel | Requisito aprovado; implementação não encontrada |
 
-## Bloqueios e riscos conhecidos
+## Critérios de M0001
 
-1. Localizar e inspecionar repositório real e confirmar acesso.
-2. Verificar a edição/build do Windows de desenvolvimento e ambientes de teste.
-3. Windows 10 22H2 perdeu suporte regular geral em 14/10/2025; definir posição de release/ESU/LTSC.
-4. GPUI é pré-1.0; fixar revisão real e aceitar risco de breaking changes.
-5. Requisitos funcionais ainda precisam de baseline aprovado em M0002.
+- AC-M0001-01: PASS.
+- AC-M0001-02: NOT_VERIFIED — working tree local e mudanças preexistentes não são observáveis pela API do GitHub.
+- AC-M0001-03: PASS — inventário remoto de código, manifests, build/test, CI e documentação registrado.
+- AC-M0001-04: PASS — conclusões materiais ligadas a caminhos e observações reais.
+- AC-M0001-05: PASS — nenhuma alteração de produto/arquitetura; somente documentação de estado/evidência/handoff/prompt nesta branch.
+- AC-M0001-06: PASS — relatório e evidências salvos em 07_STATE/EVIDENCE/M0001/.
+
+A missão não está DONE, pois AC-M0001-02 continua NOT_VERIFIED.
+
+## Bloqueios e riscos
+
+1. Confirmar alterações locais preexistentes é impossível com os dados remotos atualmente acessíveis.
+2. A branch main permanece no commit-base até que a revisão humana aprove o PR documental.
+3. Ausência de implementação, toolchain, manifests e testes no snapshot remoto.
+4. Windows 10 22H2 perdeu suporte geral regular para as edições abrangidas em 14/10/2025; ESU/LTSC exigem avaliação específica.
+5. GPUI pré-1.0 requer fixação e validação de revisão em missão futura.
 
 ## Próxima ação
 
-Executar M0001 em read-only. Não modificar arquivos do produto, não criar branch, commit, push ou PR nesta missão.
+Retomar M0001 para resolver ou formalmente manter o bloqueio do AC-M0001-02. A próxima conversa deve consultar a branch mission/M0001-repository-diagnostic e o handoff. Não iniciar M0002.
 
 ## Histórico
 
-| Versão/data | Alteração | Evidência |
+| Data | Alteração | Evidência |
 |---|---|---|
-| Playbook 1.0.0 | Primeira base documental | Histórico do playbook |
-| Playbook 2.1.0 | Expansão e detalhamento documental; produto ainda não validado | Conteúdo deste pacote |
+| 2026-12-14 | Playbook 2.1.0 publicado; baseline documental | Commit 87746ec |
+| 2026-12-14 | Diagnóstico remoto e evidências M0001 preparados em branch documental; sem merge | 07_STATE/EVIDENCE/M0001/DIAGNOSTIC_REPORT.md |
 
-## Regra de continuidade
-
-O usuário abre um chat novo após cada missão. Consulte `CURRENT_CONTEXT.md` e `HANDOFFS/`; ao encerrar, gere novo handoff e prompt integral em `09_PROMPTS/NEXT_SESSION_PROMPT.md`.

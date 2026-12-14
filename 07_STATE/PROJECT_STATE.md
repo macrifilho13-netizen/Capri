@@ -9,7 +9,7 @@
 **Implementação funcional confirmada:** 0,0%  
 **Branch de revisão documental:** mission/M0001-repository-diagnostic  
 **Base da revisão:** 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710  
-**HEAD atual da branch documental:** d598fd8ac1be9b0aad6b09f84a327e454089c679  
+**Branch documental:** mission/M0001-repository-diagnostic (consultar o HEAD vigente diretamente na PR #2).  
 **Merge:** não realizado; revisão humana pendente.
 
 ## Decisões vigentes

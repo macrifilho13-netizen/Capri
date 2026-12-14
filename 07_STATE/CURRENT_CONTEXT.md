@@ -93,7 +93,7 @@ Não iniciar M0002.
 
 ## 9. Investigação complementar do bloqueio
 
-A enumeração remota retornou as branches `main` (HEAD original `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`), `docs/import-playbook-2.1.0` (`56d31f350ba9161059c60a101303184768c3b167`) e a branch documental desta missão, cujo primeiro commit foi `31ac99ffeab56022242781c2bdd1f16cf86b8a86` e cujo HEAD atual é `d598fd8ac1be9b0aad6b09f84a327e454089c679`. As duas refs anteriores à exceção permaneceram inalteradas. PR #1 continua fechada sem merge. O histórico publicado consultado de main contém dois commits e a branch docs/import-playbook-2.1.0 permanece divergente, preservada.
+A enumeração remota retornou as branches `main` (HEAD original `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`), `docs/import-playbook-2.1.0` (`56d31f350ba9161059c60a101303184768c3b167`) e a branch documental desta missão, iniciada a partir do HEAD original. O HEAD vigente da branch deve ser consultado diretamente na PR #2, para evitar hashes estáticos desatualizados. As duas refs anteriores à exceção permaneceram inalteradas. PR #1 continua fechada sem merge. O histórico publicado consultado de main contém dois commits e a branch docs/import-playbook-2.1.0 permanece divergente, preservada.
 
 Foi investigada uma via de workspace hospedado: não há ação GitHub/Codespaces exposta pela integração conectada e a integração de navegador não conseguiu ler abas por ausência do contexto de navegador de origem. Isso não prova que inexista um Codespace; apenas que não há acesso a ele pelas ferramentas disponíveis nesta sessão.
 

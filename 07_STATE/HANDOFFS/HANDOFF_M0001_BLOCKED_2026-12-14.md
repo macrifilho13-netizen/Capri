@@ -82,4 +82,4 @@ O estado local original permanece inacessível. Portanto, AC-M0001-02 permanece 
 
 ## 8. HEAD atualizado da revisão
 
-O primeiro commit documental foi `31ac99ffeab56022242781c2bdd1f16cf86b8a86`. A investigação complementar foi registrada no segundo commit `5497178c7225ab128eb17df5f0d82360df36f077`; o HEAD atual, após sincronização dos documentos, é `d598fd8ac1be9b0aad6b09f84a327e454089c679`, que permanece na branch `mission/M0001-repository-diagnostic` e na PR #2. A branch main continua inalterada no commit-base.
+A branch documental `mission/M0001-repository-diagnostic` foi iniciada a partir do HEAD original. A investigação complementar e as sincronizações foram registradas em commits sequenciais na mesma branch e PR #2. Consulte o HEAD vigente diretamente na PR #2 em cada nova sessão; não reutilize um hash antigo. A branch main continua inalterada no commit-base.

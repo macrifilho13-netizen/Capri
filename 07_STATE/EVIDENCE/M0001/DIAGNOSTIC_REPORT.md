@@ -132,6 +132,6 @@ Conclusão: a preservação do estado remoto publicado foi demonstrada. A preser
 
 ## 11. Atualização da branch de revisão
 
-Após a primeira versão do relatório, foram acrescentados commits de sincronização documental; o segundo commit foi `5497178c7225ab128eb17df5f0d82360df36f077` e o HEAD atual é `d598fd8ac1be9b0aad6b09f84a327e454089c679`. Ele registra a enumeração das refs remotas e a tentativa de localizar um workspace hospedado. A comparação mais recente com main confirma três commits à frente, zero atrás e 13 caminhos alterados, todos restritos a estado/evidências/handoff/prompt. A branch main permanece no commit original. A PR #2 permanece aberta em Draft e não mesclada.
+Após a primeira versão do relatório, foram acrescentados commits sequenciais para registrar a investigação complementar e sincronizar os documentos de continuidade. O HEAD corrente deve ser consultado na PR #2, evitando manter um hash estático que se torna obsoleto após cada novo commit. A comparação remota confirmou que todos os 13 caminhos alterados pertencem exclusivamente a estado/evidências/handoff/prompt. A branch main permanece no commit original. A PR #2 permanece aberta em Draft e não mesclada no momento da última verificação.
 
 O resultado do AC-M0001-02 não mudou: preservação remota comprovada; working tree local original inacessível; NOT_VERIFIED.

@@ -121,3 +121,11 @@ Não foram alterados arquivos de produto, arquitetura, código, dependências ou
 ## 9. Conclusão
 
 M0001 está parcialmente verificada e permanece BLOCKED pelo AC-M0001-02. A continuidade deve retomar M0001, sem iniciar M0002. Resolver o bloqueio exige acesso confiável ao working tree original ou decisão humana formal sobre como tratar esse limite; uma árvore recém-clonada do GitHub não comprova o estado local preexistente.
+
+## 10. Investigação complementar do AC-M0001-02
+
+Foi feita uma segunda tentativa de localizar um workspace original por recursos hospedados já disponíveis. A integração GitHub desta sessão não fornece ação para listar/anexar Codespaces, e a consulta ao endpoint de Codespaces não é permitida pelo escopo de API do conector. A integração de leitura do navegador também não pôde acessar abas por falta do contexto de navegador de origem. Isso não comprova inexistência de Codespace; comprova apenas ausência de uma via de acesso utilizável nesta sessão.
+
+A verificação remota adicional confirmou que, antes da exceção, havia duas branches publicadas: `main` em `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710` e `docs/import-playbook-2.1.0` em `56d31f350ba9161059c60a101303184768c3b167`. O histórico de `main` consultado contém dois commits, sendo o HEAD filho de `552a922d99cfaf6e9f678522e51ad6de5a79433f`. A branch documental preexistente permaneceu intacta; sua comparação com main reportou 4 commits à frente e 1 atrás, com merge-base no commit `552a922d99cfaf6e9f678522e51ad6de5a79433f`. A nova branch foi criada a partir do HEAD original, sem reescrever refs existentes.
+
+Conclusão: a preservação do estado remoto publicado foi demonstrada. A preservação e o inventário de alterações locais preexistentes não podem ser comprovados sem acesso ao workspace original. O AC-M0001-02 permanece NOT_VERIFIED; o progresso continua 5/6 (83,3%) e M0001 permanece BLOCKED. Nenhum clone remoto novo foi usado como substituto do workspace original.

@@ -127,3 +127,4 @@ Ao final da sessão:
 - gerar handoff e prompt integral para a próxima conversa.
 
 Objetivo final: Capri 1.0 funcional, desenvolvida do zero em Rust + GPUI.
+undefined

@@ -71,3 +71,11 @@ Retomar M0001 exclusivamente para resolver AC-M0001-02. Não assumir que clone r
 
 Ler este handoff, CURRENT_CONTEXT.md, PROJECT_STATE.md, MISSION_BOARD.md, RISK_REGISTER.md, o relatório e o prompt de continuidade nesta branch. Conferir a branch/PR e o commit real antes de qualquer operação. Continuar M0001; não iniciar M0002.
 
+
+## Atualização da investigação AC-M0001-02
+
+Na sessão de retomada, a IA já tentou localizar um ambiente hospedado com acesso ao workspace original. A integração GitHub não expõe uma ação Codespaces nesta sessão; a API de Codespaces não está na lista de endpoints permitidos do conector. A integração Browser não conseguiu ler abas porque não havia contexto de navegador de origem. Não interpretar isso como prova de que inexista Codespace.
+
+Estado remoto anterior preservado: main manteve o HEAD original; docs/import-playbook-2.1.0 manteve o commit original; PR #1 continuou fechada sem merge. O histórico de main consultado retornou dois commits, e a branch de diagnóstico foi iniciada a partir do HEAD original sem reescrever refs anteriores.
+
+O estado local original permanece inacessível. Portanto, AC-M0001-02 permanece NOT_VERIFIED e M0001 BLOCKED. Não repetir as mesmas tentativas sem surgir uma nova ferramenta ou sessão hospedada autorizada que realmente exponha o workspace original. Não iniciar M0002, não criar workflow e não marcar PASS por inferência.

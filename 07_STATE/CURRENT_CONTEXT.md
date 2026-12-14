@@ -90,3 +90,11 @@ NÃO EXECUTADO:
 Retomar M0001 e investigar AC-M0001-02 somente por meio de ambiente hospedado que exponha o working tree relevante, caso esteja disponível e autorizado. Não presumir que GitHub API ou um clone remoto recém-criado represente alterações locais preexistentes. Se essa evidência não puder ser obtida sem procedimento manual do usuário, manter NOT_VERIFIED e solicitar uma decisão explícita sobre o critério, sem alterar o baseline por conta própria.
 
 Não iniciar M0002.
+
+## 9. Investigação complementar do bloqueio
+
+A enumeração remota retornou as branches `main` (HEAD original `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`), `docs/import-playbook-2.1.0` (`56d31f350ba9161059c60a101303184768c3b167`) e a branch documental desta missão (`31ac99ffeab56022242781c2bdd1f16cf86b8a86`). As duas refs anteriores à exceção permaneceram inalteradas. PR #1 continua fechada sem merge. O histórico publicado consultado de main contém dois commits e a branch docs/import-playbook-2.1.0 permanece divergente, preservada.
+
+Foi investigada uma via de workspace hospedado: não há ação GitHub/Codespaces exposta pela integração conectada e a integração de navegador não conseguiu ler abas por ausência do contexto de navegador de origem. Isso não prova que inexista um Codespace; apenas que não há acesso a ele pelas ferramentas disponíveis nesta sessão.
+
+A preservação remota está comprovada. O working tree original continua NOT_VERIFIED. AC-M0001-02 permanece NOT_VERIFIED, 83,3% local, missão BLOCKED. Não iniciar M0002.

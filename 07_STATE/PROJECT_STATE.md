@@ -71,3 +71,11 @@ Retomar M0001 para resolver ou formalmente manter o bloqueio do AC-M0001-02. A p
 | 2026-12-14 | Playbook 2.1.0 publicado; baseline documental | Commit 87746ec |
 | 2026-12-14 | Diagnóstico remoto e evidências M0001 preparados em branch documental; sem merge | 07_STATE/EVIDENCE/M0001/DIAGNOSTIC_REPORT.md |
 
+
+## Verificação adicional em 2026-12-14
+
+A investigação remota confirmou preservação das refs publicadas anteriores: `main` permaneceu em `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`; `docs/import-playbook-2.1.0` permaneceu em `56d31f350ba9161059c60a101303184768c3b167`; PR #1 permaneceu fechada sem merge. O histórico de main consultado contém dois commits. A branch da missão foi criada a partir do HEAD original e não reescreveu refs anteriores.
+
+Não existe ação Codespaces disponível na integração GitHub conectada, e a leitura de abas do navegador conectado não está acessível nesta sessão. Isso não demonstra que não exista workspace hospedado, mas impede acessá-lo por estas ferramentas.
+
+AC-M0001-02 continua NOT_VERIFIED: o estado remoto foi preservado, mas alterações locais não commitadas/não publicadas e o estado original do working tree não podem ser inventariados sem acesso àquele workspace. O estado da missão continua BLOCKED.

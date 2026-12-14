@@ -79,3 +79,7 @@ Na sessão de retomada, a IA já tentou localizar um ambiente hospedado com aces
 Estado remoto anterior preservado: main manteve o HEAD original; docs/import-playbook-2.1.0 manteve o commit original; PR #1 continuou fechada sem merge. O histórico de main consultado retornou dois commits, e a branch de diagnóstico foi iniciada a partir do HEAD original sem reescrever refs anteriores.
 
 O estado local original permanece inacessível. Portanto, AC-M0001-02 permanece NOT_VERIFIED e M0001 BLOCKED. Não repetir as mesmas tentativas sem surgir uma nova ferramenta ou sessão hospedada autorizada que realmente exponha o workspace original. Não iniciar M0002, não criar workflow e não marcar PASS por inferência.
+
+## 8. HEAD atualizado da revisão
+
+O primeiro commit documental foi `31ac99ffeab56022242781c2bdd1f16cf86b8a86`. A investigação complementar foi registrada no commit atual `5497178c7225ab128eb17df5f0d82360df36f077`, que permanece na branch `mission/M0001-repository-diagnostic` e na PR #2. A branch main continua inalterada no commit-base.

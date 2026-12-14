@@ -129,3 +129,9 @@ Foi feita uma segunda tentativa de localizar um workspace original por recursos 
 A verificação remota adicional confirmou que, antes da exceção, havia duas branches publicadas: `main` em `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710` e `docs/import-playbook-2.1.0` em `56d31f350ba9161059c60a101303184768c3b167`. O histórico de `main` consultado contém dois commits, sendo o HEAD filho de `552a922d99cfaf6e9f678522e51ad6de5a79433f`. A branch documental preexistente permaneceu intacta; sua comparação com main reportou 4 commits à frente e 1 atrás, com merge-base no commit `552a922d99cfaf6e9f678522e51ad6de5a79433f`. A nova branch foi criada a partir do HEAD original, sem reescrever refs existentes.
 
 Conclusão: a preservação do estado remoto publicado foi demonstrada. A preservação e o inventário de alterações locais preexistentes não podem ser comprovados sem acesso ao workspace original. O AC-M0001-02 permanece NOT_VERIFIED; o progresso continua 5/6 (83,3%) e M0001 permanece BLOCKED. Nenhum clone remoto novo foi usado como substituto do workspace original.
+
+## 11. Atualização da branch de revisão
+
+Após a primeira versão do relatório, foi acrescentado um segundo commit documental: `5497178c7225ab128eb17df5f0d82360df36f077`. Ele registra a enumeração das refs remotas e a tentativa de localizar um workspace hospedado. A comparação com main confirma dois commits à frente, zero atrás e 13 caminhos alterados, todos restritos a estado/evidências/handoff/prompt. A branch main permanece no commit original. A PR #2 permanece aberta em Draft e não mesclada.
+
+O resultado do AC-M0001-02 não mudou: preservação remota comprovada; working tree local original inacessível; NOT_VERIFIED.

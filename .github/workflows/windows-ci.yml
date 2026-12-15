@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: windows-ci-${{ github.workflow }}-${{ github.ref }}
@@ -45,6 +45,55 @@ jobs:
           path: Cargo.lock
           if-no-files-found: error
           retention-days: 2
+
+      - name: Persist resolved Cargo.lock on the mission branch
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/mission/')
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $branch = $env:GITHUB_REF_NAME
+          $uri = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/Cargo.lock"
+          $base64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PWD "Cargo.lock")))
+          $existingSha = $null
+
+          try {
+            $existing = Invoke-RestMethod -Method Get -Uri $uri -Headers $headers
+            $existingContent = ([string]$existing.content -replace 's', '')
+            if ($existingContent -eq $base64) {
+              Write-Host "Cargo.lock already matches the generated dependency graph."
+              return
+            }
+            $existingSha = [string]$existing.sha
+          }
+          catch {
+            $statusCode = 0
+            if ($null -ne $_.Exception.Response) {
+              $statusCode = [int]$_.Exception.Response.StatusCode
+            }
+            if ($statusCode -ne 404) {
+              throw
+            }
+          }
+
+          $payload = @{
+            message = "M0005: lock resolved Rust dependencies"
+            content = $base64
+            branch = $branch
+          }
+          if (-not [string]::IsNullOrWhiteSpace($existingSha)) {
+            $payload.sha = $existingSha
+          }
+
+          $body = $payload | ConvertTo-Json -Depth 5 -Compress
+          $result = Invoke-RestMethod -Method Put -Uri $uri -Headers $headers -ContentType "application/json" -Body $body
+          Write-Host ("Cargo.lock persisted. Commit: {0}" -f $result.commit.sha)
 
       - name: Validate toolchain, smoke crate, workspace, and native window lifecycle
         shell: pwsh

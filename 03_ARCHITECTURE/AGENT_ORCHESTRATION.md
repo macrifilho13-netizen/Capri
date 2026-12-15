@@ -1,4 +1,4 @@
-# Orquestração de agentes e tarefas
+# Orquestração de agentes e tarefas — alinhada à arquitetura M0003
 
 ## Conceitos
 
@@ -6,7 +6,7 @@ Agent run é uma execução delimitada; Task é trabalho rastreável; Subtask te
 
 ## Estado de execução
 
-`QUEUED`, `READY`, `RUNNING`, `WAITING_APPROVAL`, `CANCELLING`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `TIMED_OUT`, `BLOCKED`.
+QUEUED, READY, RUNNING, WAITING_APPROVAL, CANCELLING, SUCCEEDED, FAILED, CANCELLED, TIMED_OUT, BLOCKED e UNKNOWN.
 
 ## Limites obrigatórios
 
@@ -21,9 +21,11 @@ Agent run é uma execução delimitada; Task é trabalho rastreável; Subtask te
 - checkpoints e recuperação;
 - detecção de tarefa estagnada sem inventar conclusão.
 
+Valores numéricos efetivos são definidos e testados em M0011; não são escolhidos arbitrariamente nesta missão.
+
 ## Delegação
 
-Passar somente objetivo, contexto necessário, ferramentas autorizadas, limites e contrato de retorno. Não passar secrets nem todo histórico. Output do agente é proposta; tool execution passa novamente pela policy.
+Passar somente objetivo, contexto necessário, ferramentas autorizadas, limites e contrato de retorno. Não passar secrets nem todo histórico. Filho recebe subconjunto das capabilities do pai, nunca ampliação. Output do agente é proposta não confiável; tool execution passa novamente pela Policy Engine e Effect Dispatcher.
 
 ## Falhas
 

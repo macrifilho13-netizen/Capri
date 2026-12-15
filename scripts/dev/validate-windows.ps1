@@ -175,6 +175,16 @@ try {
     Invoke-CheckedNative -FilePath $cargo.Source -Arguments @("+$PinnedRust", "clippy", "--workspace", "--all-targets", "--locked", "--target", $Target, "--", "-D", "warnings")
     Invoke-CheckedNative -FilePath $cargo.Source -Arguments @("+$PinnedRust", "test", "--workspace", "--all-targets", "--locked", "--target", $Target)
     Invoke-CheckedNative -FilePath $cargo.Source -Arguments @("+$PinnedRust", "build", "--workspace", "--release", "--locked", "--target", $Target)
+
+    $desktopExecutable = Join-Path $RepoRoot ("target\{0}\release\capri.exe" -f $Target)
+    $windowSmokeScript = Join-Path $RepoRoot "scripts\dev\test-window-lifecycle.ps1"
+    if (-not (Test-Path $desktopExecutable)) {
+        throw "Binário desktop Capri não encontrado: $desktopExecutable"
+    }
+    if (-not (Test-Path $windowSmokeScript)) {
+        throw "Smoke test de janela nativa não encontrado: $windowSmokeScript"
+    }
+    & $windowSmokeScript -ExecutablePath $desktopExecutable
 }
 finally {
     Pop-Location

@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-ci-\${{ github.workflow }}-\${{ github.ref }}
+  group: windows-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -37,14 +37,15 @@ jobs:
         shell: pwsh
         run: cargo +1.100.1 generate-lockfile --verbose
 
-      - name: Validate toolchain, smoke crate, and Capri workspace
-        shell: pwsh
-        run: ./scripts/dev/validate-windows.ps1
-
-      - name: Upload generated workspace lockfile for commit
+      - name: Upload generated workspace lockfile for review (even if validation fails)
+        if: always() && hashFiles('Cargo.lock') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: m0005-cargo-lockfile
           path: Cargo.lock
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 2
+
+      - name: Validate toolchain, smoke crate, workspace, and native window lifecycle
+        shell: pwsh
+        run: ./scripts/dev/validate-windows.ps1

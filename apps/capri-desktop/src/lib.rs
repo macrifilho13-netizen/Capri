@@ -5,7 +5,7 @@
 
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
-use gpui::{App, Context, QuitMode, Render, Window, WindowOptions, div};
+use gpui::{App, Context, QuitMode, Render, TitlebarOptions, Window, WindowOptions, div};
 
 /// View raiz mínima da janela Capri.
 pub struct CapriRootView {
@@ -40,10 +40,17 @@ pub fn run() {
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
             let runtime = ApplicationRuntime::start();
+            let window_options = WindowOptions {
+                titlebar: Some(TitlebarOptions {
+                    title: Some("Capri".into()),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            };
 
             // open_window é assíncrono nesta versão de GPUI. O Task é destacado
             // com registro de erro para que falhas de criação não virem panic.
-            cx.open_window(WindowOptions::default(), move |_window, cx| {
+            cx.open_window(window_options, move |_window, cx| {
                 cx.new(|_| CapriRootView::new(runtime))
             })
             .detach_and_log_err(cx);

@@ -612,7 +612,6 @@ name = "capri-desktop"
 version = "0.1.0"
 dependencies = [
  "capri-application",
- "capri-infrastructure",
  "gpui",
  "gpui_platform",
 ]

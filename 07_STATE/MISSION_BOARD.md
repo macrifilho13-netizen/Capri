@@ -1,14 +1,14 @@
-# Quadro de missões — atualização M0001
+# Quadro de missões — M0001 em revisão
 
 **Atualizado em:** 2026-12-14  
 **Branch com esta atualização:** mission/M0001-repository-diagnostic  
 **Base:** 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710  
-**Progresso local M0001:** 83,3% (5/6 critérios PASS)  
-**Progresso global do roadmap:** 0,0% conforme regra: missão BLOCKED conta 0 no agregado.
+**Progresso local M0001:** 100% (6/6 critérios PASS)  
+**Progresso global do roadmap:** 0,0%; nenhuma missão está marcada DONE. M0001 tem critérios completos, mas segue IN_REVIEW até a revisão humana da PR.
 
 | ID | Fase | Estado | Local % | Dependências | Observação |
 |---|---|---:|---:|---|---|
-| M0001 | P00 | BLOCKED | 83,3% | — | AC-M0001-02 NOT_VERIFIED; working tree local não observável |
+| M0001 | P00 | IN_REVIEW | 100% | — | 6/6 AC PASS no escopo aprovado por DEC-011; working tree local continua NOT_VERIFIED e fora do AC-02 |
 | M0002 | P00 | BLOCKED | 0,0% | M0001 | Requisitos; não iniciar |
 | M0003 | P00 | BLOCKED | 0,0% | M0002 | Arquitetura |
 | M0004 | P01 | BLOCKED | 0,0% | M0003 | Ambiente |
@@ -30,8 +30,8 @@
 
 ## Regras de leitura
 
-- M0001 permanece BLOCKED; os 83,3% são progresso local por critérios, não liberação de dependências.
-- AC-M0001-02 não foi aprovado nem removido do denominador.
+- M0001 está IN_REVIEW; os 100% representam os seis critérios aprovados, não conclusão ou liberação automática de dependências.
+- AC-M0001-02 foi formalmente revisado e aprovado no escopo remoto pela DEC-011; o estado local continua explicitamente NOT_VERIFIED.
 - M0002 só poderá ser READY depois de M0001 DONE, conforme evidência e DAG.
-- O global permanece 0,0% porque a regra de progresso atribui 0 a missões BLOCKED/não iniciadas.
+- O global permanece 0,0% enquanto nenhuma missão estiver marcada DONE.
 - A branch main não recebeu estas alterações; esta fotografia está em branch para revisão humana.

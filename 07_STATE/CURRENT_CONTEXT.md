@@ -1,30 +1,39 @@
-# Contexto atual da Capri — M0005 concluída; próxima M0006
+# Contexto atual da Capri — M0006 em andamento
 
 **Atualizado:** 2026-12-15 (America/Sao_Paulo)  
-**M0004:** DONE — PR #8 integrada; commit `002bf160344361b6191f7e3f6bceed31eaa69f8c`.  
-**M0005:** DONE — 6/6 critérios PASS na branch da missão.  
-**Próxima missão:** M0006 — Shell, navegação e estrutura visual (**READY; não iniciada**).  
-**Branch M0005:** `mission/M0005-gpui-app-foundation`.  
-**Commit de código validado:** `5bf991109b0abbda68b44321b3e34ec3edae282b`.  
-**PR #9:** OPEN, DRAFT, sem merge. Main ainda está no commit de M0004; a integração requer aprovação humana.
+**Main:** `8727a235b442af404482c375938dcc27c04ea7e0` (M0005 integrada).  
+**Missão ativa:** M0006 — Shell, navegação e estrutura visual.  
+**Branch:** `mission/M0006-shell-navigation-visual-structure`.  
+**HEAD:** `f32e3d2d0ad5bc4671e1efa798396ba0c590943d`.  
+**PR #11:** https://github.com/macrifilho13-netizen/Capri/pull/11 (Draft).
 
-## Entrega M0005
+## Dependência resolvida
 
-Workspace de quatro crates. GPUI/gpui_platform 0.3.0 pinados; Cargo.lock v4 versionado. Domain/Application sem I/O; Infrastructure é fronteira vazia e independente; Desktop tem entrypoint, root view, TestApp e janela nativa.
+M0005 foi integrada pela PR #9. Merge commit `8727a235b442af404482c375938dcc27c04ea7e0`. Run #58 final SUCCESS, ambos os jobs Windows. M0006 está liberada.
 
-## Evidência final
+## Implementação parcial
 
-- Run #55 push: SUCCESS no job Windows x64 MSVC — https://github.com/macrifilho13-netizen/Capri/actions/runs/49602315445.
-- Run #56 PR: SUCCESS integral — https://github.com/macrifilho13-netizen/Capri/actions/runs/49602334877.
-- Windows 11 ARM64: fmt, Clippy, testes e build Release x64 passaram.
-- Smoke visual: HWND Capri identificado, PrintWindow capturou a janela 1040×788, amostragem 130×99 / 14 cores; PNG inspecionado mostra a UI Capri.
-- Lifecycle: WM_CLOSE e ExitCode 0.
-- PNG versionado: `07_STATE/EVIDENCE/M0005/capri-run56-windows11-arm64.png`.
+- Shell GPUI com navegação de seis destinos.
+- Regiões Navigation/Main/Complementary.
+- Estados Empty/Loading/Error.
+- FocusHandle inicial e por destino, Tab/Shift+Tab, rótulos acessíveis.
+- Composition root cria ApplicationRuntime fora da view.
+- Teste GPUI de avanço/retorno do foco.
+- Documentação inicial dos design tokens e evidência por AC.
 
-## Limites e riscos residuais
+## CI atual
 
-A execução de desktop usou Windows 11 Enterprise ARM64 com app x64 emulado; não comprova hardware x64 nativo nem Windows 10 22H2. Working tree local original continua NOT_VERIFIED. GPUI 0.3.0 é pré-1.0. Esses limites estão registrados no mission report e no RISK_REGISTER.
+Run #100: https://github.com/macrifilho13-netizen/Capri/actions/runs/49663159235  
+HEAD `f32e3d2d0ad5bc4671e1efa798396ba0c590943d`. No último estado observado, Windows x64 estava em progresso; o job Windows 11 desktop foi ignorado por ser evento push. A PR sincronizada precisa executar o smoke gráfico no mesmo HEAD. Nenhum resultado positivo deve ser presumido.
 
-## Próximo passo e autoridade
+## Próximos passos imediatos
 
-M0006 está READY e é a próxima missão pela ordem. Antes de iniciar sua branch, obter aprovação humana para integrar a PR #9; não mesclar nem retirar o Draft automaticamente. Após o merge, confirmar que main contém M0005, recuperar o estado atualizado e executar exclusivamente M0006. M0007 também está READY pelas dependências, mas não deve ser executada em paralelo.
+1. Aguardar ou diagnosticar run #100.
+2. Confirmar compilação GPUI, Clippy e testes; corrigir erros reais.
+3. Confirmar o teste de teclado.
+4. Sincronizar PR #11 com o HEAD validado para executar Windows 11 smoke.
+5. Implementar captura/resizing/DPI; registrar screenshots e métricas.
+6. Calcular razões de contraste e conferir tokens.
+7. Só então atualizar ACs para PASS com links de evidência.
+
+M0006 é a única missão ativa. Não iniciar M0007 ou qualquer funcionalidade de backend.

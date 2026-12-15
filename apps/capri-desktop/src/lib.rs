@@ -95,32 +95,72 @@ mod design_tokens {
                 ("group label / sidebar", GROUP_LABEL, SIDEBAR),
                 ("footer text / sidebar", TEXT_SECONDARY, SIDEBAR),
                 ("navigation text / focused item", NAV_TEXT, SURFACE_ACTIVE),
-                ("navigation detail / focused item", TEXT_SECONDARY, SURFACE_ACTIVE),
+                (
+                    "navigation detail / focused item",
+                    TEXT_SECONDARY,
+                    SURFACE_ACTIVE,
+                ),
                 ("focus ring / sidebar", FOCUS_RING, SIDEBAR),
                 ("focus ring / selected item", FOCUS_RING, SURFACE_ACTIVE),
                 ("environment title / surface", ENVIRONMENT_TITLE, SURFACE),
-                ("environment description / surface", ENVIRONMENT_DESCRIPTION, SURFACE),
-                ("top bar eyebrow / top bar", TOP_BAR_EYEBROW, TOP_BAR_SURFACE),
+                (
+                    "environment description / surface",
+                    ENVIRONMENT_DESCRIPTION,
+                    SURFACE,
+                ),
+                (
+                    "top bar eyebrow / top bar",
+                    TOP_BAR_EYEBROW,
+                    TOP_BAR_SURFACE,
+                ),
                 ("top bar title / top bar", TOP_BAR_TEXT, TOP_BAR_SURFACE),
-                ("connection status / status surface", STATUS_TEXT, STATUS_SURFACE),
+                (
+                    "connection status / status surface",
+                    STATUS_TEXT,
+                    STATUS_SURFACE,
+                ),
                 ("page eyebrow / canvas", PAGE_EYEBROW, CANVAS),
                 ("page description / canvas", PAGE_DESCRIPTION, CANVAS),
                 ("card metadata / surface", CARD_META, SURFACE),
                 ("card title / surface", CARD_TITLE, SURFACE),
                 ("card description / surface", TEXT_SECONDARY, SURFACE),
                 ("empty state / surface", EMPTY_ACCENT, SURFACE),
-                ("loading state / loading surface", LOADING_ACCENT, LOADING_SURFACE),
+                (
+                    "loading state / loading surface",
+                    LOADING_ACCENT,
+                    LOADING_SURFACE,
+                ),
                 ("error state / error surface", ERROR, ERROR_SURFACE),
-                ("error description / error surface", FEEDBACK_DESCRIPTION, ERROR_SURFACE),
-                ("overview accent / overview surface", OVERVIEW_ACCENT, OVERVIEW_SURFACE),
-                ("overview description / overview surface", OVERVIEW_TEXT, OVERVIEW_SURFACE),
+                (
+                    "error description / error surface",
+                    FEEDBACK_DESCRIPTION,
+                    ERROR_SURFACE,
+                ),
+                (
+                    "overview accent / overview surface",
+                    OVERVIEW_ACCENT,
+                    OVERVIEW_SURFACE,
+                ),
+                (
+                    "overview description / overview surface",
+                    OVERVIEW_TEXT,
+                    OVERVIEW_SURFACE,
+                ),
                 ("section title / canvas", SECTION_TITLE, CANVAS),
                 ("section description / canvas", SECTION_DESCRIPTION, CANVAS),
-                ("planned route description / status surface", PLANNED_DESCRIPTION, STATUS_SURFACE),
+                (
+                    "planned route description / status surface",
+                    PLANNED_DESCRIPTION,
+                    STATUS_SURFACE,
+                ),
                 ("warning / surface", WARNING, SURFACE),
                 ("error / error surface", ERROR, ERROR_SURFACE),
                 ("accent / canvas", ACCENT, CANVAS),
-                ("selected text / active surface", TEXT_PRIMARY, SURFACE_ACTIVE),
+                (
+                    "selected text / active surface",
+                    TEXT_PRIMARY,
+                    SURFACE_ACTIVE,
+                ),
             ];
 
             for (name, foreground, background) in pairs {
@@ -636,7 +676,10 @@ impl CapriRootView {
         let (label, title, description) = state.copy();
         let (background, accent) = match state {
             PageState::Empty => (design_tokens::SURFACE, design_tokens::EMPTY_ACCENT),
-            PageState::Loading => (design_tokens::LOADING_SURFACE, design_tokens::LOADING_ACCENT),
+            PageState::Loading => (
+                design_tokens::LOADING_SURFACE,
+                design_tokens::LOADING_ACCENT,
+            ),
             PageState::Error => (design_tokens::ERROR_SURFACE, design_tokens::ERROR),
         };
 

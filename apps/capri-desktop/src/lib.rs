@@ -6,8 +6,8 @@
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
-    div, actions, App, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role,
-    SharedString, TitlebarOptions, Window, WindowOptions, rgb,
+    App, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role, SharedString,
+    TitlebarOptions, Window, WindowOptions, actions, div, rgb,
 };
 
 actions!(capri_shell, [Tab, TabPrev]);

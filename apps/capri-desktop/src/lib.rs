@@ -6,8 +6,8 @@
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
-    App, Context, FocusHandle, Focusable, QuitMode, Render, TitlebarOptions, Window,
-    WindowOptions, div,
+    div, App, Context, FocusHandle, Focusable, QuitMode, Render, TitlebarOptions, Window,
+    WindowOptions,
 };
 
 /// Rotas disponíveis no shell inicial. São destinos de apresentação, não
@@ -47,11 +47,19 @@ impl CapriRoute {
     const fn description(self) -> &'static str {
         match self {
             Self::Home => "Visão geral da aplicação.",
-            Self::Conversations => "A área de conversas será disponibilizada em uma missão posterior.",
-            Self::Tools => "O catálogo e a execução controlada de ferramentas serão implementados posteriormente.",
-            Self::Skills => "A inspeção e o gerenciamento de Skills serão implementados posteriormente.",
+            Self::Conversations => {
+                "A área de conversas será disponibilizada em uma missão posterior."
+            }
+            Self::Tools => {
+                "O catálogo e a execução controlada de ferramentas serão implementados posteriormente."
+            }
+            Self::Skills => {
+                "A inspeção e o gerenciamento de Skills serão implementados posteriormente."
+            }
             Self::Agents => "A orquestração de agentes será implementada posteriormente.",
-            Self::Settings => "As configurações serão disponibilizadas conforme os serviços forem implementados.",
+            Self::Settings => {
+                "As configurações serão disponibilizadas conforme os serviços forem implementados."
+            }
         }
     }
 }

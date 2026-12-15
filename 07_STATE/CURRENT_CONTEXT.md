@@ -39,7 +39,7 @@
 - Branch main sem proteção habilitada na consulta.
 - PR #1 fechada sem merge.
 
-Branch de revisão documental desta exceção: mission/M0001-repository-diagnostic. Ela parte do HEAD acima e contém somente atualizações de estado, evidências, handoff e prompt de continuidade. Não foi feito merge.
+Branch de revisão documental desta exceção: mission/M0001-repository-diagnostic. Ela parte do HEAD acima e contém atualizações exclusivamente documentais de governança, definição da missão, estado, evidências, handoff e prompt de continuidade. Não foi feito merge.
 
 ## 3. Limite de observabilidade
 

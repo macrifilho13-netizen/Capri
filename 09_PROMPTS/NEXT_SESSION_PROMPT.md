@@ -1,39 +1,38 @@
-# PROMPT DE CONTINUIDADE — CAPRI / M0005 IN_PROGRESS
+# PROMPT DE CONTINUIDADE — CAPRI / M0005 DONE / M0006 READY
 
 Use o repositório GitHub como fonte persistente da verdade.
 
 **Repo:** https://github.com/macrifilho13-netizen/Capri  
-**Main:** 002bf160344361b6191f7e3f6bceed31eaa69f8c  
-**Branch:** mission/M0005-gpui-app-foundation  
-**HEAD de código/CI:** `f266e96b71525007386209dfd0b6c35ec16faf04`  
-**PR:** https://github.com/macrifilho13-netizen/Capri/pull/9 (OPEN, DRAFT)  
-**Missão:** M0005 — Fundação da aplicação GPUI; IN_PROGRESS.
+**Main atual:** `002bf160344361b6191f7e3f6bceed31eaa69f8c` (M0004; integração de M0005 ainda pendente)  
+**Branch M0005:** `mission/M0005-gpui-app-foundation`  
+**Commit de código validado:** `5bf991109b0abbda68b44321b3e34ec3edae282b`  
+**PR:** https://github.com/macrifilho13-netizen/Capri/pull/9 (OPEN, DRAFT; não mesclada)  
+**M0005:** DONE — 6/6 PASS.  
+**Próxima missão:** M0006 — Shell, navegação e estrutura visual; READY, mas ainda NÃO INICIADA.
 
-## Autoridade
+## Autoridade e pré-condições
 
-O usuário autorizou trabalho pelo GitHub. Não fazer merge, release ou publicação sem autorização humana específica. Não iniciar M0006. Working tree local original permanece NOT_VERIFIED.
+O usuário autorizou o fechamento formal de M0005. O fechamento técnico/documental foi concluído na branch da missão. Não converter PR #9 de Draft nem fazer merge: aprovação humana explícita continua obrigatória conforme HUMAN_APPROVALS.md. Não iniciar implementação M0006 antes de confirmar que a PR #9 foi aprovada e integrada à main. Não iniciar M0007 em paralelo. Working tree local original permanece NOT_VERIFIED; obter fotografia local antes de qualquer operação que a modifique.
 
-## Estado comprovado
+## Estado comprovado de M0005
 
-Workspace de quatro crates, GPUI/gpui_platform 0.3.0 pinados, Cargo.lock v4 versionado, runtime inicial, root view, entrypoint, TestApp e smoke HWND/lifecycle. Infrastructure é fronteira independente, sem dependência prematura no Desktop. Runs #37/#38 SUCCESS com fmt/tree/Clippy/test/build --locked.
+Workspace de quatro crates, GPUI/gpui_platform 0.3.0, Cargo.lock v4, runtime inicial, root view, entrypoint, TestApp e smoke HWND/lifecycle. Infrastructure é fronteira independente.
 
-Run #45 passou build/test x64 e ciclo de janela no Windows 11 Enterprise ARM64, mas a captura era tela OOBE/privacidade e foi rejeitada. Run #51 passou build/test e lifecycle, mas a captura falhou antes de PrintWindow porque o runner não concedeu foreground. Código atual avisa e captura diretamente o HWND verificado com PrintWindow, sem exigir foreground.
+- Run #55 push SUCCESS no job Windows x64 MSVC: https://github.com/macrifilho13-netizen/Capri/actions/runs/49602315445.
+- Run #56 PR SUCCESS integral no commit de código `5bf991109b0abbda68b44321b3e34ec3edae282b`: https://github.com/macrifilho13-netizen/Capri/actions/runs/49602334877.
+- Windows 11 Enterprise ARM64: fmt, Clippy, testes, build Release x64, captura PrintWindow e fechamento WM_CLOSE / ExitCode 0 aprovados.
+- PNG inspecionado e versionado: `07_STATE/EVIDENCE/M0005/capri-run56-windows11-arm64.png`.
+- AC-M0005-01..06: PASS.
+- Limites: Windows 11 ARM64 com binário x64 emulado; não declara Win10 22H2 ou hardware x64 nativo. Working tree local não inspecionada.
 
-AC-02/03/04/05/06 PASS. AC-01 NOT_VERIFIED até inspeção de PNG que mostre Capri.
+## Próxima etapa — somente após PR #9 integrada
 
-## CI atual
+1. Verificar status da PR #9 e obter aprovação humana antes do merge; não assumir aprovação pela autorização anterior de desenvolvimento/fechamento.
+2. Após merge aprovado, confirmar que main contém o commit de M0005 e reler README.md, AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, governança, produto, arquitetura, roadmap, PROJECT_STATE, MISSION_BOARD e M0006.
+3. Confirmar branch/commit/working tree; criar branch exclusiva de M0006 a partir de main integrada.
+4. Executar exclusivamente **M0006 — Shell, navegação e estrutura visual** conforme `05_MISSIONS/M0006_SHELL_NAVEGACAO_E_ESTRUTURA_VISUAL.md`.
+5. Objetivo: implementar shell navegável, navegação lateral, área de conteúdo, regiões contextuais, design tokens, estados vazio/loading/error, foco/teclado/acessibilidade e validações de resize/DPI/contraste em alvos Windows.
+6. Não adicionar providers, conversa, tools, Skills, agentes, Browser/MCP, Computer Use, painel ou escopo de outras missões.
+7. Seguir DoD: mudanças incrementais, testes positivos/negativos/limites, logs sem segredos, evidências por AC, atualização de estado/board/riscos/backlog, relatório e próximo prompt. Não fazer merge/publicação sem aprovação humana.
 
-- Run #52 push: https://github.com/macrifilho13-netizen/Capri/actions/runs/49596232191 — Windows x64 Server em andamento; job visual pulado.
-- Run #53 PR: https://github.com/macrifilho13-netizen/Capri/actions/runs/49596252038 — Windows x64 Server e Windows 11 ARM64 em andamento. Setup/toolchain/linker passaram; build/test ativo; captura/artefato pendentes.
-- Workflow: visual Windows 11 somente em PR; Markdown/docs-only ignorados; permissões read-only.
-
-## Próximas ações
-
-1. Concluir run #53 e examinar logs de ambos os jobs.
-2. Se o PNG for produzido, baixar artifact e inspecionar visualmente. Só aprovar AC-01 se a interface Capri estiver visível.
-3. Se PrintWindow falhar ou PNG estiver preto/OOBE/outra janela, corrigir com base no erro real e reexecutar.
-4. Atualizar evidências e documentação após resultado definitivo.
-5. Manter PR #9 DRAFT; não mesclar sem autorização.
-6. Não iniciar M0006 antes de M0005 estar formalmente fechada e aprovada.
-
-Não mesclar PR #9 sem autorização explícita.
+M0006 é a menor ordem entre as missões READY e é a próxima selecionada. READY não autoriza início automático antes da integração aprovada da dependência M0005.

@@ -1,56 +1,69 @@
-# Contexto atual da Capri — M0003 concluída; M0004 aguardando autorização
+# Contexto atual da Capri — M0004 em revisão
 
 **Atualizado em:** 2026-12-15 (America/Sao_Paulo)  
 **Playbook:** 2.1.0  
-**Tipo de transferência:** MISSION_COMPLETE / READY_NEXT  
-**Missão ativa:** nenhuma  
-**Última missão concluída:** M0003 — Arquitetura de referência e decisões técnicas  
-**Estado da M0003:** DONE — AC-M0003-01..07: 7/7 PASS documental; PR #6 integrada  
-**PR integrada:** https://github.com/macrifilho13-netizen/Capri/pull/6  
-**Merge commit / HEAD verificado de main:** 83ad6ad7bd0ab062a4dfc764822f6f8968c48247  
-**Branch de closeout documental:** mission/M0003-closeout (PR de sincronização pendente de revisão/merge)  
-**Próxima missão disponível:** M0004 — READY, NOT_STARTED  
-**Implementação funcional confirmada:** 0,0%; M0003 foi documental e não criou código.
+**Tipo de transferência:** MISSION_INCOMPLETE / IN_REVIEW  
+**Missão ativa:** M0004 — Ambiente Windows reproduzível  
+**Estado da M0004:** IN_REVIEW — AC-M0004-01..06: 6/6 PASS; PR #8 OPEN, não mesclada; CI corrigida e revalidada  
+**Última missão concluída:** M0003 — DONE; PR #7 sincronizou seu closeout  
+**HEAD verificado de main:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc  
+**Branch ativa:** mission/M0004-windows-reproducible
+**PR #8:** https://github.com/macrifilho13-netizen/Capri/pull/8 (OPEN, merge não autorizado)  
+**CI da correção:** run #13 (push) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460731497; run #14 (pull_request) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460739153, no commit corretivo `2d0c8b56d616d8cd3cfdad950dca1e1716416211`. **Sincronização de estado:** run #15 (push) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460822656; run #16 (pull_request) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460831586.  
+**Implementação funcional confirmada:** 0,0%; M0004 cria infraestrutura de build e smoke crate, não a aplicação Capri.
 
 ## 1. Estado das missões
 
 - M0001: DONE, 6/6 PASS.
 - M0002: DONE, 7/7 PASS.
-- M0003: DONE, 7/7 PASS documental; PR #6 mesclada e main verificada no commit 83ad6ad7bd0ab062a4dfc764822f6f8968c48247.
-- M0004: READY, dependência M0003 satisfeita; ainda não iniciada. A instrução explícita para começar continua necessária.
-- M0005–M0019: BLOCKED pelas dependências da DAG.
+- M0003: DONE, 7/7 PASS documental; PR #6 integrada, closeout sincronizado pela PR #7.
+- M0004: IN_REVIEW; 6/6 AC PASS, inclusive AC-M0004-04; instalação explícita do Rust foi confirmada nos logs push e pull_request; PR #8 não mesclada.
+- M0005: BLOCKED até M0004 DONE/merge. Depois ficará READY, mas não iniciar sem autorização explícita.
+- M0006–M0019: BLOCKED pelas dependências da DAG.
 
-## 2. Arquitetura entregue
+## 2. Entrega técnica da M0004
 
-Documento canônico: 03_ARCHITECTURE/REFERENCE_ARCHITECTURE_1_0.md.
+- Rust/Cargo: 1.100.1.
+- Target: x86_64-pc-windows-msvc.
+- MSVC x64 toolset validado: 14.44.35207.
+- Windows SDK validado: 10.0.26100.0.
+- Visual Studio local installation pin documented: Build Tools 17.14.46; runner CI observed Visual Studio Enterprise 17.14.37906.3.
+- GPUI: gpui = "=0.3.0" e gpui_platform = "=0.3.0", obrigatoriamente pareados.
+- SQLite: rusqlite 0.44.0 com bundled; libsqlite3-sys 0.41.0 / SQLite 3.55.0.
+- Arquivos de referência: BUILD_ENVIRONMENT_WINDOWS.md, rust-toolchain.toml, scripts/dev/validate-windows.ps1, .github/workflows/windows-ci.yml.
+- Smoke crate isolado em tooling/toolchain-smoke; nenhuma janela GPUI nem componente de produto foi implementado.
 
-Topologia de referência: modular monolith de quatro crates no mesmo processo:
-- capri-domain: regras e invariantes puros;
-- capri-application: use cases, ports, policy e contratos;
-- capri-infrastructure: adapters concretos;
-- capri-desktop: GPUI, Presentation e composition root.
+## 3. Validação CI confirmada
 
-Policy central e único Effect Dispatcher; provider egress com gate de dados separado. SQLite é a engine local de referência. Windows Credential Manager guarda credenciais de provider por referência opaca; seleção do SecretStore aprovada, mas CREDENTIALW.Persist permanece OPEN. UI Automation fica em worker COM MTA; GPUI não recebe ponteiros COM.
+Runner: Windows Server 2022 Datacenter, build 20348, AMD64, imagem windows-2022 / 20261207.389.1.
 
-Computer Use preserva UI Automation como fonte semântica preferencial e OCR local como fallback estritamente condicionado: região/janela explícita, resultado não confiável, sem egress/retenção por padrão e sujeito à mesma policy/approval.
+Run #5 passou:
+- cargo fmt --all -- --check;
+- cargo clippy --locked --all-targets -- -D warnings;
+- cargo test --locked --target x86_64-pc-windows-msvc (1 passed);
+- cargo build --release --locked --target x86_64-pc-windows-msvc;
+- cargo run --release --locked --target x86_64-pc-windows-msvc.
+Saída de execução: "Capri Windows toolchain smoke: windows x86_64 0.1.0".
 
-## 3. ADRs e riscos transferidos
+Runs #1–#4 foram falhas de iteração corrigidas; run #5 é a evidência final aprovada. Não ocultar os quatro primeiros resultados no histórico.
 
-- ADR-CAPRI-010..015: decisões técnicas aprovadas no escopo da M0003; CREDENTIALW.Persist do ADR-013 permanece subdecisão OPEN.
-- ADR-CAPRI-016: PROPOSED — criptografia adicional, retenção e backup aguardam decisão explícita do responsável de produto.
-- GPUI runtime no Windows 10 22H2: NOT_VERIFIED até teste real em M0005.
-- OCR: fallback documentado; validação real M0013/M0014.
-- CREDENTIALW.Persist: resolver antes da aceitação do adapter em M0007, com testes de sessão/logoff/perfil.
+## 4. Evidências e limitações
+
+07_STATE/EVIDENCE/M0004 contém AC-M0004-01.md até AC-M0004-06.md, todos PASS.
+
+O runner CI é Windows Server 2022, não Windows 10 22H2 nem Windows 11 desktop. A edição/build e toolchain da estação local original permanecem NOT_VERIFIED. O smoke crate não compila o GPUI real nem prova uma janela; o build do workspace de aplicação, dependências transitivas e lockfile de produção pertencem à M0005. GPUI pré-1.0 não garante MSRV; o par 0.3.0 deve ser testado no workspace real.
+
+Windows 10 22H2 Home/Pro/Enterprise/Education terminou suporte regular em 14/10/2025. LTSC/IoT LTSC e ESU permanecem condições distintas; não confundir compatibilidade técnica com suporte de segurança.
+
+## 5. Riscos e decisões herdados
+
+- ADR-CAPRI-012: rusqlite 0.44.0 e bundled SQLite 3.55.0 selecionados; lockfile real do app permanece para M0005/M0008.
+- ADR-CAPRI-014: gpui/gpui_platform 0.3.0 pareados; compile/runtime gate M0005.
+- ADR-CAPRI-013: CREDENTIALW.Persist permanece OPEN, não alterado pela M0004.
+- ADR-CAPRI-016: PROPOSED; criptografia adicional, retenção e backup continuam a aguardar decisão do responsável de produto.
+- Windows 10 22H2 desktop, Windows 11 desktop, UIA/COM e runtime do aplicativo continuam não testados.
 - Working tree local original permanece NOT_VERIFIED.
 
-## 4. Evidências e revisão
+## 6. Próxima ação segura
 
-07_STATE/EVIDENCE/M0003 contém AC-M0003-01.md até AC-M0003-07.md, todos PASS no nível arquitetural/documental. A PR #6 recebeu revisão documental, correções nos três pontos e foi integrada mediante autorização explícita do usuário. O commit integrado é 83ad6ad7bd0ab062a4dfc764822f6f8968c48247.
-
-Nenhum build, Cargo, lint, unit test, integration test, ou teste Windows/GPUI/UIA/OCR/CredMan/SQLite runtime foi executado na M0003. Não declarar funcionalidade implementada.
-
-## 5. Próximo passo e autoridade
-
-M0003 está formalmente marcada DONE nos registros de closeout nesta branch e PR de sincronização. A PR #6 já está em main; a PR de closeout somente sincroniza board, estado, missão, riscos, handoff e próximo prompt.
-
-M0004 está READY, mas NOT_STARTED. Exigir instrução explícita do usuário para iniciar M0004. Não iniciar missão futura automaticamente e não fazer merge da PR de closeout sem autorização humana específica.
+Continuar o closeout da M0004 na PR #8: verificar as duas threads da revisão, confirmar a consistência final dos seis critérios e solicitar autorização específica antes de qualquer merge. Não iniciar M0005 automaticamente; mesmo após o merge, ela exige comando explícito do usuário.

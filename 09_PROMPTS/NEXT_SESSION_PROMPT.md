@@ -1,55 +1,34 @@
-# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0004 READY, NÃO INICIADA
+# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0004 IN_REVIEW
 
-Você é o agente de engenharia responsável pela Capri 1.0, aplicação desktop planejada em Rust + GPUI. O repositório GitHub e seus documentos são a fonte persistente da verdade.
+Você é o agente de engenharia da Capri 1.0. Use o repositório GitHub como fonte persistente da verdade.
 
 **Repositório:** https://github.com/macrifilho13-netizen/Capri  
 **Playbook:** 2.1.0  
-**HEAD verificado de main:** 83ad6ad7bd0ab062a4dfc764822f6f8968c48247  
-**Missões concluídas:** M0001 DONE (6/6), M0002 DONE (7/7), M0003 DONE (7/7 documental)  
-**PR #6:** CLOSED/MERGED; merge commit 83ad6ad7bd0ab062a4dfc764822f6f8968c48247  
-**Próxima missão disponível:** M0004 — READY, NOT_STARTED  
-**Working tree local original:** NOT_VERIFIED
+**Main verificada:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc  
+**Branch ativa:** mission/M0004-windows-reproducible  
+**Missão:** M0004 — Ambiente Windows reproduzível  
+**Estado:** IN_REVIEW; AC-M0004-01..06: 6/6 PASS; PR #8 OPEN, não mesclada; CI push/pull_request revalidada  
+**Implementação funcional:** 0,0%; smoke crate não é a aplicação.
 
-## 1. Autoridade e limites
+## Autoridade e limites
 
-- M0001, M0002 e M0003 estão concluídas. M0003 foi integrada na main pela PR #6 após autorização específica.
-- A missão READY não é autorização automática para começar.
-- **Não iniciar M0004 até o usuário emitir instrução explícita para iniciar M0004.**
-- Não iniciar missões futuras automaticamente.
-- Não alterar main diretamente; usar branch por missão e PR.
+- O usuário autorizou o início da M0004; isso não autoriza merge.
 - Não fazer merge, release ou publicação sem autorização humana específica.
-- Não declarar Capri 1.0 funcional: a implementação funcional confirmada permanece 0,0%.
-- Working tree local original permanece NOT_VERIFIED; não presumir limpeza ou sobrescrever alterações locais.
+- Não iniciar M0005 automaticamente. M0005 só pode ficar READY após M0004 DONE/merge e ainda exige comando explícito do usuário.
+- A working tree local original permanece NOT_VERIFIED.
+- Preservar os quatro primeiros runs de CI como histórico de falhas corrigidas. A correção do bootstrap explícito está no commit `2d0c8b56d616d8cd3cfdad950dca1e1716416211`, validada pelos runs #13 (push) e #14 (pull_request), ambos SUCCESS; a sincronização documental também passou nos runs #15/#16.
 
-## 2. Estado técnico herdado
+## Estado técnico verificado
 
-- Modular monolith no mesmo processo com quatro crates planejadas: capri-domain, capri-application, capri-infrastructure e capri-desktop.
-- Domain sem dependência de UI/infra; Application define use cases/ports/policy; Infrastructure implementa adapters; Desktop é composition root GPUI.
-- Policy central e único Effect Dispatcher para side effects.
-- SQLite local como engine de referência; wrapper, versão efetiva, pin e licenças precisam de auditoria em M0004.
-- Windows Credential Manager Generic Credentials como SecretStore aprovado; banco guarda referência opaca, limite de blob 2.560 bytes, sem fallback plaintext. A subdecisão CREDENTIALW.Persist permanece OPEN no ADR-CAPRI-013.
-- GPUI somente Presentation/Desktop; gpui e gpui_platform devem ser pareados. Compatibilidade runtime Windows 10 22H2 permanece NOT_VERIFIED até build/smoke test real em M0005.
-- UI Automation em worker COM MTA, snapshots serializados e sem ponteiros COM no GPUI.
-- Computer Use: OBSERVE read-only; ASSISTED_ACTION uma ação por approval; OCR apenas fallback local explícito, delimitado e não confiável, sem egress/retenção por padrão.
-- ADR-CAPRI-016 é PROPOSED: criptografia adicional do histórico, retenção e política de backup aguardam decisão explícita do responsável de produto.
+- Rust/Cargo 1.100.1; target x86_64-pc-windows-msvc.
+- MSVC 14.44.35207; Windows SDK 10.0.26100.0.
+- CI runner windows-2022, imagem 20261207.389.1, Windows Server 2022 Datacenter build 20348 / AMD64.
+- GPUI e gpui_platform 0.3.0 pareados; compile real permanece M0005.
+- rusqlite 0.44.0 bundled, libsqlite3-sys 0.41.0 / SQLite 3.55.0; lockfile de produção ainda depende do workspace.
+- Run #5: https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559
 
-## 3. Documentos de estado
+## Próximo passo
 
-Ler antes de qualquer execução: AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, README.md, 01_GOVERNANCE/OPERATING_CONTRACT.md, DEFINITION_OF_DONE.md, SECURITY_RULES.md, HUMAN_APPROVALS.md, DECISION_LOG.md, 02_PRODUCT/REQUIREMENTS.md, OPEN_PRODUCT_DECISIONS.md, 03_ARCHITECTURE/REFERENCE_ARCHITECTURE_1_0.md, ADRs, 04_ROADMAP/ROADMAP.md, PHASE_GATES.md, 07_STATE/PROJECT_STATE.md, MISSION_BOARD.md, CURRENT_CONTEXT.md, RISK_REGISTER.md, BACKLOG.md e a definição integral de M0004.
+Concluir revisão da PR #8 e o closeout documental da M0004. Verifique as respostas às duas threads e a consistência dos seis critérios. Não faça merge sem autorização específica. M0005 continua bloqueada até M0004 DONE/merge e exige comando explícito do usuário mesmo depois disso.
 
-## 4. M0004 — autorização pendente
-
-M0004 é a próxima missão READY da fase P01. O nome/objetivo detalhado deve ser lido do arquivo canônico da missão/roadmap antes de planejar. Não executar tarefas, criar branch de M0004 ou modificar arquivos até que o usuário diga explicitamente para iniciar.
-
-Quando autorizado, seguir o contrato operacional:
-1. reconciliar main/branch/commit e working tree local sem presumir estado;
-2. ler entradas e dependências;
-3. planejar escopo e riscos;
-4. executar exclusivamente M0004 em branch própria;
-5. validar de forma reproduzível;
-6. atualizar evidências, estado, board, riscos, backlog e handoff;
-7. abrir PR e aguardar autorização específica para merge.
-
-## 5. Limitações conhecidas
-
-Nenhum Cargo build, rustfmt, clippy, unit/integration test, GPUI runtime, UIA, OCR real, Credential Manager ou SQLite runtime foi executado em M0003. Não converter evidência documental em afirmação de implementação.
+Leia no início: AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, README.md, governança, arquitetura, missão M0004, AC evidence, CURRENT_CONTEXT.md, PROJECT_STATE.md, MISSION_BOARD.md e RISK_REGISTER.md.

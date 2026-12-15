@@ -423,11 +423,20 @@ impl CapriRootView {
                     ),
             )
             .child(div().h(px(1.)).w_full().bg(rgb(design_tokens::BORDER)))
-            .child(self.nav_group("WORKSPACE", &workspace, cx))
-            .child(self.nav_group("INTEGRAÇÕES", &integrations, cx))
-            .child(self.nav_group("CAPACIDADES", &capabilities, cx))
-            .child(self.nav_group("SISTEMA", &system, cx))
-            .child(div().flex_1())
+            .child(
+                div()
+                    .id("capri-sidebar-navigation")
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .overflow_y_scroll()
+                    .w_full()
+                    .gap_4()
+                    .child(self.nav_group("WORKSPACE", &workspace, cx))
+                    .child(self.nav_group("INTEGRAÇÕES", &integrations, cx))
+                    .child(self.nav_group("CAPACIDADES", &capabilities, cx))
+                    .child(self.nav_group("SISTEMA", &system, cx)),
+            )
             .child(
                 div()
                     .flex()
@@ -830,13 +839,30 @@ mod tests {
             view
         });
 
-        window.simulate_keystrokes("tab enter");
-        assert_eq!(
-            window.read(|view, _| view.active_route),
-            AppRoute::Conversations
-        );
+        for expected_route in [
+            AppRoute::Conversations,
+            AppRoute::Providers,
+            AppRoute::Tools,
+            AppRoute::Skills,
+            AppRoute::Agents,
+            AppRoute::ComputerUse,
+            AppRoute::Operations,
+        ] {
+            window.simulate_keystrokes("tab enter");
+            assert_eq!(window.read(|view, _| view.active_route), expected_route);
+        }
 
-        window.simulate_keystrokes("shift-tab space");
-        assert_eq!(window.read(|view, _| view.active_route), AppRoute::Overview);
+        for expected_route in [
+            AppRoute::ComputerUse,
+            AppRoute::Agents,
+            AppRoute::Skills,
+            AppRoute::Tools,
+            AppRoute::Providers,
+            AppRoute::Conversations,
+            AppRoute::Overview,
+        ] {
+            window.simulate_keystrokes("shift-tab space");
+            assert_eq!(window.read(|view, _| view.active_route), expected_route);
+        }
     }
 }

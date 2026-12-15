@@ -267,17 +267,19 @@ try {
         }
         Write-Host ("PASS: native window resized; bounds={0}x{1}" -f $resizedWidth, $resizedHeight)
 
-        # Initial focus is set to the first navigation item by the Capri shell.
-        # Tab advances to Conversations; Enter activates the focused route.
-        if (-not [CapriWindowProbe]::SendKey($windowHandle, 0x09)) {
-            throw "Could not post the Tab key sequence to the verified Capri HWND."
+        # Initial focus is set to Overview. Walk the full route catalog to its last item.
+        # This also checks that the scrollable sidebar keeps the focused route reachable.
+        for ($index = 0; $index -lt 7; $index++) {
+            if (-not [CapriWindowProbe]::SendKey($windowHandle, 0x09)) {
+                throw "Could not post Tab to the verified Capri HWND at navigation step $($index + 1)."
+            }
+            Start-Sleep -Milliseconds 150
         }
-        Start-Sleep -Milliseconds 250
         if (-not [CapriWindowProbe]::SendKey($windowHandle, 0x0D)) {
-            throw "Could not post the Enter key sequence to the verified Capri HWND."
+            throw "Could not post Enter to activate the last route on the verified Capri HWND."
         }
         Start-Sleep -Milliseconds 800
-        Write-Host "PASS: native keyboard probe posted Tab then Enter to the Capri HWND."
+        Write-Host "PASS: native keyboard probe traversed Overview to Operations using seven Tab presses and Enter."
 
         $bounds = [CapriWindowProbe]::GetBounds($windowHandle)
         $width = $bounds[2] - $bounds[0]

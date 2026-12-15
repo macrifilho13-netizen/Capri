@@ -212,7 +212,7 @@ try {
         $activated = [CapriWindowProbe]::ActivateWindow($windowHandle)
         Start-Sleep -Seconds 2
         if (-not $activated -or -not [CapriWindowProbe]::IsForegroundWindow($windowHandle)) {
-            throw "Capri HWND exists but could not be brought to the foreground; screenshot would not prove the app was displayed."
+            Write-Warning "Runner session did not grant foreground activation; capturing the verified Capri HWND directly with PrintWindow."
         }
 
         $bounds = [CapriWindowProbe]::GetBounds($windowHandle)

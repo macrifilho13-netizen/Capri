@@ -6,8 +6,8 @@
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
-    actions, div, rgb, App, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role,
-    SharedString, TitlebarOptions, Window, WindowOptions,
+    App, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role, SharedString,
+    TitlebarOptions, Window, WindowOptions, actions, div, rgb,
 };
 
 actions!(capri_shell, [Tab, TabPrev]);
@@ -190,42 +190,47 @@ impl CapriRootView {
                     .text_color(rgb(design_tokens::TEXT_PRIMARY))
                     .child(self.product_name()),
             )
-            .children(CapriRoute::ALL.into_iter().enumerate().map(|(index, route)| {
-                let active = route == selected;
-                let focus = self.navigation_focus[index].clone();
-                let focus_visible = focus.is_focused(window);
-                let accessible_name = if active {
-                    format!("{} — selecionado", route.label())
-                } else {
-                    route.label().to_string()
-                };
+            .children(
+                CapriRoute::ALL
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, route)| {
+                        let active = route == selected;
+                        let focus = self.navigation_focus[index].clone();
+                        let focus_visible = focus.is_focused(window);
+                        let accessible_name = if active {
+                            format!("{} — selecionado", route.label())
+                        } else {
+                            route.label().to_string()
+                        };
 
-                div()
-                    .id(("navigation-item", index))
-                    .focusable()
-                    .tab_stop(true)
-                    .track_focus(&focus)
-                    .role(Role::Button)
-                    .aria_label(SharedString::from(accessible_name))
-                    .w_full()
-                    .px(design_tokens::SPACE_3)
-                    .py(design_tokens::SPACE_2)
-                    .rounded_md()
-                    .cursor_pointer()
-                    .when(active, |this| this.bg(rgb(design_tokens::NAV_ACTIVE)))
-                    .when(focus_visible, |this| {
-                        this.border_1().border_color(rgb(design_tokens::FOCUS_RING))
-                    })
-                    .text_color(rgb(if active {
-                        design_tokens::TEXT_PRIMARY
-                    } else {
-                        design_tokens::TEXT_SECONDARY
-                    }))
-                    .child(route.label())
-                    .on_click(cx.listener(move |this, _event, _window, cx| {
-                        this.select_route(route, cx);
-                    }))
-            }))
+                        div()
+                            .id(("navigation-item", index))
+                            .focusable()
+                            .tab_stop(true)
+                            .track_focus(&focus)
+                            .role(Role::Button)
+                            .aria_label(SharedString::from(accessible_name))
+                            .w_full()
+                            .px(design_tokens::SPACE_3)
+                            .py(design_tokens::SPACE_2)
+                            .rounded_md()
+                            .cursor_pointer()
+                            .when(active, |this| this.bg(rgb(design_tokens::NAV_ACTIVE)))
+                            .when(focus_visible, |this| {
+                                this.border_1().border_color(rgb(design_tokens::FOCUS_RING))
+                            })
+                            .text_color(rgb(if active {
+                                design_tokens::TEXT_PRIMARY
+                            } else {
+                                design_tokens::TEXT_SECONDARY
+                            }))
+                            .child(route.label())
+                            .on_click(cx.listener(move |this, _event, _window, cx| {
+                                this.select_route(route, cx);
+                            }))
+                    }),
+            )
     }
 
     fn render_state_panel(&self, state: ViewState) -> impl IntoElement {

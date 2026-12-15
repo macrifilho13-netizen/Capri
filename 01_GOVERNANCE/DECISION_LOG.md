@@ -26,3 +26,18 @@ Rust + GPUI é decisão aprovada. A versão/tag/commit concreta de GPUI ainda é
 ## Template para decisão futura
 
 Registrar: ID, data, solicitante, contexto, opções, trade-offs, decisão, consequências, segurança, privacidade, compatibilidade, evidências, aprovador e gatilho de revisão. Use `08_TEMPLATES/ADR_TEMPLATE.md`.
+
+
+## DEC-011 — Revisão formal do AC-M0001-02
+
+- **Data:** 2026-12-14.
+- **Solicitante/aprovação:** usuário; autorização explícita recebida: “AUTORIZO A REVISÃO FORMAL DO AC-M0001-02”.
+- **Contexto:** a API GitHub e as ferramentas conectadas permitiram inspecionar refs e objetos remotos, mas não disponibilizaram o workspace original nem uma fotografia local anterior de `git status`. Não há evidência para declarar a working tree local limpa ou inventariar alterações locais não publicadas.
+- **Alternativas consideradas:**
+  1. Manter o texto original e deixar M0001 bloqueada por um estado local inacessível.
+  2. Redefinir o critério para o estado remoto Git, mantendo o estado local como limitação explícita e não verificada.
+- **Decisão aprovada:** adotar a alternativa 2. AC-M0001-02 passa a exigir a identificação do branch principal e commit-base, referências/branches remotas preexistentes, histórico remoto e PRs existentes, além de evidência de que referências remotas preexistentes não foram perdidas, sobrescritas ou reescritas durante M0001.
+- **Limite explícito:** working tree local, arquivos não commitados e alterações não publicadas ficam fora do escopo deste critério quando o workspace original não estiver acessível. Permanecem `NOT_VERIFIED`; não se afirma que estejam limpos.
+- **Evidência observada:** `main` permaneceu em `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`; `docs/import-playbook-2.1.0` permaneceu em `56d31f350ba9161059c60a101303184768c3b167`; PR #1 permaneceu fechada sem merge. A branch documental M0001 foi criada a partir do HEAD original, sem reescrever as referências anteriores.
+- **Consequência:** AC-M0001-02 pode ser avaliado como `PASS` dentro do escopo revisado, pois o estado remoto publicado foi preservado. A limitação local é aceita apenas como exclusão de escopo da inspeção M0001; qualquer trabalho futuro que interaja com um workspace local deve obter uma nova fotografia explícita antes de modificá-lo.
+- **Estado:** APPROVED. Esta decisão não autoriza merge, alteração de `main`, implementação de código, criação de workflow ou início de M0002.

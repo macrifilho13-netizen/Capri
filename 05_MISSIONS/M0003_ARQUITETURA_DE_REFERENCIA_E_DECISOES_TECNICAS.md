@@ -104,7 +104,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 | M0003-R6 | Wrapper/SQLite e toolchain ainda não fixados | Pin e auditoria em M0004 | OPEN — dependência futura |
 | M0003-R7 | OCR pode reconhecer alvo incorretamente ou expor tela | Fallback local/delimitado/não confiável; sem egress/retenção; testes M0013/M0014 | OPEN — validação futura |
 
-Esses riscos são aceitos como riscos residuais documentados para o encerramento da missão de arquitetura. Isso não equivale a aceitar risco de release nem a declarar implementação ou teste concluído.
+Esses riscos permanecem registrados como residuais e são transferidos às missões responsáveis. O encerramento documental não equivale a aceitar risco de release nem a declarar implementação ou teste concluído.
 
 ## 11. Relatório final de execução — DONE
 

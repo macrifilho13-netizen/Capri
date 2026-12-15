@@ -1,9 +1,9 @@
-# Registro de riscos vivo — após conclusão M0001
+# Registro de riscos vivo — após início M0002
 
 | ID | Risco | Prob. | Impacto | Mitigação | Dono | Estado |
 |---|---|---|---|---|---|---|
-| R-001 | Working tree local e alterações preexistentes não observáveis pela API GitHub | Alta | Alto | Limitação aceita para M0001 pela DEC-011, pois o AC-02 foi restringido ao estado remoto. Manter `NOT_VERIFIED`; antes de qualquer modificação futura do workspace local, obter baseline explícita e preservar alterações | Engenharia/usuário | ACCEPTED_SCOPE_LIMITATION |
-| R-002 | Windows 10 22H2 sem suporte regular geral para edições abrangidas | Alta | Alto | Definir ESU/LTSC/Windows 11 e política de release; distinguir compatibilidade e segurança | Produto | OPEN |
+| R-001 | Working tree local e alterações preexistentes não observáveis pela API GitHub | Alta | Alto | Manter NOT_VERIFIED; antes de qualquer modificação de workspace local, obter baseline explícita e preservar alterações. DEC-011 limitou somente M0001. | Engenharia/usuário | OPEN — NOT_VERIFIED para trabalho local |
+| R-002 | Windows 10 22H2 sem suporte regular geral para edições abrangidas | Alta | Alto | Documentar ESU/LTSC/Windows 11 e política de release; não confundir compatibilidade e segurança | Produto | OPEN |
 | R-003 | GPUI pré-1.0 com breaking changes | Alta | Alto | Fixar revisão, isolar UI e validar APIs | Arquitetura | OPEN |
 | R-004 | Prompt injection via provider/browser/Skill | Alta | Crítico | Separação instrução/dado, tool policy e testes de ameaça | Segurança | OPEN |
 | R-005 | Tool/agent executa side effect não autorizado | Média | Crítico | Deny-by-default, aprovação vinculada e revalidação backend | Segurança | OPEN |
@@ -12,20 +12,12 @@
 | R-008 | Storage/migração perde dados | Média | Alto | Transação, backup/restore e testes de crash | Dados | OPEN |
 | R-009 | Dependência/licença/supply-chain incompatível | Média | Alto | Dependency review, lockfile, audit e SBOM | Engenharia | OPEN |
 | R-010 | Distribuição/instalador não confiável ou bloqueado | Média | Alto | Provenance, hash/assinatura, instalação limpa e rollback | Release | OPEN |
-| R-011 | Estado documental da M0001 aguardando integração em main | Média | Médio | PR #2 integrada em 2026-12-14; commit de merge b9ebbb4d28e12b7018e58d2079afd39b888fd7bf | Engenharia/usuário | CLOSED |
-| R-012 | Não há CI/workflows nem testes de aplicação no snapshot remoto | Alta | Médio | Definir CI e estratégia em missão autorizada; não criar workflow durante M0001 | Engenharia | OPEN |
+| R-011 | Integração documental da M0001 | Média | Médio | PR #2 e PR #3 integradas em main | Engenharia/usuário | CLOSED |
+| R-012 | Não há CI/workflows nem testes de aplicação no snapshot remoto | Alta | Médio | Definir CI e estratégia em missão autorizada; não antecipar implementação | Engenharia | OPEN |
+| M0002-R1 | Escolhas de produto críticas podem ser tratadas como aprovadas sem consentimento | Média | Alto | Propostas separadas de DECISION_LOG; revisão explícita de OPEN_PRODUCT_DECISIONS.md | Produto/usuário | OPEN |
+| M0002-R2 | Requisitos Must podem perder rastreabilidade ou prova | Média | Alto | Matriz individual requisito→missão→AC→teste e verificação de órfãos | Engenharia | MITIGATED — AC-05 PASS documental |
+| M0002-R3 | Lifecycle Windows pode ser comunicado incorretamente | Média | Alto | PLATFORMS_SUPPORT com fonte oficial Microsoft, ESU diferenciado e aceitação de risco no release | Produto | MITIGATED — comunicação especificada; risco de suporte persiste |
 
-## Avaliação da sessão
+## Avaliação M0002
 
-O repositório remoto foi identificado e inventariado, e as referências remotas preexistentes foram preservadas. A limitação do working tree local foi aceita exclusivamente como exclusão de escopo de M0001 pela DEC-011: permanece `NOT_VERIFIED`, sem alegação de limpeza e sem autorização para descartá-lo. A atualização documental foi integrada em `main` pela PR #2; o risco de integração documental está fechado.
-
-Riscos anteriores de produto, segurança, Windows, GPUI, storage e supply chain permanecem abertos e serão tratados nas missões próprias. Nenhum deles foi considerado resolvido por esta inspeção.
-
-
-## Encerramento de M0001
-
-- M0001-R1: CLOSED — divergências e ausências técnicas foram identificadas e registradas.
-- M0001-R2: CLOSED — evidências dos seis critérios foram revisadas e persistidas; AC-M0001-02 segue a decisão DEC-011.
-- R-001 continua como limitação de observabilidade local, aceita apenas para M0001; working tree local permanece NOT_VERIFIED.
-- R-011: CLOSED — PR #2 integrada em main.
-- R-002 a R-010 e R-012 permanecem riscos de produto para tratamento nas missões correspondentes. Eles não foram declarados resolvidos pelo diagnóstico.
+A baseline `CAPRI-1.0-RB-0.1` é uma proposta documental em revisão. Rastreabilidade e jornadas foram detalhadas; 13 decisões de produto permanecem abertas e não foram introduzidas como aprovações. AC-M0002-07 depende do usuário/responsável de produto. A working tree local continua NOT_VERIFIED. Nenhum risco de implementação é declarado mitigado por ausência de testes; riscos de produto permanecem abertos.

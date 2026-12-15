@@ -17,4 +17,5 @@ Esta pasta contém o histórico persistente das transferências de contexto. Cad
 
 | Handoff | Tipo | Missão de origem | Missão de destino | Data | Estado |
 |---|---|---|---|---|---|
-| Baseline inicial | `MISSION_COMPLETE` não aplicável; estado inicial | — | M0001 | 2026-12-14 | Preparado; nenhuma missão foi executada |
+| Baseline inicial | Estado inicial | — | M0001 | 2026-12-14 | Preparado; nenhuma missão executada nessa transição |
+| HANDOFF_M0002_RESUME_01_2026-12-14.md | Resume / IN_REVIEW | M0002 | M0002 | 2026-12-14 | Baseline CAPRI-1.0-RB-0.1 em revisão; AC-M0002-07 aguarda aprovação humana |

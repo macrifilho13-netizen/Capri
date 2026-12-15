@@ -1,85 +1,64 @@
-# Handoff — M0001 bloqueada para retomada
+# Handoff — M0001 em revisão após revisão formal do AC-M0001-02
 
-- Identificador: HANDOFF_M0001_BLOCKED_2026-12-14
+- Identificador: HANDOFF_M0001_BLOCKED_2026-12-14 (nome do arquivo preservado para rastreabilidade histórica)
 - Data: 2026-12-14
 - Playbook: 2.1.0
-- Tipo: BLOCKED
+- Tipo: IN_REVIEW
 - Repositório: https://github.com/macrifilho13-netizen/Capri
 - Branch base: main
-- Commit base auditado: 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710
-- Branch documental: mission/M0001-repository-diagnostic
-- Estado de merge: não mesclada; revisão humana pendente
+- Commit-base auditado: `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`
+- Branch documental: `mission/M0001-repository-diagnostic`
+- PR: [#2](https://github.com/macrifilho13-netizen/Capri/pull/2)
+- Estado de merge: não mesclada; aguarda revisão humana.
 
 ## 1. Resumo executivo
 
-A integração GitHub foi usada para inspecionar o repositório e persistir o relatório da M0001 em uma branch documental dedicada, após autorização expressa do usuário para sair do modo somente leitura dentro do escopo documental. A exceção não autorizou alterações de produto, arquitetura, código, dependências, workflows ou merge.
+A inspeção do snapshot remoto do repositório foi concluída. A revisão formal do AC-M0001-02 foi autorizada pelo usuário e registrada em DEC-011. O critério agora cobre a baseline e a preservação do estado remoto GitHub; as referências remotas preexistentes foram preservadas.
 
-O snapshot remoto contém 123 arquivos Markdown, 13 diretórios e nenhuma implementação Rust/Cargo ou GitHub Actions. M0001 permanece BLOCKED porque o estado do working tree local não pode ser observado pela API GitHub.
+A working tree local e alterações não publicadas continuam `NOT_VERIFIED`. Essa limitação foi aceita somente como exclusão de escopo da inspeção M0001. Não declarar a árvore local limpa e não descartar/sobrescrever alterações locais.
 
-## 2. Resultado da missão
+## 2. Estado da missão e critérios
+
+**M0001: IN_REVIEW — 6/6 critérios PASS (100%).**
 
 | Critério | Estado |
 |---|---|
 | AC-M0001-01 | PASS |
-| AC-M0001-02 | NOT_VERIFIED |
+| AC-M0001-02 | PASS no escopo remoto revisado por DEC-011 |
 | AC-M0001-03 | PASS |
 | AC-M0001-04 | PASS |
 | AC-M0001-05 | PASS |
 | AC-M0001-06 | PASS |
 
-Progresso local: 83,3% (5/6). Não declarar DONE.
+A PR #2 continua em Draft e aberta. Não houve merge. A revisão final e a integração em `main` exigem decisão humana.
 
 ## 3. Estado remoto observado
 
-- main: 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710.
-- 136 entradas na árvore.
-- 123 blobs Markdown e 13 diretórios.
-- zero .rs e zero Cargo.toml.
-- nenhum arquivo .github/workflows.
-- nenhum status check ou workflow run para o commit consultado.
-- PR #1 fechada sem merge.
-- main sem proteção na consulta.
-- working tree local: NOT_VERIFIED.
+- `main`: `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`.
+- `docs/import-playbook-2.1.0`: `56d31f350ba9161059c60a101303184768c3b167`.
+- PR #1: fechada sem merge.
+- Árvore: 136 entradas, 123 Markdown e 13 diretórios.
+- Zero arquivos .rs e zero Cargo.toml no snapshot auditado.
+- Nenhum arquivo .github/workflows ou status check reportado.
+- Working tree local e alterações não publicadas: NOT_VERIFIED.
 
-## 4. Alterações desta transferência
+## 4. DEC-011 e limites
 
-Somente arquivos de estado/evidência/continuidade foram incluídos na branch documental:
-- 07_STATE/CURRENT_CONTEXT.md
-- 07_STATE/PROJECT_STATE.md
-- 07_STATE/MISSION_BOARD.md
-- 07_STATE/RISK_REGISTER.md
-- 07_STATE/EVIDENCE/M0001/*
-- 07_STATE/HANDOFFS/HANDOFF_M0001_BLOCKED_2026-12-14.md
-- 09_PROMPTS/NEXT_SESSION_PROMPT.md
+O critério AC-M0001-02 foi revisto para verificar branch principal/commit-base, refs remotas preexistentes, histórico remoto e PRs existentes, com evidência de preservação durante M0001. O usuário autorizou expressamente essa revisão em 2026-12-14.
 
-Nenhum arquivo de produto, arquitetura ou missão em 05_MISSIONS foi alterado. Nenhum código ou workflow foi criado. Não houve merge.
+A revisão não prova o estado local. A working tree original não foi acessada, e nenhuma afirmação de limpeza local é feita. Antes de qualquer trabalho futuro que modifique um workspace local, obter uma nova baseline e preservar mudanças existentes.
 
-## 5. Ações e validações
+## 5. Alterações e validações
 
-- Inspeção remota de repositório, branch, commit e árvore: executada.
-- Consulta de status checks e Actions runs: executada.
-- Leitura de governança, evidência, DoD, aprovações, Git workflow, progresso e templates: executada.
-- Revisão do diff pretendido: documentada na comparação da branch com main após o commit.
-- Build, Cargo, lint e testes locais: não executados; sem ambiente/código.
-- Working tree local: não verificada.
+A PR altera exclusivamente documentos de governança da decisão, definição da missão, estado/evidência/handoff/prompt. Não contém código, dependências, workflow ou mudança de produto/arquitetura.
 
-## 6. Bloqueio e próximo passo
+Executado: inspeção remota do repositório, branches, commits, histórico, PRs, árvore, status checks, Actions e comparação da branch.
+Não executado: inspeção local, git status, build, Cargo, lint ou testes de aplicação.
 
-Retomar M0001 exclusivamente para resolver AC-M0001-02. Não assumir que clone remoto representa working tree local original. Procurar uma sessão hospedada já autorizada que tenha acesso ao workspace original. Se não existir, manter NOT_VERIFIED e pedir decisão humana específica sobre o critério; não removê-lo do denominador, não alterar baseline e não iniciar M0002.
+## 6. Próximo passo
 
-## 7. Próximo chat
+Revisar a PR #2 e decidir humanamente se deve ser integrada. Não chamar merge sem autorização expressa. Não iniciar M0002. Não implementar código nem criar workflow dentro de M0001.
 
-Ler este handoff, CURRENT_CONTEXT.md, PROJECT_STATE.md, MISSION_BOARD.md, RISK_REGISTER.md, o relatório e o prompt de continuidade nesta branch. Conferir a branch/PR e o commit real antes de qualquer operação. Continuar M0001; não iniciar M0002.
+## 7. Continuidade
 
-
-## Atualização da investigação AC-M0001-02
-
-Na sessão de retomada, a IA já tentou localizar um ambiente hospedado com acesso ao workspace original. A integração GitHub não expõe uma ação Codespaces nesta sessão; a API de Codespaces não está na lista de endpoints permitidos do conector. A integração Browser não conseguiu ler abas porque não havia contexto de navegador de origem. Não interpretar isso como prova de que inexista Codespace.
-
-Estado remoto anterior preservado: main manteve o HEAD original; docs/import-playbook-2.1.0 manteve o commit original; PR #1 continuou fechada sem merge. O histórico de main consultado retornou dois commits, e a branch de diagnóstico foi iniciada a partir do HEAD original sem reescrever refs anteriores.
-
-O estado local original permanece inacessível. Portanto, AC-M0001-02 permanece NOT_VERIFIED e M0001 BLOCKED. Não repetir as mesmas tentativas sem surgir uma nova ferramenta ou sessão hospedada autorizada que realmente exponha o workspace original. Não iniciar M0002, não criar workflow e não marcar PASS por inferência.
-
-## 8. HEAD atualizado da revisão
-
-A branch documental `mission/M0001-repository-diagnostic` foi iniciada a partir do HEAD original. A investigação complementar e as sincronizações foram registradas em commits sequenciais na mesma branch e PR #2. Consulte o HEAD vigente diretamente na PR #2 em cada nova sessão; não reutilize um hash antigo. A branch main continua inalterada no commit-base.
+Na próxima sessão, consultar o HEAD atual da PR #2 e comparar com `main`. Ler este handoff, DEC-011, a missão M0001, o relatório e AC-M0001-02. Não reutilizar hashes de HEAD antigos. Preservar `main` no commit-base até decisão humana.

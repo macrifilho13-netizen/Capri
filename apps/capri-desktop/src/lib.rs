@@ -15,6 +15,77 @@ gpui::actions!(
     [FocusNext, FocusPrevious, ActivateFocusedRoute]
 );
 
+/// Tokens visuais usados pela apresentação. Os valores correspondem a
+/// docs/M0006_SHELL_NAVIGATION.md e são protegidos por testes WCAG AA.
+mod design_tokens {
+    pub const CANVAS: u32 = design_tokens::CANVAS;
+    pub const SIDEBAR: u32 = design_tokens::SIDEBAR;
+    pub const SURFACE: u32 = design_tokens::SURFACE;
+    pub const SURFACE_ACTIVE: u32 = design_tokens::SURFACE_ACTIVE;
+    pub const ACCENT: u32 = design_tokens::ACCENT;
+    pub const TEXT_PRIMARY: u32 = design_tokens::TEXT_PRIMARY;
+    pub const TEXT_SECONDARY: u32 = design_tokens::TEXT_SECONDARY;
+    pub const NAV_TEXT: u32 = design_tokens::NAV_TEXT;
+    pub const MUTED: u32 = design_tokens::MUTED;
+    pub const GROUP_LABEL: u32 = design_tokens::GROUP_LABEL;
+    pub const CARD_META: u32 = design_tokens::CARD_META;
+    pub const BORDER: u32 = design_tokens::BORDER;
+    pub const WARNING: u32 = design_tokens::WARNING;
+    pub const ERROR: u32 = design_tokens::ERROR;
+    pub const ERROR_SURFACE: u32 = design_tokens::ERROR_SURFACE;
+
+    #[cfg(test)]
+    mod tests {
+        fn relative_luminance(color: u32) -> f64 {
+            let channels = [
+                ((color >> 16) & 0xFF) as f64 / 255.0,
+                ((color >> 8) & 0xFF) as f64 / 255.0,
+                (color & 0xFF) as f64 / 255.0,
+            ];
+            let linear = channels.map(|channel| {
+                if channel <= 0.04045 {
+                    channel / 12.92
+                } else {
+                    ((channel + 0.055) / 1.055).powf(2.4)
+                }
+            });
+            0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+
+        fn contrast_ratio(foreground: u32, background: u32) -> f64 {
+            let foreground = relative_luminance(foreground);
+            let background = relative_luminance(background);
+            (foreground.max(background) + 0.05) / (foreground.min(background) + 0.05)
+        }
+
+        #[test]
+        fn documented_text_and_status_pairs_meet_wcag_aa() {
+            use super::*;
+
+            let pairs = [
+                ("primary text / canvas", TEXT_PRIMARY, CANVAS),
+                ("secondary text / canvas", TEXT_SECONDARY, CANVAS),
+                ("navigation text / sidebar", NAV_TEXT, SIDEBAR),
+                ("muted navigation / sidebar", MUTED, SIDEBAR),
+                ("group label / sidebar", GROUP_LABEL, SIDEBAR),
+                ("card metadata / surface", CARD_META, SURFACE),
+                ("warning / surface", WARNING, SURFACE),
+                ("error / error surface", ERROR, ERROR_SURFACE),
+                ("accent / canvas", ACCENT, CANVAS),
+                ("selected text / active surface", TEXT_PRIMARY, SURFACE_ACTIVE),
+            ];
+
+            for (name, foreground, background) in pairs {
+                let ratio = contrast_ratio(foreground, background);
+                assert!(
+                    ratio >= 4.5,
+                    "{name} contrast ratio {ratio:.2}:1 is below WCAG AA 4.5:1"
+                );
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum AppRoute {
     Overview,
@@ -123,6 +194,10 @@ impl AppRoute {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    dead_code,
+    reason = "Loading and Error are prepared for future real operations; this shell must not simulate service activity."
+)]
 enum PageState {
     Empty,
     Loading,
@@ -197,9 +272,9 @@ impl CapriRootView {
 
     fn nav_item(&self, route: AppRoute, cx: &mut Context<Self>) -> impl IntoElement {
         let selected = self.active_route == route;
-        let background = if selected { 0x25394A } else { 0x121A24 };
-        let foreground = if selected { 0xEDF2F7 } else { 0xA9B5C3 };
-        let marker = if selected { 0x55C4B0 } else { 0x344252 };
+        let background = if selected { design_tokens::SURFACE_ACTIVE } else { design_tokens::SIDEBAR };
+        let foreground = if selected { design_tokens::TEXT_PRIMARY } else { design_tokens::NAV_TEXT };
+        let marker = if selected { design_tokens::ACCENT } else { 0x344252 };
 
         div()
             .id(route.id())
@@ -229,7 +304,7 @@ impl CapriRootView {
                     .rounded_md()
                     .bg(rgb(marker))
                     .text_size(px(10.))
-                    .text_color(rgb(if selected { 0x0C1118 } else { 0xC4CFDA }))
+                    .text_color(rgb(if selected { design_tokens::CANVAS } else { 0xC4CFDA }))
                     .child(route.code()),
             )
             .child(
@@ -247,7 +322,7 @@ impl CapriRootView {
                     .child(
                         div()
                             .text_size(px(10.))
-                            .text_color(rgb(0x7F91A4))
+                            .text_color(rgb(design_tokens::MUTED))
                             .child(route.owner_mission().unwrap_or("Área principal")),
                     ),
             )
@@ -259,7 +334,7 @@ impl CapriRootView {
                 .px_3()
                 .py_2()
                 .text_size(px(10.))
-                .text_color(rgb(0x738397))
+                .text_color(rgb(design_tokens::GROUP_LABEL))
                 .child(title),
         );
 
@@ -288,7 +363,7 @@ impl CapriRootView {
             .h_full()
             .p_4()
             .gap_4()
-            .bg(rgb(0x121A24))
+            .bg(rgb(design_tokens::SIDEBAR))
             .child(
                 div()
                     .flex()
@@ -304,9 +379,9 @@ impl CapriRootView {
                             .w(px(38.))
                             .h(px(38.))
                             .rounded_lg()
-                            .bg(rgb(0x55C4B0))
+                            .bg(rgb(design_tokens::ACCENT))
                             .text_size(px(19.))
-                            .text_color(rgb(0x0C1118))
+                            .text_color(rgb(design_tokens::CANVAS))
                             .child("C"),
                     )
                     .child(
@@ -317,18 +392,18 @@ impl CapriRootView {
                             .child(
                                 div()
                                     .text_size(px(18.))
-                                    .text_color(rgb(0xEDF2F7))
+                                    .text_color(rgb(design_tokens::TEXT_PRIMARY))
                                     .child(self.product_name()),
                             )
                             .child(
                                 div()
                                     .text_size(px(9.))
-                                    .text_color(rgb(0x7F91A4))
+                                    .text_color(rgb(design_tokens::MUTED))
                                     .child("DESKTOP WORKSPACE"),
                             ),
                     ),
             )
-            .child(div().h(px(1.)).w_full().bg(rgb(0x263342)))
+            .child(div().h(px(1.)).w_full().bg(rgb(design_tokens::BORDER)))
             .child(self.nav_group("WORKSPACE", &workspace, cx))
             .child(self.nav_group("INTEGRAÇÕES", &integrations, cx))
             .child(self.nav_group("CAPACIDADES", &capabilities, cx))
@@ -341,7 +416,7 @@ impl CapriRootView {
                     .gap_2()
                     .p_3()
                     .rounded_lg()
-                    .bg(rgb(0x182330))
+                    .bg(rgb(design_tokens::SURFACE))
                     .child(
                         div()
                             .text_size(px(11.))
@@ -417,7 +492,7 @@ impl CapriRootView {
             .child(
                 div()
                     .text_size(px(29.))
-                    .text_color(rgb(0xEDF2F7))
+                    .text_color(rgb(design_tokens::TEXT_PRIMARY))
                     .child(title),
             )
             .child(
@@ -441,12 +516,12 @@ impl CapriRootView {
             .gap_3()
             .p_5()
             .rounded_lg()
-            .bg(rgb(0x182330))
+            .bg(rgb(design_tokens::SURFACE))
             .child(div().w(px(28.)).h(px(3.)).rounded_lg().bg(rgb(accent)))
             .child(
                 div()
                     .text_size(px(10.))
-                    .text_color(rgb(0x8191A2))
+                    .text_color(rgb(design_tokens::CARD_META))
                     .child(eyebrow),
             )
             .child(
@@ -466,9 +541,9 @@ impl CapriRootView {
     fn render_feedback(state: PageState) -> Div {
         let (label, title, description) = state.copy();
         let (background, accent) = match state {
-            PageState::Empty => (0x182330, 0x8EA5BC),
+            PageState::Empty => (design_tokens::SURFACE, 0x8EA5BC),
             PageState::Loading => (0x1D2C36, 0x70BEB3),
-            PageState::Error => (0x342326, 0xD97777),
+            PageState::Error => (design_tokens::ERROR_SURFACE, design_tokens::ERROR),
         };
 
         div()
@@ -525,7 +600,7 @@ impl CapriRootView {
                         .child(
                             div()
                                 .text_size(px(15.))
-                                .text_color(rgb(0xEDF2F7))
+                                .text_color(rgb(design_tokens::TEXT_PRIMARY))
                                 .child("A estrutura principal da Capri está sendo construída."),
                         )
                         .child(
@@ -543,13 +618,13 @@ impl CapriRootView {
                             "APLICAÇÃO",
                             "Shell desktop",
                             "Navegação e composição visual em desenvolvimento na M0006.",
-                            0x55C4B0,
+                            design_tokens::ACCENT,
                         ))
                         .child(Self::info_card(
                             "INTEGRAÇÕES",
                             "Desligadas",
                             "Nenhum provedor ou serviço externo foi conectado.",
-                            0xD9A85E,
+                            design_tokens::WARNING,
                         ))
                         .child(Self::info_card(
                             "AUTORIZAÇÕES",
@@ -617,7 +692,7 @@ impl Render for CapriRootView {
         div()
             .size_full()
             .flex()
-            .bg(rgb(0x0C1118))
+            .bg(rgb(design_tokens::CANVAS))
             .on_action(cx.listener(|_, _: &FocusNext, window, cx| window.focus_next(cx)))
             .on_action(cx.listener(|_, _: &FocusPrevious, window, cx| window.focus_prev(cx)))
             .on_action(cx.listener(|view, _: &ActivateFocusedRoute, window, cx| {

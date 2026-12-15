@@ -9,7 +9,7 @@
 - Interface comunica estado com texto e estrutura, não apenas cor.
 - Foco teclado é visível; controles interativos têm role e nome acessível.
 - Views não realizam I/O nem executam policy.
-- Áreas futuras são apresentadas como placeholders explicitamente identificados, não como funcionalidades prontas.
+- Áreas futuras são placeholders explicitamente identificados.
 
 ## 2. Layout
 
@@ -17,12 +17,12 @@
 |---|---:|---|
 | `SIDEBAR_WIDTH` | 232 px | Navegação primária |
 | `CONTEXT_WIDTH` | 256 px | Região contextual |
-| `CONTENT_MAX_WIDTH` | 960 px | Limite de leitura do conteúdo |
-| `WINDOW_MIN_WIDTH` | 760 px | Referência de layout a validar |
-| `WINDOW_MIN_HEIGHT` | 520 px | Referência de layout a validar |
+| `CONTENT_MAX_WIDTH` | 960 px | Limite de leitura |
+| `WINDOW_MIN_WIDTH` | 760 px | Referência; não é enforcement nativo |
+| `WINDOW_MIN_HEIGHT` | 520 px | Referência; não é enforcement nativo |
 | `CONTENT_GUTTER` | 24 px | Espaço do conteúdo |
 
-A janela deve ser exercitada em dimensões reduzidas e ampliadas. As constantes mínimas são referências do layout; não alegar enforcement nativo de tamanho mínimo até configurar e testar a API de janela específica da revisão GPUI.
+As constantes mínimas são referências de layout; não representam tamanho mínimo aplicado à janela GPUI. Resize e DPI reais ainda precisam ser validados.
 
 ## 3. Espaçamento
 
@@ -42,7 +42,7 @@ A janela deve ser exercitada em dimensões reduzidas e ampliadas. As constantes 
 | `FONT_CAPTION` | 12 px | Contexto secundário |
 | `FONT_BODY` | 14 px | Corpo |
 | `FONT_SECTION` | 18 px | Seções |
-| `FONT_TITLE` | 24 px | Título de tela |
+| `FONT_TITLE` | 24 px | Título |
 
 ## 5. Cores semânticas
 
@@ -55,45 +55,44 @@ A janela deve ser exercitada em dimensões reduzidas e ampliadas. As constantes 
 | `TEXT_PRIMARY` | #F5F7FA | Texto primário |
 | `TEXT_SECONDARY` | #C3CCDA | Texto secundário |
 | `NAV_ACTIVE` | #243D5B | Rota selecionada |
-| `FOCUS_RING` | #4EA1FF | Indicador de foco |
-| `ERROR` | #FFB4AB | Estado de erro |
-| `LOADING` | #A9C7FF | Estado de carregamento |
-| `SUCCESS` | #A6D6B2 | Reserva sem uso até agora |
+| `FOCUS_RING` | #4EA1FF | Foco |
+| `ERROR` | #FFB4AB | Erro |
+| `LOADING` | #A9C7FF | Carregamento |
+| `SUCCESS` | #A6D6B2 | Reserva sem uso |
 
-## 6. Estados
+## 6. Estados e acessibilidade
 
-- **Empty:** informa que não há conteúdo e o que acontecerá quando estiver disponível.
-- **Loading:** comunica que a operação está em andamento.
-- **Error:** comunica falha e orienta tentar novamente.
-- **Selected:** rota atual identificada visualmente e por nome acessível.
-- **Focused:** contorno distinto da seleção para navegação por teclado.
+- Empty: informa ausência de conteúdo.
+- Loading: informa operação em andamento.
+- Error: informa falha.
+- Selected: rota atual identificada visualmente e por nome acessível.
+- Focused: contorno distinto da seleção.
 
-O shell inicial usa Empty nas áreas sem backend nesta missão. Loading/Error são modelos de apresentação reutilizáveis e devem ser exercitados por teste de renderização antes de alegar cobertura completa em runtime.
+Regiões da aplicação, navegação, conteúdo principal e contexto recebem roles e labels. Os destinos são tab stops com FocusHandle. O teste GPUI dedicado a Tab/Shift+Tab está no código; ainda depende de CI para ser executado. A ativação Enter/Space continua pendente de validação.
 
-## 7. Acessibilidade
+## 7. Contraste WCAG 2.x
 
-- Região de aplicação, navegação, conteúdo principal e contexto têm identificadores/roles/labels.
-- Destinos são tab stops, recebem foco previsível e têm indicador de foco.
-- Tab e Shift+Tab movem foco; o teste GPUI dedicado deve validar o ciclo real.
-- A ativação por teclado dos botões deve ser verificada no fluxo de UI; não assumir que role sozinho implementa Enter/Space.
+Cálculo independente por luminância relativa. Requisitos usados: 4,5:1 para texto normal; 3:1 para indicadores/componentes gráficos.
 
-## 8. Contraste
+| Par | Contraste calculado | Mínimo | Resultado |
+|---|---:|---:|---|
+| Texto primário #F5F7FA / APP_BACKGROUND #10141B | 17,20:1 | 4,5:1 | PASS matemático |
+| Texto secundário #C3CCDA / SIDEBAR_BACKGROUND #171D27 | 10,45:1 | 4,5:1 | PASS matemático |
+| Texto primário #F5F7FA / NAV_ACTIVE #243D5B | 10,33:1 | 4,5:1 | PASS matemático |
+| FOCUS_RING #4EA1FF / SIDEBAR_BACKGROUND #171D27 | 6,34:1 | 3,0:1 | PASS matemático |
+| ERROR #FFB4AB / PANEL_BACKGROUND #1D2633 | 8,98:1 | 4,5:1 | PASS matemático |
+| LOADING #A9C7FF / PANEL_BACKGROUND #1D2633 | 8,93:1 | 4,5:1 | PASS matemático |
+| Texto primário #F5F7FA / PANEL_BACKGROUND #1D2633 | 14,21:1 | 4,5:1 | PASS matemático |
 
-Os contrastes são calculados pela fórmula de luminância relativa WCAG 2.x; valores mínimos esperados: 4,5:1 para texto normal e 3:1 para componentes/elementos gráficos.
+Os valores comprovam apenas o contraste matemático dos pares hexadecimais informados. Não provam que o layout final os aplique corretamente, nem substituem inspeção visual, resize, escala ou DPI no Windows.
 
-- Primário sobre fundo: #F5F7FA / #10141B.
-- Secundário sobre sidebar: #C3CCDA / #171D27.
-- Primário sobre selecionado: #F5F7FA / #243D5B.
-- Foco sobre sidebar: #4EA1FF / #171D27.
+## 8. Densidade e comportamento
 
-A matriz numérica final será anexada em `AC-M0006-05.md` após cálculo independente e inspeção visual no Windows. Não usar esta lista como prova de layout, escala ou DPI.
+A densidade inicial privilegia leitura e regiões persistentes. Testar janela compacta, padrão e ampla; verificar clipping, overflow, foco, área acessível e legibilidade sob diferentes DPI.
 
-## 9. Densidade e comportamento
-
-A densidade inicial privilegia leitura e regiões persistentes. Testar resize em janela compacta, padrão e ampla; verificar texto quebrado, overflow, foco, área acessível e legibilidade sob diferentes DPI. Qualquer adaptação responsiva adicional deve permanecer na missão M0006 e não introduzir funcionalidades de backend.
-
-## 10. Evidência
+## 9. Evidência
 
 - Implementação: `apps/capri-desktop/src/lib.rs`.
-- Critério: `07_STATE/EVIDENCE/M0006/AC-M0006-06.md`.
-- Status: documentação criada; AC permanece NOT_VERIFIED até revisão/CI e consistência com a implementação final.
+- Critério de documentação: `07_STATE/EVIDENCE/M0006/AC-M0006-06.md`.
+- Contraste matemático anexado a `AC-M0006-05.md`.
+- Resize/DPI e inspeção visual Windows continuam NOT_VERIFIED.

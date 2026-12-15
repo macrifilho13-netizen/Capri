@@ -17,3 +17,9 @@
 - Merge commit: 8727a235b442af404482c375938dcc27c04ea7e0
 - Run #58 da PR #9: 49612669197
 - Run #59 push da main: 49616334250
+
+## Primeira validação automatizada
+- Run #60: https://github.com/macrifilho13-netizen/Capri/actions/runs/49620607100 — FAIL em `cargo fmt --all -- --check`.
+- O toolchain smoke test passou; o workflow interrompeu antes de Clippy, testes e build do workspace.
+- Diferenças de formatação observadas no runner foram aplicadas em `apps/capri-desktop/src/lib.rs`, commit `30eeae46853c269afb5fa69ca7091e5d2bd6bc65`.
+- A próxima execução deve confirmar formatação e então avançar para os testes reais do workspace.

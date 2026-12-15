@@ -4,12 +4,12 @@
 **Playbook:** 2.1.0  
 **Tipo de transferência:** MISSION_INCOMPLETE / IN_REVIEW  
 **Missão ativa:** M0004 — Ambiente Windows reproduzível  
-**Estado da M0004:** IN_REVIEW — AC-M0004-04 em revalidação após correção do workflow; PR #8 OPEN, não mesclada  
+**Estado da M0004:** IN_REVIEW — AC-M0004-01..06: 6/6 PASS; PR #8 OPEN, não mesclada; CI corrigida e revalidada  
 **Última missão concluída:** M0003 — DONE; PR #7 sincronizou seu closeout  
 **HEAD verificado de main:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc  
 **Branch ativa:** mission/M0004-windows-reproducible
 **PR #8:** https://github.com/macrifilho13-netizen/Capri/pull/8 (OPEN, merge não autorizado)  
-**CI antes da correção:** run #11 (push) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49459457717; run #12 (pull_request) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49459465190, ambos no HEAD `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`. Não validam o workflow corrigido.  
+**CI da correção:** run #13 (push) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460731497; run #14 (pull_request) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460739153, no commit corretivo `2d0c8b56d616d8cd3cfdad950dca1e1716416211`. **Sincronização de estado:** run #15 (push) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460822656; run #16 (pull_request) SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49460831586.  
 **Implementação funcional confirmada:** 0,0%; M0004 cria infraestrutura de build e smoke crate, não a aplicação Capri.
 
 ## 1. Estado das missões
@@ -17,7 +17,7 @@
 - M0001: DONE, 6/6 PASS.
 - M0002: DONE, 7/7 PASS.
 - M0003: DONE, 7/7 PASS documental; PR #6 integrada, closeout sincronizado pela PR #7.
-- M0004: IN_REVIEW; correção do bootstrap explícito Rust commitada em `2d0c8b56d616d8cd3cfdad950dca1e1716416211`; AC-M0004-04 aguarda revalidação com novos eventos push/pull_request.
+- M0004: IN_REVIEW; 6/6 AC PASS, inclusive AC-M0004-04; instalação explícita do Rust foi confirmada nos logs push e pull_request; PR #8 não mesclada.
 - M0005: BLOCKED até M0004 DONE/merge. Depois ficará READY, mas não iniciar sem autorização explícita.
 - M0006–M0019: BLOCKED pelas dependências da DAG.
 
@@ -66,4 +66,4 @@ Windows 10 22H2 Home/Pro/Enterprise/Education terminou suporte regular em 14/10/
 
 ## 6. Próxima ação segura
 
-Conferir os novos runs push e pull_request do commit corretivo `2d0c8b56d616d8cd3cfdad950dca1e1716416211`, atualizar AC-M0004-04 com SHA/URLs/conclusões e revisar a PR #8. Não fazer merge sem autorização específica do usuário. M0005 só fica liberada após M0004 DONE/merge e exige novo comando explícito do usuário para começar.
+Continuar o closeout da M0004 na PR #8: verificar as duas threads da revisão, confirmar a consistência final dos seis critérios e solicitar autorização específica antes de qualquer merge. Não iniciar M0005 automaticamente; mesmo após o merge, ela exige comando explícito do usuário.

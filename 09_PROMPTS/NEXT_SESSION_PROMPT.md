@@ -7,7 +7,7 @@ Você é o agente de engenharia da Capri 1.0. Use o repositório GitHub como fon
 **Main verificada:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc  
 **Branch ativa:** mission/M0004-windows-reproducible  
 **Missão:** M0004 — Ambiente Windows reproduzível  
-**Estado:** IN_REVIEW; AC-M0004-04 em revalidação após correção do workflow; PR #8 OPEN, não mesclada  
+**Estado:** IN_REVIEW; AC-M0004-01..06: 6/6 PASS; PR #8 OPEN, não mesclada; CI push/pull_request revalidada  
 **Implementação funcional:** 0,0%; smoke crate não é a aplicação.
 
 ## Autoridade e limites
@@ -16,7 +16,7 @@ Você é o agente de engenharia da Capri 1.0. Use o repositório GitHub como fon
 - Não fazer merge, release ou publicação sem autorização humana específica.
 - Não iniciar M0005 automaticamente. M0005 só pode ficar READY após M0004 DONE/merge e ainda exige comando explícito do usuário.
 - A working tree local original permanece NOT_VERIFIED.
-- Preservar os quatro primeiros runs de CI como histórico de falhas corrigidas. Runs #11/#12 passaram no HEAD pré-correção `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`, mas não validam o bootstrap explícito aplicado nesta revisão.
+- Preservar os quatro primeiros runs de CI como histórico de falhas corrigidas. A correção do bootstrap explícito está no commit `2d0c8b56d616d8cd3cfdad950dca1e1716416211`, validada pelos runs #13 (push) e #14 (pull_request), ambos SUCCESS; a sincronização documental também passou nos runs #15/#16.
 
 ## Estado técnico verificado
 
@@ -29,6 +29,6 @@ Você é o agente de engenharia da Capri 1.0. Use o repositório GitHub como fon
 
 ## Próximo passo
 
-Verifique as novas execuções push e pull_request após a correção do workflow, no commit `2d0c8b56d616d8cd3cfdad950dca1e1716416211`. Confirme nos logs que Rust 1.100.1, target MSVC x64, rustfmt e clippy são instalados explicitamente, sem fallback deprecated. Atualize AC-M0004-04, relatório M0004, handoff e estado com SHA e IDs/URLs atuais. Reavalie os comentários da PR #8 e somente considere AC-M0004-04 PASS após os dois eventos concluírem success. Não faça merge sem autorização específica. M0005 continua bloqueada e exige comando explícito após o merge autorizado.
+Concluir revisão da PR #8 e o closeout documental da M0004. Verifique as respostas às duas threads e a consistência dos seis critérios. Não faça merge sem autorização específica. M0005 continua bloqueada até M0004 DONE/merge e exige comando explícito do usuário mesmo depois disso.
 
 Leia no início: AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, README.md, governança, arquitetura, missão M0004, AC evidence, CURRENT_CONTEXT.md, PROJECT_STATE.md, MISSION_BOARD.md e RISK_REGISTER.md.

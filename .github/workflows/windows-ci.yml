@@ -61,7 +61,7 @@ jobs:
             "X-GitHub-Api-Version" = "2022-11-28"
           }
           $branch = $env:GITHUB_REF_NAME
-          $uri = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/Cargo.lock"
+          $uri = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/Cargo.lock?ref=$branch"
           $base64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PWD "Cargo.lock")))
           $existingSha = $null
 

@@ -36,6 +36,19 @@ public static class CapriWindowProbe
     [DllImport("user32.dll")]
     private static extern bool IsWindowVisible(IntPtr hWnd);
 
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(
+        IntPtr hWnd,
+        IntPtr hWndInsertAfter,
+        int x,
+        int y,
+        int width,
+        int height,
+        uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hWnd);
+
     [StructLayout(LayoutKind.Sequential)]
     private struct RECT
     {
@@ -116,6 +129,18 @@ public static class CapriWindowProbe
         return new int[] { rect.Left, rect.Top, rect.Right, rect.Bottom };
     }
 
+    public static uint GetWindowDpi(IntPtr hWnd)
+    {
+        return GetDpiForWindow(hWnd);
+    }
+
+    public static bool ResizeWindow(IntPtr hWnd, int width, int height)
+    {
+        const uint SWP_NOZORDER = 0x0004;
+        const uint SWP_NOACTIVATE = 0x0010;
+        return SetWindowPos(hWnd, IntPtr.Zero, 40, 40, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
     public static bool ActivateWindow(IntPtr hWnd)
     {
         uint targetProcessId;
@@ -162,6 +187,15 @@ public static class CapriWindowProbe
     {
         const uint PW_RENDERFULLCONTENT = 0x00000002;
         return PrintWindow(hWnd, hdc, PW_RENDERFULLCONTENT);
+    }
+
+    public static bool SendKey(IntPtr hWnd, uint virtualKey)
+    {
+        const uint WM_KEYDOWN = 0x0100;
+        const uint WM_KEYUP = 0x0101;
+        bool keyDown = PostMessage(hWnd, WM_KEYDOWN, new IntPtr(virtualKey), IntPtr.Zero);
+        bool keyUp = PostMessage(hWnd, WM_KEYUP, new IntPtr(virtualKey), IntPtr.Zero);
+        return keyDown && keyUp;
     }
 
     public static bool CloseWindow(IntPtr hWnd)
@@ -212,8 +246,38 @@ try {
         $activated = [CapriWindowProbe]::ActivateWindow($windowHandle)
         Start-Sleep -Seconds 2
         if (-not $activated -or -not [CapriWindowProbe]::IsForegroundWindow($windowHandle)) {
-            Write-Warning "Runner session did not grant foreground activation; capturing the verified Capri HWND directly with PrintWindow."
+            Write-Warning "Runner session did not grant foreground activation; native key messages will be posted to the verified Capri HWND."
         }
+
+        $dpi = [CapriWindowProbe]::GetWindowDpi($windowHandle)
+        if ($dpi -lt 48 -or $dpi -gt 768) {
+            throw ("GetDpiForWindow returned an invalid DPI value: {0}." -f $dpi)
+        }
+        Write-Host ("PASS: Capri window DPI={0}; scale={1:P0}" -f $dpi, ($dpi / 96.0))
+
+        if (-not [CapriWindowProbe]::ResizeWindow($windowHandle, 980, 680)) {
+            throw "SetWindowPos could not resize the verified Capri window to 980x680."
+        }
+        Start-Sleep -Milliseconds 800
+        $resizedBounds = [CapriWindowProbe]::GetBounds($windowHandle)
+        $resizedWidth = $resizedBounds[2] - $resizedBounds[0]
+        $resizedHeight = $resizedBounds[3] - $resizedBounds[1]
+        if ($resizedWidth -lt 900 -or $resizedHeight -lt 620) {
+            throw ("Capri did not retain the requested resized bounds. Observed {0}x{1}." -f $resizedWidth, $resizedHeight)
+        }
+        Write-Host ("PASS: native window resized; bounds={0}x{1}" -f $resizedWidth, $resizedHeight)
+
+        # Initial focus is set to the first navigation item by the Capri shell.
+        # Tab advances to Conversations; Enter activates the focused route.
+        if (-not [CapriWindowProbe]::SendKey($windowHandle, 0x09)) {
+            throw "Could not post the Tab key sequence to the verified Capri HWND."
+        }
+        Start-Sleep -Milliseconds 250
+        if (-not [CapriWindowProbe]::SendKey($windowHandle, 0x0D)) {
+            throw "Could not post the Enter key sequence to the verified Capri HWND."
+        }
+        Start-Sleep -Milliseconds 800
+        Write-Host "PASS: native keyboard probe posted Tab then Enter to the Capri HWND."
 
         $bounds = [CapriWindowProbe]::GetBounds($windowHandle)
         $width = $bounds[2] - $bounds[0]

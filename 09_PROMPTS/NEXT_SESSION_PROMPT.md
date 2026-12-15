@@ -1,37 +1,39 @@
-# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0005 IN_PROGRESS
+# PROMPT DE CONTINUIDADE — CAPRI / M0005 IN_PROGRESS
 
 Use o repositório GitHub como fonte persistente da verdade.
 
 **Repo:** https://github.com/macrifilho13-netizen/Capri  
-**Main:** `002bf160344361b6191f7e3f6bceed31eaa69f8c`  
-**Branch:** `mission/M0005-gpui-app-foundation`  
-**HEAD de evidência CI:** `3f817233858c7433676d4fc125fc7026423a1fbc`; commit posterior de limpeza aguarda CI.  
+**Main:** 002bf160344361b6191f7e3f6bceed31eaa69f8c  
+**Branch:** mission/M0005-gpui-app-foundation  
+**HEAD de código/CI:** `f266e96b71525007386209dfd0b6c35ec16faf04`  
 **PR:** https://github.com/macrifilho13-netizen/Capri/pull/9 (OPEN, DRAFT)  
 **Missão:** M0005 — Fundação da aplicação GPUI; IN_PROGRESS.
 
 ## Autoridade
 
-O usuário autorizou trabalhar pelo GitHub. Não fazer merge, release ou publicação sem autorização humana específica. Não iniciar missão futura. Working tree local original permanece NOT_VERIFIED.
+O usuário autorizou trabalho pelo GitHub. Não fazer merge, release ou publicação sem autorização humana específica. Não iniciar M0006. Working tree local original permanece NOT_VERIFIED.
 
 ## Estado comprovado
 
-Workspace de quatro crates, GPUI/gpui_platform 0.3.0 pinados, Cargo.lock versionado, runtime inicial, root view, entrypoint, teste headless e guia de smoke desktop. Smoke crate M0004 preservado e excluído do workspace. Infrastructure permanece crate de fronteira sem dependência prematura pelo Desktop.
+Workspace de quatro crates, GPUI/gpui_platform 0.3.0 pinados, Cargo.lock v4 versionado, runtime inicial, root view, entrypoint, TestApp e smoke HWND/lifecycle. Infrastructure é fronteira independente, sem dependência prematura no Desktop. Runs #37/#38 SUCCESS com fmt/tree/Clippy/test/build --locked.
 
-Runs #37 (push) e #38 (pull_request) SUCCESS no commit `3f817233858c7433676d4fc125fc7026423a1fbc`:
-- `cargo clippy --workspace --all-targets --locked`
-- `cargo test --workspace --all-targets --locked`
-- `cargo build --workspace --release --locked`
-- GPUI TestApp: 1 teste aprovado.
-- Smoke nativo em Windows Server 2022: HWND visível detectado; WM_CLOSE; processo encerrou com ExitCode=0.
+Run #45 passou build/test x64 e ciclo de janela no Windows 11 Enterprise ARM64, mas a captura era tela OOBE/privacidade e foi rejeitada. Run #51 passou build/test e lifecycle, mas a captura falhou antes de PrintWindow porque o runner não concedeu foreground. Código atual avisa e captura diretamente o HWND verificado com PrintWindow, sem exigir foreground.
 
-AC-02/03/04/05/06 PASS. AC-01 permanece NOT_VERIFIED até observação visual em Windows 10 22H2/Windows 11 desktop. Não inferir compatibilidade desktop do runner Server 2022.
+AC-02/03/04/05/06 PASS. AC-01 NOT_VERIFIED até inspeção de PNG que mostre Capri.
 
-## Trabalho imediatamente pendente
+## CI atual
 
-1. Verificar CI do commit de limpeza que remove `capri-infrastructure` não usada de `apps/capri-desktop/Cargo.toml`.
-2. Se passar, atualizar o HEAD em toda documentação de estado e registrar o novo run.
-3. Obter evidência visual da janela Capri em Windows desktop 10/11 seguindo `docs/M0005_WINDOWS_SMOKE.md`; não marcar AC-01 PASS antes disso.
-4. Revisar PR #9 sem merge automático; manter DRAFT até decisão humana.
-5. Não iniciar M0006 nem alterar o escopo M0005.
+- Run #52 push: https://github.com/macrifilho13-netizen/Capri/actions/runs/49596232191 — Windows x64 Server em andamento; job visual pulado.
+- Run #53 PR: https://github.com/macrifilho13-netizen/Capri/actions/runs/49596252038 — Windows x64 Server e Windows 11 ARM64 em andamento. Setup/toolchain/linker passaram; build/test ativo; captura/artefato pendentes.
+- Workflow: visual Windows 11 somente em PR; Markdown/docs-only ignorados; permissões read-only.
+
+## Próximas ações
+
+1. Concluir run #53 e examinar logs de ambos os jobs.
+2. Se o PNG for produzido, baixar artifact e inspecionar visualmente. Só aprovar AC-01 se a interface Capri estiver visível.
+3. Se PrintWindow falhar ou PNG estiver preto/OOBE/outra janela, corrigir com base no erro real e reexecutar.
+4. Atualizar evidências e documentação após resultado definitivo.
+5. Manter PR #9 DRAFT; não mesclar sem autorização.
+6. Não iniciar M0006 antes de M0005 estar formalmente fechada e aprovada.
 
 Não mesclar PR #9 sem autorização explícita.

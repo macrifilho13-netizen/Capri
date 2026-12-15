@@ -1,49 +1,40 @@
 # Estado persistente do projeto Capri
 
-**Playbook:** 2.1.0  
 **Atualizado:** 2026-12-15  
 **Fase:** P01 — Fundação  
-**Missão ativa:** M0005 IN_PROGRESS — 5/6 critérios PASS; AC-01 aguarda observação visual em Windows desktop.  
-**Main:** `002bf160344361b6191f7e3f6bceed31eaa69f8c`  
-**Branch ativa:** `mission/M0005-gpui-app-foundation`  
-**HEAD validado:** `3f817233858c7433676d4fc125fc7026423a1fbc` (limpeza de manifest aguardando CI)  
-**PR:** https://github.com/macrifilho13-netizen/Capri/pull/9 (OPEN, DRAFT).
+**Missão ativa:** M0005 IN_PROGRESS — 5/6 PASS; AC-01 aguarda PNG visual válido.  
+**Main:** 002bf160344361b6191f7e3f6bceed31eaa69f8c  
+**Branch:** `mission/M0005-gpui-app-foundation`  
+**HEAD de código/CI:** `f266e96b71525007386209dfd0b6c35ec16faf04`  
+**PR:** #9 OPEN, DRAFT.
 
 ## Estado das missões
 
-- M0001 DONE — 6/6 PASS.
-- M0002 DONE — 7/7 PASS.
-- M0003 DONE — 7/7 PASS documental.
-- M0004 DONE — PR #8 mesclada; commit `002bf160344361b6191f7e3f6bceed31eaa69f8c`.
-- M0005 IN_PROGRESS — 5/6 critérios PASS; CI #37/#38 aprovado; limpeza de dependência em revalidação.
+- M0001 DONE — 6/6.
+- M0002 DONE — 7/7.
+- M0003 DONE — 7/7 documental.
+- M0004 DONE — PR #8 integrada.
+- M0005 IN_PROGRESS — 5/6 PASS; captura visual em validação.
 - M0006–M0019 BLOCKED; não iniciadas.
 
-## Estado técnico remoto
+## Estado técnico
 
 | Área | Estado |
 |---|---|
-| Workspace Cargo | Quatro crates na branch M0005 |
-| Domain | Identidade pura e teste unitário aprovado |
-| Application | Runtime inicial sem efeitos externos e teste unitário aprovado |
-| Infrastructure | Fronteira vazia, sem adapters/I/O; não ligada ao Desktop prematuramente |
-| Desktop | Entry point, GPUI root view, TestApp e smoke HWND/lifecycle |
-| GPUI pins | 0.3.0 pareados; Cargo.lock versionado |
-| CI | Runs #37/#38 SUCCESS; fmt/tree/Clippy/test/build com --locked aprovados |
-| Janela/lifecycle | HWND visível e fechamento limpo no runner Windows Server 2022; desktop Win10/11 ainda não observado |
-| Providers, conversa, tools, Skills, agentes, Browser/MCP, Computer Use | Fora do escopo e não implementados |
+| Workspace | Quatro crates |
+| Domain/Application | Identidade e runtime bootstrap puros; testes aprovados |
+| Infrastructure | Fronteira vazia, independente |
+| Desktop | Entry point, root view, TestApp e HWND smoke |
+| GPUI | 0.3.0 pareado; Cargo.lock v4 |
+| CI baseline | #37/#38 SUCCESS; Clippy/test/build --locked |
+| Windows 11 ARM64 | Build/test x64 e lifecycle passaram; screenshot #45 OOBE rejeitada; captura #51 falhou no foreground |
+| CI atual | #52 push e #53 PR em execução; PrintWindow sem requisito de foreground |
+| Funcionalidades futuras | Providers, conversa, tools, Skills, agentes, Browser/MCP, Computer Use e storage fora do escopo |
 
-## Riscos e limites
+## Limites
 
-- Runner Windows Server 2022 não comprova compatibilidade visual em Windows 10 22H2/Windows 11 desktop.
-- GPUI 0.3.0 é pré-1.0; manter pins e lockfile.
-- Working tree local original NOT_VERIFIED.
-- Decisões abertas de produto, retenção, criptografia e Credential Manager persist permanecem inalteradas.
+Windows 11 Enterprise ARM64 com binário x64 emulado não é hardware x64 nativo. AC-01 exige PNG mostrando Capri, não apenas HWND. Working tree local NOT_VERIFIED.
 
-## Histórico recente
+## Histórico
 
-| Data | Evento |
-|---|---|
-| 2026-12-15 | M0004 DONE; PR #8 integrada em main |
-| 2026-12-15 | M0005 iniciada; branch e PR #9 DRAFT criadas |
-| 2026-12-15 | Runs #37/#38 aprovados; lockfile e teste nativo de janela confirmados no runner Server 2022 |
-| 2026-12-15 | Dependência Infrastructure removida do manifest Desktop por não ser consumida; CI da limpeza pendente |
+2026-12-15 — M0004 DONE; M0005 em andamento; runs #37/#38 aprovados; run #45 screenshot OOBE rejeitado; run #51 foreground falhou; PrintWindow direto e run #53 em validação.

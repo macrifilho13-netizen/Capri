@@ -54,6 +54,27 @@ public static class CapriWindowProbe
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool BringWindowToTop(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetActiveWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetFocus(IntPtr hWnd);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("user32.dll")]
+    private static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint flags);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
 
@@ -95,10 +116,52 @@ public static class CapriWindowProbe
         return new int[] { rect.Left, rect.Top, rect.Right, rect.Bottom };
     }
 
-    public static void ActivateWindow(IntPtr hWnd)
+    public static bool ActivateWindow(IntPtr hWnd)
     {
-        ShowWindow(hWnd, 9);
-        SetForegroundWindow(hWnd);
+        uint targetProcessId;
+        uint targetThreadId = GetWindowThreadProcessId(hWnd, out targetProcessId);
+        IntPtr foreground = GetForegroundWindow();
+        uint foregroundProcessId;
+        uint foregroundThreadId = foreground == IntPtr.Zero
+            ? 0
+            : GetWindowThreadProcessId(foreground, out foregroundProcessId);
+        uint currentThreadId = GetCurrentThreadId();
+
+        bool attachedForeground = false;
+        bool attachedTarget = false;
+        try
+        {
+            if (foregroundThreadId != 0 && foregroundThreadId != currentThreadId)
+                attachedForeground = AttachThreadInput(currentThreadId, foregroundThreadId, true);
+            if (targetThreadId != 0 && targetThreadId != currentThreadId)
+                attachedTarget = AttachThreadInput(currentThreadId, targetThreadId, true);
+
+            ShowWindow(hWnd, 9);
+            BringWindowToTop(hWnd);
+            SetForegroundWindow(hWnd);
+            SetActiveWindow(hWnd);
+            SetFocus(hWnd);
+        }
+        finally
+        {
+            if (attachedTarget)
+                AttachThreadInput(currentThreadId, targetThreadId, false);
+            if (attachedForeground)
+                AttachThreadInput(currentThreadId, foregroundThreadId, false);
+        }
+
+        return GetForegroundWindow() == hWnd;
+    }
+
+    public static bool IsForegroundWindow(IntPtr hWnd)
+    {
+        return GetForegroundWindow() == hWnd;
+    }
+
+    public static bool CaptureWindow(IntPtr hWnd, IntPtr hdc)
+    {
+        const uint PW_RENDERFULLCONTENT = 0x00000002;
+        return PrintWindow(hWnd, hdc, PW_RENDERFULLCONTENT);
     }
 
     public static bool CloseWindow(IntPtr hWnd)
@@ -146,8 +209,11 @@ try {
 
     if (-not [string]::IsNullOrWhiteSpace($ScreenshotPath)) {
         Add-Type -AssemblyName System.Drawing
-        [CapriWindowProbe]::ActivateWindow($windowHandle)
-        Start-Sleep -Seconds 3
+        $activated = [CapriWindowProbe]::ActivateWindow($windowHandle)
+        Start-Sleep -Seconds 2
+        if (-not $activated -or -not [CapriWindowProbe]::IsForegroundWindow($windowHandle)) {
+            throw "Capri HWND exists but could not be brought to the foreground; screenshot would not prove the app was displayed."
+        }
 
         $bounds = [CapriWindowProbe]::GetBounds($windowHandle)
         $width = $bounds[2] - $bounds[0]
@@ -164,7 +230,17 @@ try {
         $bitmap = [System.Drawing.Bitmap]::new($width, $height)
         $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
         try {
-            $graphics.CopyFromScreen($bounds[0], $bounds[1], 0, 0, $bitmap.Size)
+            $hdc = $graphics.GetHdc()
+            try {
+                $captured = [CapriWindowProbe]::CaptureWindow($windowHandle, $hdc)
+            }
+            finally {
+                $graphics.ReleaseHdc($hdc)
+            }
+            if (-not $captured) {
+                throw "PrintWindow could not render the Capri HWND; refusing to save an unrelated desktop image."
+            }
+
             $bitmap.Save($ScreenshotPath, [System.Drawing.Imaging.ImageFormat]::Png)
 
             $sampledColors = [System.Collections.Generic.HashSet[string]]::new()

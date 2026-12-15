@@ -64,6 +64,15 @@ if ($LASTEXITCODE -ne 0 -or $installedTargets -notcontains $Target) {
     throw "Target Rust ausente: $Target. Execute rustup target add $Target --toolchain $PinnedRust."
 }
 
+$PinnedToolchain = "$PinnedRust-$Target"
+$installedComponents = & $rustup.Source component list --installed --toolchain $PinnedToolchain
+if ($LASTEXITCODE -ne 0) { throw "Não foi possível consultar componentes da toolchain $PinnedToolchain." }
+foreach ($component in @("rustfmt", "clippy")) {
+    if (-not ($installedComponents | Where-Object { $_ -match ("^" + [regex]::Escape($component) + "-") })) {
+        throw "Componente Rust ausente: $component. Execute rustup component add --toolchain $PinnedToolchain $component."
+    }
+}
+
 $programFilesX86 = [System.Environment]::GetEnvironmentVariable("ProgramFiles(x86)")
 $vswhereCandidates = @(
     (Join-Path $programFilesX86 "Microsoft Visual Studio\Installer\vswhere.exe"),

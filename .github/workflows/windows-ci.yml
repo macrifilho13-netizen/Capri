@@ -29,6 +29,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install pinned Rust quality components
+        shell: pwsh
+        run: rustup component add --toolchain 1.100.1-x86_64-pc-windows-msvc rustfmt clippy
+
       - name: Validate pinned toolchain and build smoke crate
         shell: pwsh
         run: ./scripts/dev/validate-windows.ps1

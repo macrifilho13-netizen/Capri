@@ -97,6 +97,7 @@ Depois, na raiz do repositório, o arquivo `rust-toolchain.toml` seleciona Rust 
 ```powershell
 rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
 rustup target add x86_64-pc-windows-msvc --toolchain 1.100.1
+rustup component add --toolchain 1.100.1-x86_64-pc-windows-msvc rustfmt clippy
 ```
 
 Feche e reabra o terminal após instalar Visual Studio e Rust para recarregar o `PATH`.
@@ -121,8 +122,9 @@ Para validar uma branch de trabalho, substitua `main` pelo nome da branch autori
 2. Confirma Rust/Cargo `1.100.1` e host/target `x86_64-pc-windows-msvc`.
 3. Localiza a instalação MSVC via `vswhere`, carrega `VsDevCmd.bat` para o processo PowerShell e exige MSVC `14.44.35207`.
 4. Exige Windows SDK `10.0.26100.0` (headers e bibliotecas x64).
-5. Confirma que `.gitignore` cobre `.env`, `.secrets` e saídas de build; verifica caminhos versionados de segredo conhecidos.
-6. Executa, sem cache de dependências e sem segredo:
+5. Confirma que `rustfmt` e `clippy` estão instalados no toolchain-alvo; falha com o comando exato de recuperação quando um componente falta.
+6. Confirma que `.gitignore` cobre `.env`, `.secrets` e saídas de build; verifica caminhos versionados de segredo conhecidos.
+7. Executa, sem action de cache e sem secret de produto:
    - `cargo fmt --all -- --check`
    - `cargo clippy --locked --all-targets -- -D warnings`
    - `cargo test --locked --target x86_64-pc-windows-msvc`
@@ -133,7 +135,7 @@ Os comandos são limitados a `tooling/toolchain-smoke`; não existe um Cargo wor
 
 ## 5. CI
 
-O workflow `.github/workflows/windows-ci.yml` roda em `windows-2022` para pushes em `main`/`mission/**`, PRs direcionadas a `main` e acionamento manual. A tarefa reutiliza o mesmo PowerShell local. A imagem hospedada é mutável; a primeira execução observada usou Windows Server 2022 Datacenter build 20348, imagem `windows-2022` versão `20261207.389.1` e Visual Studio Enterprise `17.14.37906.3`. O script imprime OS, `ImageOS`, `ImageVersion`, Visual Studio, MSVC e SDK e valida as versões críticas.
+O workflow `.github/workflows/windows-ci.yml` roda em `windows-2022` para pushes em `main`/`mission/**`, PRs direcionadas a `main` e acionamento manual. A CI instala explicitamente `rustfmt` e `clippy` no toolchain alvo e reutiliza o mesmo PowerShell local. A imagem hospedada é mutável; a primeira execução observada usou Windows Server 2022 Datacenter build 20348, imagem `windows-2022` versão `20261207.389.1` e Visual Studio Enterprise `17.14.37906.3`. O script imprime OS, `ImageOS`, `ImageVersion`, Visual Studio, MSVC e SDK e valida as versões críticas.
 
 A action de checkout usa SHA completo, permissão mínima `contents: read`, e `persist-credentials: false`. Não há actions de cache, artifacts, publicação ou secrets. Não se deve introduzir cache até haver justificativa e política explícita de chave, escopo e descarte.
 

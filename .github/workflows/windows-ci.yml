@@ -41,6 +41,7 @@ jobs:
         run: ./scripts/dev/validate-windows.ps1
 
   windows_11_desktop:
+    if: github.event_name == 'pull_request'
     name: Windows 11 Enterprise desktop / native GUI smoke
     runs-on: windows-11-arm
     timeout-minutes: 75

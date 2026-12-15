@@ -18,21 +18,21 @@ gpui::actions!(
 /// Tokens visuais usados pela apresentação. Os valores correspondem a
 /// docs/M0006_SHELL_NAVIGATION.md e são protegidos por testes WCAG AA.
 mod design_tokens {
-    pub const CANVAS: u32 = design_tokens::CANVAS;
-    pub const SIDEBAR: u32 = design_tokens::SIDEBAR;
-    pub const SURFACE: u32 = design_tokens::SURFACE;
-    pub const SURFACE_ACTIVE: u32 = design_tokens::SURFACE_ACTIVE;
-    pub const ACCENT: u32 = design_tokens::ACCENT;
-    pub const TEXT_PRIMARY: u32 = design_tokens::TEXT_PRIMARY;
-    pub const TEXT_SECONDARY: u32 = design_tokens::TEXT_SECONDARY;
-    pub const NAV_TEXT: u32 = design_tokens::NAV_TEXT;
-    pub const MUTED: u32 = design_tokens::MUTED;
-    pub const GROUP_LABEL: u32 = design_tokens::GROUP_LABEL;
-    pub const CARD_META: u32 = design_tokens::CARD_META;
-    pub const BORDER: u32 = design_tokens::BORDER;
-    pub const WARNING: u32 = design_tokens::WARNING;
-    pub const ERROR: u32 = design_tokens::ERROR;
-    pub const ERROR_SURFACE: u32 = design_tokens::ERROR_SURFACE;
+    pub const CANVAS: u32 = 0x0C1118;
+    pub const SIDEBAR: u32 = 0x121A24;
+    pub const SURFACE: u32 = 0x182330;
+    pub const SURFACE_ACTIVE: u32 = 0x25394A;
+    pub const ACCENT: u32 = 0x55C4B0;
+    pub const TEXT_PRIMARY: u32 = 0xEDF2F7;
+    pub const TEXT_SECONDARY: u32 = 0x9BA8B8;
+    pub const NAV_TEXT: u32 = 0xA9B5C3;
+    pub const MUTED: u32 = 0x7F91A4;
+    pub const GROUP_LABEL: u32 = 0x738397;
+    pub const CARD_META: u32 = 0x8191A2;
+    pub const BORDER: u32 = 0x263342;
+    pub const WARNING: u32 = 0xD9A85E;
+    pub const ERROR: u32 = 0xD97777;
+    pub const ERROR_SURFACE: u32 = 0x342326;
 
     #[cfg(test)]
     mod tests {

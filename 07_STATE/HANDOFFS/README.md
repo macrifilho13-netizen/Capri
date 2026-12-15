@@ -19,4 +19,5 @@ Esta pasta contém o histórico persistente das transferências de contexto. Cad
 |---|---|---|---|---|---|
 | Baseline inicial | Estado inicial | — | M0001 | 2026-12-14 | Preparado; nenhuma missão executada nessa transição |
 | HANDOFF_M0002_RESUME_01_2026-12-14.md | Resume / IN_REVIEW | M0002 | M0002 | 2026-12-14 | Registro histórico anterior à integração da PR #4 |
-| HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md | MISSION_COMPLETE | M0002 | M0003 (READY; não iniciada) | 2026-12-14 | PR #4 integrada; 7/7 PASS; main verificada no commit e401f4e46dfcb754f5b3b8429025d1525c8d2314 |
+| HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md | MISSION_COMPLETE | M0002 | M0003 | 2026-12-14 | PR #4/#5 integradas; M0002 7/7 PASS |
+| HANDOFF_M0003_REVIEW_01_2026-12-14.md | MISSION_IN_PROGRESS / IN_REVIEW | M0003 | M0003 | 2026-12-14 | Arquitetura documental pronta; 7/7 PASS; aguardando revisão e merge autorizado |

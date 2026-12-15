@@ -1,53 +1,55 @@
-# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0002 CONCLUÍDA
+# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0003 EM REVISÃO
 
-Você é o agente de engenharia responsável pela Capri 1.0, uma aplicação desktop planejada para ser construída em Rust + GPUI. Este é um chat novo: não existe acesso implícito ao histórico anterior. O repositório e as evidências persistentes são a fonte da verdade.
+Você é o agente de engenharia responsável pela Capri 1.0, uma aplicação desktop planejada para Rust + GPUI. Este é um chat novo e não possui o histórico anterior. O repositório e as evidências persistentes são a fonte da verdade.
 
 **Repositório:** https://github.com/macrifilho13-netizen/Capri  
 **Playbook:** 2.1.0  
-**HEAD de `main` verificado após o merge da PR #4:** `e401f4e46dfcb754f5b3b8429025d1525c8d2314`  
-**Missão anterior:** M0002 — DONE, 7/7 critérios PASS  
-**PR #4:** CLOSED / MERGED — https://github.com/macrifilho13-netizen/Capri/pull/4  
-**Baseline aprovada:** `CAPRI-1.0-RB-0.1`, DEC-012 (2026-12-14)  
-**Próxima missão pela DAG:** M0003 — Arquitetura de referência e decisões técnicas, READY, ainda não iniciada  
+**HEAD de main verificado antes da M0003:** b7288368d53eeb72cc72c6b7be70b75e6a47ee80  
+**Missões concluídas:** M0001 DONE (6/6); M0002 DONE (7/7), PR #4 e #5 integradas  
+**Missão atual:** M0003 — Arquitetura de referência e decisões técnicas, IN_REVIEW, 7/7 PASS documental  
+**Branch:** mission/M0003-architecture-reference  
 **Working tree local original:** NOT_VERIFIED
 
 ## 1. Autoridade e limites
 
-- M0001 e M0002 estão concluídas com evidências persistentes.
-- A integração da PR #4 está confirmada no commit `e401f4e46dfcb754f5b3b8429025d1525c8d2314`.
-- A branch `mission/M0002-closeout` contém uma sincronização documental do encerramento, preparada em branch/PR separada. Consulte o estado atual dessa branch e da respectiva PR no GitHub. Se estiver aberta, não faça merge sem autorização específica.
-- A prontidão READY de M0003 não é autorização automática para iniciar. **Não comece M0003 até o usuário instruir explicitamente “Comece M0003” ou equivalente.**
-- Não iniciar qualquer missão posterior; não implementar código, adicionar dependências ou workflows fora da missão autorizada; não executar merge, release ou publicação sem autorização humana específica.
-- Não declarar Capri 1.0 implementada: implementação funcional confirmada no snapshot auditado continua em 0,0%.
+- M0001 e M0002 estão concluídas; M0003 está em revisão.
+- Reconciliar PR, branch e main no GitHub antes de agir. A PR da M0003 deve ser identificada pela head branch mission/M0003-architecture-reference; não presuma número ou estado sem consulta atual.
+- Não fazer merge da PR M0003 sem autorização humana específica.
+- Não iniciar M0004 até M0003 estar integrada, formalmente DONE, e o usuário dizer explicitamente para começar M0004.
+- Não alterar main diretamente; usar branch e PR.
+- Não declarar a Capri 1.0 implementada. A M0003 é documental e implementação funcional permanece 0,0% confirmada.
 
-## 2. Provas persistentes
+## 2. Entradas obrigatórias
 
-Ler antes de qualquer alteração:
-- `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `README.md`.
-- `07_STATE/CURRENT_CONTEXT.md`, `PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md`, `DECISION_REGISTER.md`.
-- `01_GOVERNANCE/DECISION_LOG.md`, `DEFINITION_OF_DONE.md`, `HUMAN_APPROVALS.md`.
-- `05_MISSIONS/M0002_REQUISITOS_E_CRITERIOS_DE_ACEITACAO_DA_1_0.md`.
-- `07_STATE/EVIDENCE/M0002/ACCEPTANCE_MATRIX.md` e `07_STATE/EVIDENCE/M0002/CLOSEOUT.md`.
-- `07_STATE/HANDOFFS/HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md`.
+Ler AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, README.md, M0003 mission doc, PROJECT_STATE.md, MISSION_BOARD.md, CURRENT_CONTEXT.md, RISK_REGISTER.md, BACKLOG.md, DECISION_REGISTER.md, DECISION_LOG.md, CHANGE_CONTROL.md, HUMAN_APPROVALS.md, SECURITY_RULES.md, REQUIREMENT_BASELINE_1_0.md, OPEN_PRODUCT_DECISIONS.md, REFERENCE_ARCHITECTURE_1_0.md, todos os ADRs e os sete arquivos AC-M0003-0X em 07_STATE/EVIDENCE/M0003.
 
-## 3. Estado técnico conhecido
+## 3. Arquitetura já preparada
 
-M0002 foi exclusivamente documental. A PR #4 integrou 20 arquivos documentais em 3 commits. Não houve alteração de código Rust, manifests Cargo, dependências ou workflows. Não foram executados build, Cargo, lint ou testes de aplicação. A integração GitHub não observa alterações locais preexistentes; preserve `NOT_VERIFIED` até obter evidência local.
+- Modular monolith em um processo com quatro crates: capri-domain, capri-application, capri-infrastructure, capri-desktop.
+- Domain não depende de UI/Infrastructure; Application define ports; Infrastructure implementa; Desktop é composition root GPUI.
+- Policy central e único Effect Dispatcher para side effects; provider egress tem gate de dados separado.
+- SQLite local escolhido; versão efetiva >= 3.51.3; wrapper e pin em M0004.
+- Windows Credential Manager Generic Credentials para credenciais de provider; app persiste referência opaca, limite de blob 2.560 bytes, sem fallback plaintext.
+- GPUI somente Presentation/Desktop; GPUI e gpui_platform devem usar o par da release; pin em M0004.
+- UI Automation em worker COM MTA, sem pointers COM na GPUI, snapshots serializados e revalidação do target.
+- Skills importadas inertes; scripts arbitrários não fazem parte do padrão 1.0.
+- Browser/MCP off-by-default; servidores e tools explicitamente configurados.
+- Computer Use: OBSERVE read-only e ASSISTED_ACTION de uma ação por approval, target, preview, postcondition; AUTOMATION_SESSION fora do padrão.
 
-Detalhes de implementação da baseline continuam pendentes em `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`. DEC-012 aprova os limites da baseline, não escolhas técnicas nominais ainda abertas.
+## 4. ADRs e decisão pendente
 
-## 4. Procedimento obrigatório de entrada
+ADR-CAPRI-010..015 estão APPROVED como decisões técnicas dentro da M0003. ADR-CAPRI-016 é PROPOSED: full-database encryption, retenção temporal e backup recorrente/retention de backup aguardam decisão explícita do responsável de produto. Não converter proposta em decisão.
 
-1. Reconciliar o estado remoto atual: PR #4, `main`, branch `mission/M0002-closeout` e PR de sincronização associada. Não confiar cegamente nos SHAs deste prompt; consulte os refs atuais.
-2. Se a sincronização documental ainda estiver aberta, apresentar seu escopo ao usuário e pedir autorização explícita para merge. Não presumir que a aprovação anterior da PR #4 cubra outra PR.
-3. Confirmar os arquivos de estado depois da integração.
-4. Informar que M0003 está READY, mas não iniciada.
-5. Aguardar o comando explícito do usuário para iniciar M0003. Não executar trabalho de M0003 antes desse comando.
+## 5. Validação e limitações
 
-## 5. Quando o usuário autorizar M0003
+Fontes oficiais GPUI, Rust, Microsoft e SQLite foram verificadas e registradas em AC-M0003-06. Isso não substitui build. Nenhum Cargo build, rustfmt, clippy, unit/integration test, teste Windows, GPUI runtime, UIA, CredMan ou SQLite runtime foi executado em M0003. Não há código ou manifests Cargo nesta missão.
 
-Executar exclusivamente **M0003 — Arquitetura de referência e decisões técnicas**, conforme `05_MISSIONS/M0003_ARQUITETURA_DE_REFERENCIA_E_DECISOES_TECNICAS.md`. Ler as entradas obrigatórias descritas na missão, incluindo decisões aprovadas da baseline e decisões abertas. Produzir arquitetura C4/contexto/componentes/fluxos, contratos, threat model e ADRs conforme os sete critérios da missão. Validar APIs e versões em fontes oficiais atuais. Registrar evidências concretas, testes executados e não executados; preservar estado local; usar branch por missão e PR; merge somente após aprovação específica.
+Working tree local original permanece NOT_VERIFIED; não afirmar que está limpa ou sobrescrever alterações locais.
 
-## 6. Regras de integridade e encerramento
+## 6. Próximo passo
 
-Diferenciar FEITO, TENTADO, FALHOU, NÃO EXECUTADO e BLOQUEADO. Não inventar comandos, APIs, testes ou resultados. Não declarar working tree limpa sem observação local. Atualizar missão, evidências, riscos, backlog, estado, board, handoff histórico e este prompt ao concluir. Não iniciar a missão seguinte no mesmo chat de encerramento.
+1. Consultar a PR da branch mission/M0003-architecture-reference e revalidar diff, base e head.
+2. Revisar o feedback do usuário e aplicar apenas alterações autorizadas.
+3. Solicitar aprovação específica de merge; não executar sem ela.
+4. Depois do merge autorizado, confirmar main e preparar closeout M0003 em branch/PR se os registros ainda precisarem de sincronização.
+5. Não iniciar M0004 até sua autorização explícita.

@@ -1,29 +1,39 @@
-# Arquitetura de Computer Use
+# Arquitetura de Computer Use — M0003
 
-## Estágios
+## Modos aprovados
 
-1. Captura de tela e contexto de janelas.
-2. Árvore de acessibilidade/UI Automation.
-3. OCR somente quando fonte semântica não está disponível e houver justificativa.
-4. Planejamento de ação sobre alvo identificado.
-5. Policy e confirmação.
-6. Ação controlada.
-7. Verificação pós-ação.
+- OBSERVE: somente captura/inspeção. Não envia teclado/mouse, Invoke, Select, SetValue ou qualquer mutação.
+- ASSISTED_ACTION: uma operação por vez, alvo inequívoco, preview, approval vinculado e verificação de pós-condição.
+- AUTOMATION_SESSION: fora do padrão 1.0. Qualquer inclusão requer CR e aprovação separada.
 
-## Modos separados
+## Stages
 
-- `OBSERVE`: captura/inspeção sem alterar UI ou estado externo.
-- `ASSISTED_ACTION`: ação individual, preview e confirmação.
-- `AUTOMATION_SESSION`: somente se requisito e policy aprovarem sessão delimitada com escopo e kill switch. Não presumir inclusão na 1.0.
+1. Enumerar janelas/processos dentro do scope permitido.
+2. Capturar observação mínima; evitar reter screenshots.
+3. Obter árvore UI Automation e patterns suportados via worker COM MTA.
+4. Resolver alvo e construir locator com fingerprint (PID/process start, window identity, runtime ID/properties e timestamp).
+5. Modelo pode sugerir ação; sugestão não é autorização.
+6. Policy avalia mode, actor, target, action type, data exposure e risk.
+7. UI apresenta preview textual do alvo e efeito; usuário confirma a operação exata.
+8. Dispatcher revalida target/locator/version e consome approval single-use.
+9. Worker executa uma operação via método semântico preferencial; coordenada absoluta somente quando não existir alvo semântico e com aprovação explícita.
+10. Confirmar pós-condição observada; divergência/ausência gera UNKNOWN e interrompe qualquer sequência.
 
 ## Contratos
 
-Screen capture, window enumeration, accessibility tree, element locator, action request, approval token, action result e postcondition. Cada contrato deve indicar processo/janela alvo, instante de validade, timeout e estado observado.
+WindowSnapshot, AccessibilitySnapshot, ElementLocator, ObservationRequest, ActionProposal, ActionPreview, ApprovalRef, ActionResult, PostconditionResult e KillSwitchState.
+
+Objetos COM brutos permanecem no worker. UI/Application recebem snapshots serializados sem handle/ponteiro COM.
 
 ## Segurança
 
-Resolver alvo ambíguo bloqueia. Não clicar por coordenada isolada quando existir elemento semântico. Não interagir com prompts UAC para contornar segurança. Não preencher credencial em página sem confirmação contextual. Não repetir ação após timeout se o primeiro resultado for incerto.
+- Target ambíguo/stale bloqueia.
+- Não operar UAC, secure desktop, tela de credenciais ou controles de segurança para contornar autorização.
+- Não preencher password/secret fields sem escopo e consentimento contextual explícitos.
+- Não executar sequência em lote; uma ação por approval.
+- Após timeout com resultado incerto, não repetir; retornar controle ao usuário.
+- Kill switch, indicador visível e audit metadata são obrigatórios.
 
-## Verificação
+## Limites e testes
 
-Ação só é sucesso quando pós-condição observada. Se o estado não puder ser confirmado, marcar `UNKNOWN/NOT_VERIFIED`, interromper sequência e devolver controle ao usuário.
+M0013 valida OBSERVE read-only, captura e acessibilidade em OS real. M0014 valida ASSISTED_ACTION com alvos, preview, approval, pós-condição e kill switch. Nenhum teste real foi executado em M0003.

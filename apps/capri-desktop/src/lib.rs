@@ -152,7 +152,11 @@ impl CapriRootView {
     /// Recebe o runtime já composto pela camada de aplicação.
     pub fn new(runtime: ApplicationRuntime, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
-        let navigation_focus = std::array::from_fn(|_| cx.focus_handle());
+        let navigation_focus = std::array::from_fn(|index| {
+            cx.focus_handle()
+                .tab_index(index as isize + 1)
+                .tab_stop(true)
+        });
         window.focus(&navigation_focus[0], cx);
 
         Self {
@@ -237,8 +241,6 @@ impl CapriRootView {
                                 "capri.navigation.{}",
                                 route.accessibility_id()
                             )))
-                            .focusable()
-                            .tab_stop(true)
                             .track_focus(&focus)
                             .role(Role::Button)
                             .aria_label(SharedString::from(accessible_name))
@@ -475,6 +477,96 @@ mod tests {
         assert_eq!(window.read(|view, _| view.route), CapriRoute::Home);
     }
 
+    fn linear_channel(channel: u32) -> f64 {
+        let channel = f64::from(channel) / 255.0;
+        if channel <= 0.04045 {
+            channel / 12.92
+        } else {
+            ((channel + 0.055) / 1.055).powf(2.4)
+        }
+    }
+
+    fn relative_luminance(color: u32) -> f64 {
+        let red = linear_channel((color >> 16) & 0xff);
+        let green = linear_channel((color >> 8) & 0xff);
+        let blue = linear_channel(color & 0xff);
+        0.2126 * red + 0.7152 * green + 0.0722 * blue
+    }
+
+    fn contrast_ratio(foreground: u32, background: u32) -> f64 {
+        let foreground = relative_luminance(foreground);
+        let background = relative_luminance(background);
+        (foreground.max(background) + 0.05) / (foreground.min(background) + 0.05)
+    }
+
+    #[test]
+    fn semantic_color_tokens_meet_wcag_contrast_thresholds() {
+        let pairs = [
+            (
+                "primary text on app background",
+                design_tokens::TEXT_PRIMARY,
+                design_tokens::APP_BACKGROUND,
+                4.5,
+            ),
+            (
+                "secondary text on sidebar",
+                design_tokens::TEXT_SECONDARY,
+                design_tokens::SIDEBAR_BACKGROUND,
+                4.5,
+            ),
+            (
+                "secondary text on panel",
+                design_tokens::TEXT_SECONDARY,
+                design_tokens::PANEL_BACKGROUND,
+                4.5,
+            ),
+            (
+                "primary text on selected navigation",
+                design_tokens::TEXT_PRIMARY,
+                design_tokens::NAV_ACTIVE,
+                4.5,
+            ),
+            (
+                "focus ring on sidebar",
+                design_tokens::FOCUS_RING,
+                design_tokens::SIDEBAR_BACKGROUND,
+                3.0,
+            ),
+            (
+                "focus ring on selected navigation",
+                design_tokens::FOCUS_RING,
+                design_tokens::NAV_ACTIVE,
+                3.0,
+            ),
+            (
+                "error on panel",
+                design_tokens::ERROR,
+                design_tokens::PANEL_BACKGROUND,
+                4.5,
+            ),
+            (
+                "loading on panel",
+                design_tokens::LOADING,
+                design_tokens::PANEL_BACKGROUND,
+                4.5,
+            ),
+            (
+                "primary text on panel",
+                design_tokens::TEXT_PRIMARY,
+                design_tokens::PANEL_BACKGROUND,
+                4.5,
+            ),
+        ];
+
+        for (label, foreground, background, minimum) in pairs {
+            let ratio = contrast_ratio(foreground, background);
+            assert!(
+                ratio >= minimum,
+                "{label}: contrast {ratio:.2}:1 is below {minimum:.1}:1"
+            );
+        }
+    }
+
     #[test]
     fn all_navigation_routes_have_distinct_labels() {
         let labels = CapriRoute::ALL.map(CapriRoute::label);
@@ -546,18 +638,27 @@ mod tests {
             })
             .expect("GPUI should expose an accessibility tree");
 
-        assert!(tree.contains("capri.navigation"));
-        assert!(tree.contains("capri.navigation.home"));
-        assert!(tree.contains("capri.main"));
-        assert!(tree.contains("capri.context"));
-        assert!(tree.contains("Navegação principal"));
-        assert!(tree.contains("Conteúdo principal"));
-        assert!(tree.contains("Contexto da tela"));
-        assert!(tree.contains("selecionado"));
+        // GPUI's debug JSON exposes AccessKit roles, labels, selected state,
+        // and GPUI element provenance. Author-provided accessibility_id values
+        // are applied to the native tree but are not serialized by this dump.
+        assert!(tree.contains("\"element_id\": \"primary-navigation\""));
+        assert!(tree.contains("\"element_id\": \"main-content\""));
+        assert!(tree.contains("\"element_id\": \"context-panel\""));
+        assert!(tree.contains("\"role\": \"Navigation\""));
+        assert!(tree.contains("\"role\": \"Main\""));
+        assert!(tree.contains("\"role\": \"Complementary\""));
+        assert!(tree.contains("\"label\": \"Navegação principal\""));
+        assert!(tree.contains("\"label\": \"Conteúdo principal\""));
+        assert!(tree.contains("\"label\": \"Contexto da tela\""));
+        assert!(tree.contains("\"label\": \"Início — selecionado\""));
+        assert!(tree.contains("\"selected\": true"));
+        assert!(tree.contains("\"keyboard_shortcut\": \"Enter Space\""));
     }
 
     #[gpui::test]
-    fn keyboard_navigation_moves_focus_and_activates_routes(cx: &mut TestAppContext) {
+    fn keyboard_navigation_visits_all_routes_and_activates_with_enter_or_space(
+        cx: &mut TestAppContext,
+    ) {
         let (view, cx) = cx.add_window_view(|window, cx| {
             CapriRootView::new(ApplicationRuntime::start(), window, cx)
         });
@@ -574,43 +675,61 @@ mod tests {
             ]);
         });
 
-        cx.dispatch_keystroke(window_handle, Keystroke::parse("tab").unwrap());
-        cx.run_until_parked();
-        let second_focus = view.read_with(cx, |view, _| view.navigation_focus[1].clone());
-        view.update_in(cx, |_, window, _| {
-            assert!(second_focus.is_focused(window));
-        });
+        let forward_routes = [
+            (CapriRoute::Conversations, "enter"),
+            (CapriRoute::Tools, "space"),
+            (CapriRoute::Skills, "enter"),
+            (CapriRoute::Agents, "space"),
+            (CapriRoute::Settings, "enter"),
+        ];
 
-        cx.dispatch_keystroke(window_handle, Keystroke::parse("enter").unwrap());
-        cx.run_until_parked();
-        assert_eq!(
-            view.read_with(cx, |view, _| view.route),
-            CapriRoute::Conversations
-        );
+        for (route, activation_key) in forward_routes {
+            cx.dispatch_keystroke(window_handle, Keystroke::parse("tab").unwrap());
+            cx.run_until_parked();
 
-        cx.dispatch_keystroke(window_handle, Keystroke::parse("tab").unwrap());
-        cx.run_until_parked();
-        let third_focus = view.read_with(cx, |view, _| view.navigation_focus[2].clone());
-        view.update_in(cx, |_, window, _| {
-            assert!(third_focus.is_focused(window));
-        });
+            let index = CapriRootView::route_index(route);
+            let expected_focus = view.read_with(cx, |view, _| view.navigation_focus[index].clone());
+            view.update_in(cx, |_, window, _| {
+                assert!(
+                    expected_focus.is_focused(window),
+                    "Tab should focus the {} navigation item",
+                    route.label()
+                );
+            });
 
-        cx.dispatch_keystroke(window_handle, Keystroke::parse("space").unwrap());
-        cx.run_until_parked();
-        assert_eq!(view.read_with(cx, |view, _| view.route), CapriRoute::Tools);
+            cx.dispatch_keystroke(window_handle, Keystroke::parse(activation_key).unwrap());
+            cx.run_until_parked();
+            assert_eq!(
+                view.read_with(cx, |view, _| view.route),
+                route,
+                "keyboard activation should select {}",
+                route.label()
+            );
+        }
 
-        cx.dispatch_keystroke(window_handle, Keystroke::parse("shift-tab").unwrap());
-        cx.run_until_parked();
-        view.update_in(cx, |_, window, _| {
-            assert!(second_focus.is_focused(window));
-        });
+        let reverse_routes = [
+            CapriRoute::Agents,
+            CapriRoute::Skills,
+            CapriRoute::Tools,
+            CapriRoute::Conversations,
+            CapriRoute::Home,
+        ];
+        for route in reverse_routes {
+            cx.dispatch_keystroke(window_handle, Keystroke::parse("shift-tab").unwrap());
+            cx.run_until_parked();
 
-        cx.dispatch_keystroke(window_handle, Keystroke::parse("shift-tab").unwrap());
-        cx.run_until_parked();
-        view.update_in(cx, |_, window, _| {
-            assert!(first_focus.is_focused(window));
-        });
+            let index = CapriRootView::route_index(route);
+            let expected_focus = view.read_with(cx, |view, _| view.navigation_focus[index].clone());
+            view.update_in(cx, |_, window, _| {
+                assert!(
+                    expected_focus.is_focused(window),
+                    "Shift+Tab should focus the {} navigation item",
+                    route.label()
+                );
+            });
+        }
     }
+
 
     fn assert_shell_regions_do_not_overlap(cx: &mut VisualTestContext) {
         let navigation = cx

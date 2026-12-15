@@ -3,7 +3,7 @@
 **Versão do playbook:** 2.1.0  
 **Data da atualização:** 2026-12-15  
 **Fase atual:** P01 — Fundação  
-**Missão ativa:** M0004 — IN_REVIEW; 6/6 critérios PASS; PR #8 aberta; push e pull_request CI aprovados  
+**Missão ativa:** M0004 — IN_REVIEW; AC-M0004-04 em revalidação após correção do workflow; PR #8 aberta e não mesclada  
 **Última missão concluída:** M0003 — DONE (M0001 e M0002 também DONE)  
 **M0001:** DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas  
 **M0002:** DONE — 7/7 critérios PASS; PR #4 e PR #5 integradas  
@@ -53,7 +53,7 @@ O inventário técnico inicial de M0001 continua válido como fotografia daquele
 - M0001: DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas em main.
 - M0002: DONE — baseline aprovada; AC-M0002-01..07 PASS; PR #4 e #5 integradas.
 - M0003: DONE — AC-M0003-01..07: 7/7 PASS documental; PR #6 mesclada; merge commit 83ad6ad7bd0ab062a4dfc764822f6f8968c48247.
-- M0004: IN_REVIEW — 6/6 critérios PASS; run #5 push e run #8 pull_request passaram; PR #8 aberta.
+- M0004: IN_REVIEW — correção do bootstrap explícito do Rust aplicada na PR #8; AC-M0004-04 aguarda novos runs push/pull_request. Os runs #11/#12 do HEAD anterior passaram, mas não validam a correção.
 - M0005: BLOCKED até M0004 DONE/merge; depois READY, sem início automático.
 - M0006–M0019: BLOCKED pelas dependências da DAG; nenhuma iniciada.
 
@@ -79,6 +79,6 @@ O inventário técnico inicial de M0001 continua válido como fotografia daquele
 | 2026-12-14 | PR #4 e #5 mescladas; M0002 DONE | b7288368d53eeb72cc72c6b7be70b75e6a47ee80 |
 | 2026-12-15 | PR #6 mesclada; M0003 concluída documentalmente | 83ad6ad7bd0ab062a4dfc764822f6f8968c48247 |
 | 2026-12-15 | PR #7 mesclada; estado/board/handoff M0003 sincronizados; main atualizada | 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc |
-| 2026-12-15 | M0004: 6/6 AC PASS; PR #8 aberta; CI push #5 e pull_request #8 SUCCESS; aguardando revisão/merge autorizado | mission/M0004-windows-reproducible
+| 2026-12-15 | Revisão técnica PR #8: dois comentários publicados; correção do bootstrap Rust e do pin MSVC commitada em 2d0c8b56; AC-M0004-04 aguarda revalidação CI | mission/M0004-windows-reproducible
 | 2026-12-15 | Closeout documental M0003 preparado em branch/PR separada; merge pendente de autorização específica | mission/M0003-closeout |
 

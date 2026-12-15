@@ -6,9 +6,9 @@
 **M0004:** DONE — PR #8 mesclada em 2026-12-15; commit `002bf160344361b6191f7e3f6bceed31eaa69f8c`.  
 **Main verificada:** `002bf160344361b6191f7e3f6bceed31eaa69f8c`  
 **Branch ativa:** `mission/M0005-gpui-app-foundation`  
-**HEAD conhecido:** `59c3484f0ea373adf55ac86c09f240aa1d7e5e59`  
+**HEAD validado:** `3f817233858c7433676d4fc125fc7026423a1fbc` (limpeza subsequente aguarda CI)  
 **PR #9:** https://github.com/macrifilho13-netizen/Capri/pull/9 (OPEN, DRAFT; sem merge).  
-**Critérios:** AC-04 e AC-06 PASS por inspeção estática; AC-01/02/03/05 NOT_VERIFIED.
+**Critérios:** AC-02/03/04/05/06 PASS; AC-01 NOT_VERIFIED (falta observação visual em desktop Windows).
 
 ## Estado das missões
 
@@ -16,32 +16,31 @@
 - M0002 DONE — 7/7 PASS.
 - M0003 DONE — 7/7 PASS documental.
 - M0004 DONE — 6/6 PASS; PR #8 integrada.
-- M0005 IN_PROGRESS — workspace inicial e shell GPUI criados; PR #9 DRAFT; CI atual em validação.
+- M0005 IN_PROGRESS — 5/6 critérios PASS; CI #37/#38 aprovado no HEAD informado; limpeza de dependência não usada em revisão.
 - M0006–M0019 BLOCKED pelas dependências da DAG.
 
 ## Entrega M0005
 
-Workspace Cargo de quatro crates: `capri-domain`, `capri-application`, `capri-infrastructure`, `capri-desktop`. GPUI/gpui_platform estão pinados em 0.3.0. Domain tem identidade pura; Application fornece bootstrap sem efeitos externos; Infrastructure é fronteira vazia, sem I/O prematuro; Desktop contém entrypoint, root view e teste GPUI TestApp. O smoke crate M0004 continua independente via `workspace.exclude`. O guia de smoke manual está em `docs/M0005_WINDOWS_SMOKE.md`.
+Workspace Cargo de quatro crates: `capri-domain`, `capri-application`, `capri-infrastructure`, `capri-desktop`. GPUI/gpui_platform 0.3.0 estão pinados e Cargo.lock versionado. Domain contém identidade pura; Application fornece bootstrap sem efeitos externos; Infrastructure é fronteira vazia e não é dependência do Desktop enquanto não houver consumo; Desktop contém entrypoint, root view, TestApp e ciclo nativo de janela. O smoke crate M0004 continua independente via `workspace.exclude`. Guia manual: `docs/M0005_WINDOWS_SMOKE.md`.
 
 ## CI e histórico
 
-- Runs #23 falhou porque o smoke crate M0004 não estava excluído do workspace; corrigido.
-- Runs #24/#25 falharam no `cargo fmt` por duas diferenças de formatação; corrigidas.
-- Runs #26 (push) e #27 (pull_request), no HEAD `59c3484f0ea373adf55ac86c09f240aa1d7e5e59`, estavam IN_PROGRESS na última consulta.
-- Checkout, instalação Rust 1.100.1 e geração do Cargo.lock passaram em ambos; a etapa de validação do workspace ainda estava rodando.
-- Cargo.lock raiz ainda não foi incorporado; workflow está temporariamente configurado para gerar e enviar o artefato após validação.
+- Runs #23–#25 encontraram falhas de iteração corrigidas (workspace exclude e rustfmt).
+- Run #37 push e #38 pull_request, no commit `3f817233858c7433676d4fc125fc7026423a1fbc`: SUCCESS.
+- Cargo.lock persistido no branch; `cargo clippy`, `cargo test` e `cargo build --release` passaram com `--locked`.
+- Teste GPUI headless: 1 aprovado.
+- Smoke nativo no runner Windows Server 2022: HWND visível encontrado; WM_CLOSE; processo terminou com ExitCode=0.
+- Limpeza pendente de revalidação: remover dependência não usada `capri-infrastructure` do manifest Desktop.
 
 ## Critérios
 
-- AC-01 NOT_VERIFIED — janela nativa não observada em Win10 22H2/Win11 desktop.
-- AC-02 NOT_VERIFIED — fechar janela e confirmar encerramento do processo pendente.
-- AC-03 NOT_VERIFIED — pins 0.3.0 no manifest; Cargo.lock ainda pendente de commit e CI final --locked.
-- AC-04 PASS — root view só projeta identidade; sem rede/disco/SQL/operações longas.
-- AC-05 NOT_VERIFIED — teste GPUI headless escrito; execução final CI pendente.
-- AC-06 PASS — quatro crates e fronteiras aprovadas em ADR-CAPRI-010/014.
+- AC-01 NOT_VERIFIED — falta observação visual em Windows 10 22H2/Windows 11 desktop; Server 2022 não substitui.
+- AC-02 PASS — smoke nativo no Server 2022 confirmou HWND, WM_CLOSE e ExitCode=0.
+- AC-03 PASS — pins 0.3.0, Cargo.lock versionado e CI --locked.
+- AC-04 PASS — root view só projeta identidade.
+- AC-05 PASS — TestApp headless, testes workspace e build release aprovados.
+- AC-06 PASS — fronteiras de quatro crates e GPUI somente em Desktop.
 
 ## Próximo passo
 
-Reconsultar runs #26/#27. Se passarem, obter artefato Cargo.lock, incorporá-lo, remover geração/upload temporários e reexecutar CI com --locked. Se falharem, corrigir pela evidência dos logs. Depois executar `docs/M0005_WINDOWS_SMOKE.md` em Windows 10 22H2 e Windows 11. Não mesclar PR #9 sem autorização específica.
-
-A working tree local original permanece NOT_VERIFIED.
+Reexecutar CI após a limpeza do manifest. Em seguida, executar observação visual em Windows 10 22H2 e Windows 11 conforme `docs/M0005_WINDOWS_SMOKE.md`. Não mesclar PR #9 sem autorização específica. Working tree local original permanece NOT_VERIFIED.

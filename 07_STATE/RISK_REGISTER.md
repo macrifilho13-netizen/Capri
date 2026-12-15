@@ -15,8 +15,9 @@
 | M0003-R1 | GPUI pré-1.0/par de crates pode mudar | Alta | Alto | Par 0.3.0 fixado; validar build e runtime Windows | Arquitetura | OPEN |
 | M0003-R3 | Criptografia adicional, retenção e backup não decididos | Média | Alto | ADR-CAPRI-016 PROPOSED; aguardar decisão de produto | Produto | OPEN |
 | M0003-R4 | CREDENTIALW.Persist sem decisão | Média | Médio | Resolver antes de aceitar adapter SecretStore | Windows/Provider | OPEN |
-| M0005-R1 | Janela e encerramento nativos ainda não verificados em Win10/Win11 desktop | Média | Alto | Executar `docs/M0005_WINDOWS_SMOKE.md` em cada ambiente e registrar build/resultado | Engenharia | OPEN |
-| M0005-R2 | GPUI 0.3.0 pré-1.0 pode divergir de toolchain/runtime | Média | Alto | Manter pins pareados, comitar Cargo.lock e exigir CI --locked | Engenharia | OPEN — CI em andamento |
-| M0005-R3 | Teste headless pode ser confundido com prova de janela nativa | Média | Alto | Separar AC-05 (headless/build) de AC-01/02 (desktop/lifecycle) | Engenharia | MITIGATED — critérios separados |
+| M0005-R1 | Janela ainda não observada visualmente em Win10/Win11 desktop | Média | Alto | Executar `docs/M0005_WINDOWS_SMOKE.md` em cada ambiente e registrar build/resultado | Engenharia | OPEN |
+| M0005-R2 | GPUI 0.3.0 pré-1.0 pode divergir de toolchain/runtime | Média | Alto | Pins 0.3.0, Cargo.lock versionado e CI --locked aprovado; acompanhar atualizações | Engenharia | MITIGATED |
+| M0005-R3 | CI Server 2022 não equivale a desktop Windows | Média | Alto | Manter AC-01 NOT_VERIFIED até observação visual desktop | Engenharia | OPEN |
+| M0005-R4 | Evidência incompleta | Média | Alto | AC-02/03/05/06 com evidência; falta AC-01 desktop | Engenharia | OPEN |
 
-Riscos herdados de M0001–M0004 permanecem registrados no histórico e nas evidências de suas missões. M0004 foi concluída com PR #8 mesclada. Os riscos de runtime GPUI ainda não estão encerrados.
+Riscos herdados de M0001–M0004 permanecem registrados no histórico e nas evidências de suas missões. M0004 foi concluída com PR #8 mesclada. M0005 continua aberta apenas pelo gate de observação visual desktop e revisão final.

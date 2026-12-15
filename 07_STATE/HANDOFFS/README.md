@@ -7,4 +7,5 @@ Esta pasta contém o histórico persistente das transferências de contexto. Nã
 | HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md | MISSION_COMPLETE | M0002 | M0003 | 2026-12-14 | M0002 DONE; PRs integradas |
 | HANDOFF_M0003_CLOSEOUT_01_2026-12-15.md | MISSION_COMPLETE | M0003 | M0004 | 2026-12-15 | M0003 DONE; closeout integrado |
 | HANDOFF_M0004_REVIEW_01_2026-12-15.md | MISSION_INCOMPLETE | M0004 | M0004 | 2026-12-15 | Histórico pré-merge; PR #8 posteriormente mesclada |
-| HANDOFF_M0005_REVIEW_01_2026-12-15.md | MISSION_IN_PROGRESS | M0005 | M0005 | 2026-12-15 | Workspace GPUI criado; PR #9 draft; CI em validação |
+| HANDOFF_M0005_REVIEW_01_2026-12-15.md | MISSION_IN_PROGRESS | M0005 | M0005 | 2026-12-15 | Histórico da revisão inicial; não sobrescrever |
+| HANDOFF_M0005_CI_PASS_02_2026-12-15.md | MISSION_IN_PROGRESS | M0005 | M0005 | 2026-12-15 | CI #37/#38 aprovado; AC-01 desktop pendente; limpeza de manifest aguarda CI |

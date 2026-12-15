@@ -5,31 +5,33 @@ Use o repositório GitHub como fonte persistente da verdade.
 **Repo:** https://github.com/macrifilho13-netizen/Capri  
 **Main:** `002bf160344361b6191f7e3f6bceed31eaa69f8c`  
 **Branch:** `mission/M0005-gpui-app-foundation`  
-**HEAD conhecido:** `59c3484f0ea373adf55ac86c09f240aa1d7e5e59`  
+**HEAD de evidência CI:** `3f817233858c7433676d4fc125fc7026423a1fbc`; commit posterior de limpeza aguarda CI.  
 **PR:** https://github.com/macrifilho13-netizen/Capri/pull/9 (OPEN, DRAFT)  
 **Missão:** M0005 — Fundação da aplicação GPUI; IN_PROGRESS.
 
 ## Autoridade
 
-O usuário autorizou iniciar M0005 e trabalhar pelo GitHub. Não fazer merge, release ou publicação sem autorização humana específica. Não iniciar missão futura. Working tree local original permanece NOT_VERIFIED.
+O usuário autorizou trabalhar pelo GitHub. Não fazer merge, release ou publicação sem autorização humana específica. Não iniciar missão futura. Working tree local original permanece NOT_VERIFIED.
 
-## Estado
+## Estado comprovado
 
-Workspace com quatro crates, GPUI/gpui_platform 0.3.0 pinados, runtime inicial, root view, entrypoint, teste headless e guia de smoke desktop. Smoke crate M0004 preservado e excluído do workspace.
+Workspace de quatro crates, GPUI/gpui_platform 0.3.0 pinados, Cargo.lock versionado, runtime inicial, root view, entrypoint, teste headless e guia de smoke desktop. Smoke crate M0004 preservado e excluído do workspace. Infrastructure permanece crate de fronteira sem dependência prematura pelo Desktop.
 
-AC-04 e AC-06 PASS por inspeção estática. AC-01/02 exigem janela e lifecycle observados em Windows desktop; AC-03 aguarda Cargo.lock comitado e CI --locked; AC-05 aguarda teste/build final da aplicação.
+Runs #37 (push) e #38 (pull_request) SUCCESS no commit `3f817233858c7433676d4fc125fc7026423a1fbc`:
+- `cargo clippy --workspace --all-targets --locked`
+- `cargo test --workspace --all-targets --locked`
+- `cargo build --workspace --release --locked`
+- GPUI TestApp: 1 teste aprovado.
+- Smoke nativo em Windows Server 2022: HWND visível detectado; WM_CLOSE; processo encerrou com ExitCode=0.
 
-Runs #23–#25 falharam por causas corrigidas (workspace.exclude e rustfmt). Runs #26 push e #27 pull_request no HEAD conhecido estavam em progresso na última consulta:
-- https://github.com/macrifilho13-netizen/Capri/actions/runs/49463479507
-- https://github.com/macrifilho13-netizen/Capri/actions/runs/49463487226
+AC-02/03/04/05/06 PASS. AC-01 permanece NOT_VERIFIED até observação visual em Windows 10 22H2/Windows 11 desktop. Não inferir compatibilidade desktop do runner Server 2022.
 
-## Próximas ações
+## Trabalho imediatamente pendente
 
-1. Reconsultar #26/#27 e inspecionar logs se falharem.
-2. Se passarem, obter artefato temporário `m0005-cargo-lockfile`, versionar Cargo.lock, remover passos temporários generate-lockfile/upload-artifact e executar CI com `--locked`.
-3. Corrigir falhas reais e preservar histórico.
-4. Executar `docs/M0005_WINDOWS_SMOKE.md` em Windows 10 22H2 e Windows 11; só então atualizar AC-01/02.
-5. Atualizar evidências, missão, CURRENT_CONTEXT, PROJECT_STATE, MISSION_BOARD, RISK_REGISTER e handoff.
-6. Manter PR #9 draft até revisão final. Nunca mesclar sem autorização explícita.
+1. Verificar CI do commit de limpeza que remove `capri-infrastructure` não usada de `apps/capri-desktop/Cargo.toml`.
+2. Se passar, atualizar o HEAD em toda documentação de estado e registrar o novo run.
+3. Obter evidência visual da janela Capri em Windows desktop 10/11 seguindo `docs/M0005_WINDOWS_SMOKE.md`; não marcar AC-01 PASS antes disso.
+4. Revisar PR #9 sem merge automático; manter DRAFT até decisão humana.
+5. Não iniciar M0006 nem alterar o escopo M0005.
 
-Leia README.md, AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, governança, ADRs, roadmap, M0005 e arquivos de estado/evidência antes de continuar.
+Não mesclar PR #9 sem autorização explícita.

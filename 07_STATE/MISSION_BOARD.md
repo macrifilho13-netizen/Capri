@@ -3,7 +3,7 @@
 **Atualizado:** 2026-12-15  
 **Main:** `002bf160344361b6191f7e3f6bceed31eaa69f8c`  
 **Branch ativa M0005:** `mission/M0005-gpui-app-foundation`  
-**HEAD conhecido:** `59c3484f0ea373adf55ac86c09f240aa1d7e5e59`  
+**HEAD validado:** `3f817233858c7433676d4fc125fc7026423a1fbc` (limpeza pendente CI)  
 **PR #9:** https://github.com/macrifilho13-netizen/Capri/pull/9 — DRAFT.
 
 | ID | Fase | Estado | Progresso documental | Dependências | Observação |
@@ -12,7 +12,7 @@
 | M0002 | P00 | DONE | 100% (7/7) | M0001 | Baseline aprovada |
 | M0003 | P00 | DONE | 100% (7/7 documental) | M0002 | Arquitetura e ADRs |
 | M0004 | P01 | DONE | 100% (6/6) | M0003 | PR #8 integrada em main |
-| M0005 | P01 | IN_PROGRESS | 33% (2/6 PASS) | M0004 | Workspace GPUI inicial; PR #9 draft; CI e janela nativa pendentes |
+| M0005 | P01 | IN_PROGRESS | 83% (5/6 PASS) | M0004 | CI aprovado; falta observação visual em Windows desktop |
 | M0006 | P02 | BLOCKED | 0% | M0005 | Shell |
 | M0007 | P02 | BLOCKED | 0% | M0005, M0003 | Providers |
 | M0008 | P02 | BLOCKED | 0% | M0006, M0007 | Conversação |

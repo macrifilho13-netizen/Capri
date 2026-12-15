@@ -1,15 +1,14 @@
-# Quadro de missões — M0001 em revisão
+# Quadro de missões — encerramento M0001
 
 **Atualizado em:** 2026-12-14  
-**Branch com esta atualização:** mission/M0001-repository-diagnostic  
-**Base:** 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710  
-**Progresso local M0001:** 100% (6/6 critérios PASS)  
-**Progresso global do roadmap:** 0,0%; nenhuma missão está marcada DONE. M0001 tem critérios completos, mas segue IN_REVIEW até a revisão humana da PR.
+**Branch com esta atualização:** mission/M0001-closeout  
+**Base:** b9ebbb4d28e12b7018e58d2079afd39b888fd7bf  
+**M0001:** DONE — 100% (6/6 critérios PASS).
 
 | ID | Fase | Estado | Local % | Dependências | Observação |
 |---|---|---:|---:|---|---|
-| M0001 | P00 | IN_REVIEW | 100% | — | 6/6 AC PASS no escopo aprovado por DEC-011; working tree local continua NOT_VERIFIED e fora do AC-02 |
-| M0002 | P00 | BLOCKED | 0,0% | M0001 | Requisitos; não iniciar |
+| M0001 | P00 | DONE | 100% | — | Diagnóstico concluído e integrado em main pela PR #2; DEC-011 aplicada |
+| M0002 | P00 | BLOCKED | 0,0% | M0001 | Dependência satisfeita; não iniciar sem instrução explícita do usuário |
 | M0003 | P00 | BLOCKED | 0,0% | M0002 | Arquitetura |
 | M0004 | P01 | BLOCKED | 0,0% | M0003 | Ambiente |
 | M0005 | P01 | BLOCKED | 0,0% | M0004 | Fundação GPUI |
@@ -30,8 +29,7 @@
 
 ## Regras de leitura
 
-- M0001 está IN_REVIEW; os 100% representam os seis critérios aprovados, não conclusão ou liberação automática de dependências.
-- AC-M0001-02 foi formalmente revisado e aprovado no escopo remoto pela DEC-011; o estado local continua explicitamente NOT_VERIFIED.
-- M0002 só poderá ser READY depois de M0001 DONE, conforme evidência e DAG.
-- O global permanece 0,0% enquanto nenhuma missão estiver marcada DONE.
-- A branch main não recebeu estas alterações; esta fotografia está em branch para revisão humana.
+- DONE significa critérios e entregáveis da missão concluídos; não significa que a Capri 1.0 esteja implementada.
+- M0001 concluiu diagnóstico remoto, documentação, evidências e integração em main. A working tree local permanece NOT_VERIFIED.
+- M0002 está com a dependência M0001 satisfeita, mas sua execução está suspensa até instrução explícita do usuário.
+- Não iniciar automaticamente missões futuras.

@@ -1,11 +1,11 @@
-# Contexto atual da Capri — M0001 bloqueada
+# Contexto atual da Capri — M0001 em revisão
 
 **Atualizado em:** 2026-12-14  
 **Playbook:** 2.1.0  
-**Tipo de transferência:** BLOCKED  
+**Tipo de transferência:** IN_REVIEW  
 **Missão ativa:** M0001 — Inspeção do repositório e diagnóstico inicial  
-**Estado:** BLOCKED  
-**Progresso local por critérios:** 83,3% (5/6)
+**Estado:** IN_REVIEW  
+**Progresso local por critérios:** 100% (6/6)
 
 ## 1. Identificação e decisões vigentes
 
@@ -50,13 +50,13 @@ Branch de revisão documental desta exceção: mission/M0001-repository-diagnost
 | Critério | Estado | Evidência |
 |---|---|---|
 | AC-M0001-01 | PASS | EVIDENCE/M0001/AC-M0001-01.md |
-| AC-M0001-02 | NOT_VERIFIED | EVIDENCE/M0001/AC-M0001-02.md |
+| AC-M0001-02 | PASS (escopo remoto revisado por DEC-011) | EVIDENCE/M0001/AC-M0001-02.md |
 | AC-M0001-03 | PASS | EVIDENCE/M0001/AC-M0001-03.md |
 | AC-M0001-04 | PASS | EVIDENCE/M0001/AC-M0001-04.md |
 | AC-M0001-05 | PASS | EVIDENCE/M0001/AC-M0001-05.md |
 | AC-M0001-06 | PASS | EVIDENCE/M0001/AC-M0001-06.md e DIAGNOSTIC_REPORT.md |
 
-Cálculo: 5 PASS / 6 critérios obrigatórios = 83,3%. AC-M0001-02 permanece no denominador. A missão permanece BLOCKED e não pode ser DONE.
+Cálculo: 6 PASS / 6 critérios obrigatórios = 100%. AC-M0001-02 foi aprovado no escopo remoto revisado por DEC-011. A missão está IN_REVIEW enquanto a PR #2 aguarda revisão humana; ainda não declarar DONE.
 
 ## 5. Estado do produto
 
@@ -64,9 +64,9 @@ A árvore remota examinada não contém código Rust, manifest Cargo, projeto GP
 
 ## 6. Riscos e bloqueios
 
-1. AC-M0001-02 permanece NOT_VERIFIED por não haver acesso ao working tree que existia no início da inspeção.
-2. O GitHub remoto não fornece prova de alterações locais não publicadas.
-3. A branch main ainda não contém este registro; os documentos atualizados estão na branch de revisão, aguardando revisão/merge humano.
+1. A working tree local e alterações não publicadas permanecem NOT_VERIFIED; foram explicitamente excluídas do AC-M0001-02 pela DEC-011, sem declaração de limpeza local.
+2. A PR #2 contém a revisão formal e os documentos atualizados, ainda aguardando revisão humana; main permanece inalterada.
+3. Windows 10 22H2 requer estratégia de suporte/ESU/LTSC; compatibilidade não equivale a suporte de segurança.
 4. Windows 10 22H2 requer estratégia de suporte/ESU/LTSC; compatibilidade não equivale a suporte de segurança.
 5. GPUI permanece pré-1.0; versão/tag/commit deverá ser fixada em missão futura.
 6. Não há CI nem testes de aplicação identificados na árvore examinada.
@@ -87,9 +87,7 @@ NÃO EXECUTADO:
 
 ## 8. Próximo passo
 
-Retomar M0001 e investigar AC-M0001-02 somente por meio de ambiente hospedado que exponha o working tree relevante, caso esteja disponível e autorizado. Não presumir que GitHub API ou um clone remoto recém-criado represente alterações locais preexistentes. Se essa evidência não puder ser obtida sem procedimento manual do usuário, manter NOT_VERIFIED e solicitar uma decisão explícita sobre o critério, sem alterar o baseline por conta própria.
-
-Não iniciar M0002.
+Concluir a revisão humana da PR #2. O AC-M0001-02 está PASS apenas no escopo remoto aprovado por DEC-011; o estado local continua NOT_VERIFIED e não deve ser inferido. Não fazer merge sem autorização humana explícita. Não iniciar M0002.
 
 ## 9. Investigação complementar do bloqueio
 
@@ -97,4 +95,4 @@ A enumeração remota retornou as branches `main` (HEAD original `87746ec1822ac9
 
 Foi investigada uma via de workspace hospedado: não há ação GitHub/Codespaces exposta pela integração conectada e a integração de navegador não conseguiu ler abas por ausência do contexto de navegador de origem. Isso não prova que inexista um Codespace; apenas que não há acesso a ele pelas ferramentas disponíveis nesta sessão.
 
-A preservação remota está comprovada. O working tree original continua NOT_VERIFIED. AC-M0001-02 permanece NOT_VERIFIED, 83,3% local, missão BLOCKED. Não iniciar M0002.
+A preservação remota está comprovada dentro do escopo aprovado por DEC-011. O working tree original continua NOT_VERIFIED e não é declarado limpo. AC-M0001-02 está PASS no escopo remoto revisado; M0001 está IN_REVIEW com 6/6 critérios (100%), aguardando revisão humana da PR #2. Não fazer merge sem autorização e não iniciar M0002.

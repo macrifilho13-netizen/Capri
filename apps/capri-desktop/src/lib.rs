@@ -48,6 +48,17 @@ impl CapriRoute {
         }
     }
 
+    pub const fn accessibility_id(self) -> &'static str {
+        match self {
+            Self::Home => "home",
+            Self::Conversations => "conversations",
+            Self::Tools => "tools",
+            Self::Skills => "skills",
+            Self::Agents => "agents",
+            Self::Settings => "settings",
+        }
+    }
+
     const fn description(self) -> &'static str {
         match self {
             Self::Home => "Visão geral da aplicação.",
@@ -132,6 +143,7 @@ pub mod design_tokens {
 pub struct CapriRootView {
     runtime: ApplicationRuntime,
     route: CapriRoute,
+    view_state: ViewState,
     focus_handle: FocusHandle,
     navigation_focus: [FocusHandle; 6],
 }
@@ -146,6 +158,7 @@ impl CapriRootView {
         Self {
             runtime,
             route: CapriRoute::Home,
+            view_state: ViewState::Empty,
             focus_handle,
             navigation_focus,
         }
@@ -157,7 +170,15 @@ impl CapriRootView {
 
     fn select_route(&mut self, route: CapriRoute, cx: &mut Context<Self>) {
         self.route = route;
+        self.view_state = ViewState::Empty;
         cx.notify();
+    }
+
+    /// Atualiza o estado visual projetado para a rota atual.
+    ///
+    /// O dono da entidade deve notificar a view depois de aplicar o evento.
+    pub fn set_view_state(&mut self, state: ViewState) {
+        self.view_state = state;
     }
 
     #[cfg(test)]
@@ -173,7 +194,8 @@ impl CapriRootView {
         div()
             .id("primary-navigation")
             .debug_selector(|| "primary-navigation".to_string())
-            .role(Role::Group)
+            .role(Role::Navigation)
+            .accessibility_id("capri.navigation")
             .aria_label("Navegação principal")
             .flex()
             .flex_col()
@@ -211,11 +233,17 @@ impl CapriRootView {
                         div()
                             .id(("navigation-item", index))
                             .debug_selector(|| format!("navigation-item-{index}"))
+                            .accessibility_id(SharedString::from(format!(
+                                "capri.navigation.{}",
+                                route.accessibility_id()
+                            )))
                             .focusable()
                             .tab_stop(true)
                             .track_focus(&focus)
                             .role(Role::Button)
                             .aria_label(SharedString::from(accessible_name))
+                            .aria_selected(active)
+                            .aria_keyshortcuts("Enter Space")
                             .w_full()
                             .px(px(design_tokens::SPACE_3))
                             .py(px(design_tokens::SPACE_2))
@@ -251,7 +279,9 @@ impl CapriRootView {
             .id("view-state-panel")
             .debug_selector(|| "view-state-panel".to_string())
             .role(Role::Group)
+            .accessibility_id("capri.view-state")
             .aria_label(SharedString::from(state.title()))
+            .aria_description(SharedString::from(state.message()))
             .w_full()
             .mt(px(design_tokens::SPACE_4))
             .p(px(design_tokens::SPACE_4))
@@ -290,6 +320,7 @@ impl CapriRootView {
             .id("main-content")
             .debug_selector(|| "main-content".to_string())
             .role(Role::Main)
+            .accessibility_id("capri.main")
             .aria_label("Conteúdo principal")
             .flex_1()
             .h_full()
@@ -317,7 +348,7 @@ impl CapriRootView {
                             .child(route.description()),
                     )
                     .when(route != CapriRoute::Home, |this| {
-                        this.child(self.render_state_panel(ViewState::Empty))
+                        this.child(self.render_state_panel(self.view_state))
                     }),
             )
     }
@@ -327,6 +358,7 @@ impl CapriRootView {
             .id("context-panel")
             .debug_selector(|| "context-panel".to_string())
             .role(Role::Complementary)
+            .accessibility_id("capri.context")
             .aria_label("Contexto da tela")
             .w(px(design_tokens::CONTEXT_WIDTH))
             .h_full()
@@ -471,6 +503,57 @@ mod tests {
                 assert_ne!(state.message(), other.message());
             }
         }
+    }
+
+    #[gpui::test]
+    fn view_state_updates_render_empty_loading_and_error(cx: &mut TestAppContext) {
+        let (view, cx) = cx.add_window_view(|window, cx| {
+            CapriRootView::new(ApplicationRuntime::start(), window, cx)
+        });
+
+        for state in [ViewState::Empty, ViewState::Loading, ViewState::Error] {
+            view.update_in(cx, |view, window, _app| {
+                view.route = CapriRoute::Conversations;
+                view.set_view_state(state);
+                window.refresh();
+            });
+            cx.run_until_parked();
+            cx.update(|window, app| window.draw(app).clear(app));
+
+            assert_eq!(view.read_with(cx, |view, _| view.view_state), state);
+            let bounds = cx
+                .debug_bounds("view-state-panel")
+                .expect("view-state panel should remain rendered");
+            assert!(bounds.size.width > px(0.0));
+            assert!(bounds.size.height > px(0.0));
+        }
+    }
+
+    #[gpui::test]
+    fn accessibility_tree_exposes_stable_landmarks_and_selected_navigation(
+        cx: &mut TestAppContext,
+    ) {
+        let (_view, cx) = cx.add_window_view(|window, cx| {
+            CapriRootView::new(ApplicationRuntime::start(), window, cx)
+        });
+
+        cx.simulate_accessibility_activation();
+        cx.run_until_parked();
+        let tree = cx
+            .update(|window, app| {
+                window.draw(app).clear(app);
+                window.debug_a11y_tree_json()
+            })
+            .expect("GPUI should expose an accessibility tree");
+
+        assert!(tree.contains("capri.navigation"));
+        assert!(tree.contains("capri.navigation.home"));
+        assert!(tree.contains("capri.main"));
+        assert!(tree.contains("capri.context"));
+        assert!(tree.contains("Navegação principal"));
+        assert!(tree.contains("Conteúdo principal"));
+        assert!(tree.contains("Contexto da tela"));
+        assert!(tree.contains("selecionado"));
     }
 
     #[gpui::test]

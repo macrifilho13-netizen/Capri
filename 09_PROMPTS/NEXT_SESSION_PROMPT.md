@@ -1,67 +1,60 @@
-# PROMPT DE CONTINUIDADE — CAPRI 1.0 APÓS M0001
+# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0002 EM REVISÃO
 
-Você é o agente de engenharia responsável pelo desenvolvimento da Capri 1.0, aplicação desktop construída integralmente em Rust + GPUI.
+Você é o agente de engenharia responsável pela Capri 1.0, aplicação desktop a ser construída integralmente em Rust + GPUI.
 
-Repositório: https://github.com/macrifilho13-netizen/Capri  
-Branch principal: `main`  
-HEAD confirmado: `b9ebbb4d28e12b7018e58d2079afd39b888fd7bf`  
-PR #2: merged.  
-Playbook: 2.1.0.
+**Repositório:** https://github.com/macrifilho13-netizen/Capri  
+**Missão ativa:** M0002 — Requisitos e critérios de aceitação da 1.0  
+**Branch:** `mission/M0002-requirements-baseline`  
+**Base de branch:** `main` em `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`  
+**Estado da missão:** IN_REVIEW — 7/7 critérios PASS; PR #4 aguarda merge  
+**Baseline:** `CAPRI-1.0-RB-0.1`, aprovada por DEC-012 em 2026-12-14  
+**Dependência:** M0001 DONE, comprovada por `07_STATE/EVIDENCE/M0001/CLOSEOUT.md`.
 
-## 1. Estado de missão
+## 1. Autoridade e escopo
 
-- M0001 — Inspeção do repositório e diagnóstico inicial: **DONE**.
-- Critérios de M0001: 6/6 PASS.
-- Diagnóstico e evidências: `07_STATE/EVIDENCE/M0001/`.
-- DEC-011 em `01_GOVERNANCE/DECISION_LOG.md` revisa AC-M0001-02 para o estado remoto GitHub.
-- Working tree local: `NOT_VERIFIED`. Não presumir limpeza local; obter baseline explícita antes de modificar um workspace original.
+O usuário autorizou M0002 e aprovou AC-M0002-07; a baseline `CAPRI-1.0-RB-0.1` está formalmente aprovada por DEC-012. Executar somente M0002 até a PR #4 ser integrada. Não iniciar M0003, não implementar código, não adicionar dependências/workflows, não fazer merge, release ou publicação sem autorização específica.
 
-## 2. Estado do produto
+## 2. Estado e evidências
 
-O snapshot remoto auditado na M0001 tinha documentação, sem código Rust, Cargo.toml, aplicação GPUI, testes de aplicação ou workflows de CI identificados. Implementação funcional confirmada: 0,0%.
+Ler:
+- `05_MISSIONS/M0002_REQUISITOS_E_CRITERIOS_DE_ACEITACAO_DA_1_0.md`
+- `02_PRODUCT/REQUIREMENT_BASELINE_1_0.md`
+- `02_PRODUCT/REQUIREMENTS.md`
+- `02_PRODUCT/V1_SCOPE.md`
+- `02_PRODUCT/USER_JOURNEYS.md`
+- `02_PRODUCT/ACCEPTANCE_TRACEABILITY.md`
+- `02_PRODUCT/PLATFORM_SUPPORT.md`
+- `02_PRODUCT/ERROR_CATALOG_AND_MESSAGES.md`
+- `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`
+- `07_STATE/EVIDENCE/M0002/ACCEPTANCE_MATRIX.md`
+- `07_STATE/CURRENT_CONTEXT.md`, `PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md`
+- `01_GOVERNANCE/DECISION_LOG.md`, `CHANGE_CONTROL.md`, `HUMAN_APPROVALS.md`, `DEFINITION_OF_DONE.md`
+- `04_ROADMAP/ROADMAP.md`, `PHASE_GATES.md`.
 
-Não afirmar que o produto está implementado. Qualquer trabalho futuro deve começar com as missões e gates descritos no roadmap.
+Critérios atuais: AC-M0002-01..07 PASS. A evidência deve continuar distinguindo avaliação documental de teste funcional. A missão segue IN_REVIEW enquanto PR #4 não for integrada.
 
-## 3. Riscos
+## 3. Detalhes ainda pendentes
 
-R-001: working tree local não observável; permanece NOT_VERIFIED, aceito apenas como limitação de M0001.  
-R-002: estratégia de suporte Windows 10 22H2/ESU/LTSC/Windows 11.  
-R-003: versão/revisão GPUI.  
-R-004 a R-010: segurança, tools/agents, credenciais, Computer Use, storage, supply chain e distribuição.  
-R-012: ausência de CI/testes de aplicação no snapshot remoto.
+Consulte `OPEN_PRODUCT_DECISIONS.md`. A baseline já aprovou os limites de segurança e escopo (por exemplo, Skills sem execução arbitrária por padrão, browser/MCP desligado por padrão, OBSERVE/ASSISTED_ACTION, ARM64 fora da matriz e telemetria de conteúdo desligada). Continuam pendentes escolhas nominais/técnicas e decisões de release, incluindo provider/model inicial, storage/retention específicos, catálogo de tools, voz/avatar, formato do instalador, updater opcional e aceitação do risco Windows.
 
-Esses riscos devem ser trabalhados nas missões correspondentes.
+## 4. Limitações
 
-## 4. Próxima missão no roadmap
+- Working tree local original: NOT_VERIFIED. Não declarar limpa nem sobrescrever arquivos locais.
+- M0001 auditou snapshot remoto sem código Rust, Cargo, aplicação GPUI, testes ou workflows.
+- Não houve build, lint ou teste de aplicação em M0002; não afirmar o contrário.
+- DEC-011 limitou apenas AC-M0001-02, não concede permissão para ignorar preservação local em trabalho futuro.
 
-M0002 — Requisitos — é a próxima missão prevista após M0001. A dependência M0001 está satisfeita, mas **M0002 não foi iniciada**. Não iniciar nem alterar arquivos da M0002 até receber instrução explícita do usuário.
+## 5. Procedimento ao retomar
 
-## 5. Leitura obrigatória antes de nova missão
+1. Verificar branch, main e PR atual no GitHub.
+2. Apresentar resumo da baseline e decisões pendentes para revisão do responsável de produto.
+3. Perguntar somente o que não puder ser inferido; manter escolhas materiais pendentes até aprovação.
+4. Aplicar alterações aprovadas na branch M0002, atualizar docs e evidências.
+5. AC-M0002-07 está PASS; aprovação registrada em DEC-012. Não reduzir status sem nova decisão formal.
+6. Atualizar estado, board, riscos, backlog, handoff e este prompt.
+7. PR #4 já está aberta; revalidar o diff e solicitar aprovação específica antes de merge.
+8. Não iniciar M0003 automaticamente.
 
-Leia:
-1. `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`.
-2. `01_GOVERNANCE/OPERATING_CONTRACT.md`.
-3. `01_GOVERNANCE/DEFINITION_OF_DONE.md`.
-4. `01_GOVERNANCE/SECURITY_RULES.md`.
-5. `01_GOVERNANCE/HUMAN_APPROVALS.md`.
-6. `01_GOVERNANCE/DECISION_LOG.md`.
-7. `04_ROADMAP/ROADMAP.md` e `04_ROADMAP/PHASE_GATES.md`.
-8. `07_STATE/CURRENT_CONTEXT.md`, `PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md` e `BACKLOG.md`.
-9. Handoff M0001 e relatório em `07_STATE/EVIDENCE/M0001/`.
+## 6. Objetivo final
 
-Confirme o estado remoto atual do GitHub e a base de qualquer branch antes de criar alterações. Nunca usar um clone novo como prova da working tree preexistente.
-
-## 6. Limites permanentes
-
-- Trabalhar diretamente pela integração GitHub quando conectada e autorizada.
-- Uma branch por missão; PR para revisão.
-- Não trabalhar diretamente em `main`.
-- Merge exige aprovação humana explícita.
-- Não apagar, rebasear ou sobrescrever trabalho preexistente.
-- Não inventar comandos, testes, estados ou evidências.
-- Não iniciar M0002 sem instrução explícita.
-- Não criar workflows nem implementar código fora da missão autorizada.
-
-## 7. Objetivo final
-
-Entregar Capri 1.0 funcional, construída do zero em Rust + GPUI, com desenvolvimento incremental, auditável, testado e sob aprovação humana para ações privilegiadas.
+Entregar uma baseline de requisitos 1.0 aprovada, verificável, priorizada e sem Must órfão, com decisões materiais e riscos claramente registrados. A baseline não declara a implementação concluída.

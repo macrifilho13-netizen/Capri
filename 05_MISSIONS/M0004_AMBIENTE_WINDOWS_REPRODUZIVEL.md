@@ -118,7 +118,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 - **Evidência CI anterior à correção:** run #11 (push) `https://github.com/macrifilho13-netizen/Capri/actions/runs/49459457717` e run #12 (pull_request) `https://github.com/macrifilho13-netizen/Capri/actions/runs/49459465190`, ambos `success` no HEAD `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`. Essas execuções não validam a alteração de instalação explícita aplicada nesta revisão.
 - **PR:** #8, aberta e não mesclada; merge depende de autorização específica.
 - **Histórico de correção:** runs #1–#4 identificaram, respectivamente, pin MSVC ausente (14.52 substituído por 14.44 observado), componente rustfmt ausente, lint de asserção constante e formatação do const check. Cada causa foi corrigida; o run #5 passou.
-- **Critérios aprovados antes da revisão corretiva:** 6/6; AC-M0004-04 aguarda revalidação da CI após a alteração do workflow.
+- **Critérios aprovados:** 6/6, incluindo AC-M0004-04 após a revalidação push e pull_request.
 - **Critérios reprovados:** 0.
 - **Critérios não verificados:** 0 AC; permanece explicitamente NOT_VERIFIED a estação local do usuário e o runtime desktop Win10/Win11, que não são provas exigidas pelas AC documentais desta missão.
 - **Riscos residuais:** GPUI real não compilada no workspace da aplicação; Windows 10 22H2/Windows 11 desktop não executados; estação local do usuário não identificada; lockfile completo do aplicativo depende da criação do workspace em M0005.
@@ -143,4 +143,4 @@ A revisão técnica da PR #8 identificou que o workflow dependia de auto-instala
 
 Também foi corrigida a instrução de recuperação de MSVC em `BUILD_ENVIRONMENT_WINDOWS.md`, que mencionava incorretamente `14.52.37029` apesar da baseline validada ser `14.44.35207`.
 
-**Estado nesta revisão:** correções preparadas para push; AC-M0004-04 está PENDING_REVALIDATION até as novas execuções push e pull_request concluírem no commit corretivo. Não fazer merge; M0005 permanece bloqueada.
+**Estado após revalidação:** correção commitada em `2d0c8b56d616d8cd3cfdad950dca1e1716416211`; runs #13 (push) e #14 (pull_request) concluíram `success`, com logs confirmando a instalação explícita. Runs #15/#16 também passaram na sincronização de registros. AC-M0004-04 voltou a PASS; M0004 permanece IN_REVIEW até revisão/merge autorizado. M0005 permanece bloqueada.

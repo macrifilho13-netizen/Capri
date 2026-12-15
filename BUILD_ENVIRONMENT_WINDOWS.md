@@ -195,13 +195,19 @@ As quatro primeiras execuções falharam durante o ajuste do baseline e foram pr
 O run #5 não compila GPUI nem testa janela/runtime Capri; ele comprova apenas a toolchain e o smoke crate isolado. A instalação local do Visual Studio pelo bootstrapper está documentada, mas não foi executada pelo runner, que já recebe Visual Studio/SDK pré-provisionados.
 
 
-## 11. Validação mais recente antes da correção de revisão
+## 11. Validação da correção da CI
 
-A PR #8, direcionada a `main`, executou o workflow nos dois eventos no HEAD `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`:
+A revisão técnica corrigiu a instalação implícita da toolchain. O workflow agora instala explicitamente Rust `1.100.1`, perfil `minimal`, target `x86_64-pc-windows-msvc`, `rustfmt` e `clippy` antes do validador.
 
-- Run #11 (push): https://github.com/macrifilho13-netizen/Capri/actions/runs/49459457717 — `success`.
-- Run #12 (pull_request): https://github.com/macrifilho13-netizen/Capri/actions/runs/49459465190 — `success`.
+Commit da correção: `2d0c8b56d616d8cd3cfdad950dca1e1716416211`.
 
-Esses resultados antecedem a correção de instalação explícita do toolchain descrita nesta revisão e não devem ser apresentados como validação dessa correção. A evidência pós-correção será acrescentada após a conclusão das novas execuções.
+- Run #13 (push): https://github.com/macrifilho13-netizen/Capri/actions/runs/49460731497 — `success`.
+- Run #14 (pull_request): https://github.com/macrifilho13-netizen/Capri/actions/runs/49460739153 — `success`.
+- Os logs de ambos confirmam o comando `rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc` e não mostram aviso de instalação implícita/deprecada.
+
+A atualização documental e do handoff foi commitada em `1224e6b05d95514c6698a75b749f0981b84d6596`; os runs #15 (push) e #16 (pull_request) também passaram:
+
+- https://github.com/macrifilho13-netizen/Capri/actions/runs/49460822656
+- https://github.com/macrifilho13-netizen/Capri/actions/runs/49460831586
 
 A PR permanece OPEN e não mesclada; a conclusão do CI não equivale à autorização de merge.

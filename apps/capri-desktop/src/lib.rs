@@ -10,7 +10,7 @@ use gpui::{
     WindowOptions, div, px, rgb,
 };
 
-gpui::actions!(capri_shell, [FocusNext, FocusPrevious]);
+gpui::actions!(capri_shell, [FocusNext, FocusPrevious, ActivateFocusedRoute]);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum AppRoute {
@@ -161,7 +161,9 @@ impl CapriRootView {
         Self {
             runtime,
             active_route: AppRoute::Overview,
-            navigation_focus: std::array::from_fn(|_| cx.focus_handle()),
+            navigation_focus: std::array::from_fn(|index| {
+                cx.focus_handle().tab_index(index as isize + 1).tab_stop(true)
+            }),
         }
     }
 
@@ -178,7 +180,15 @@ impl CapriRootView {
         cx.notify();
     }
 
-    fn nav_item(&self, route: AppRoute, cx: &mut Context<Self>) -> Div {
+    fn activate_focused_route(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if let Some(route) = AppRoute::ALL.iter().copied().find(|route| {
+            self.navigation_focus[route.index()].is_focused(window)
+        }) {
+            self.select_route(route, cx);
+        }
+    }
+
+    fn nav_item(&self, route: AppRoute, cx: &mut Context<Self>) -> impl IntoElement {
         let selected = self.active_route == route;
         let background = if selected { 0x25394A } else { 0x121A24 };
         let foreground = if selected { 0xEDF2F7 } else { 0xA9B5C3 };
@@ -603,6 +613,9 @@ impl Render for CapriRootView {
             .bg(rgb(0x0C1118))
             .on_action(cx.listener(|_, _: &FocusNext, window, cx| window.focus_next(cx)))
             .on_action(cx.listener(|_, _: &FocusPrevious, window, cx| window.focus_prev(cx)))
+            .on_action(cx.listener(|view, _: &ActivateFocusedRoute, window, cx| {
+                view.activate_focused_route(window, cx);
+            }))
             .child(self.sidebar(cx))
             .child(
                 div()
@@ -624,6 +637,8 @@ pub fn run() {
             cx.bind_keys([
                 KeyBinding::new("tab", FocusNext, None),
                 KeyBinding::new("shift-tab", FocusPrevious, None),
+                KeyBinding::new("enter", ActivateFocusedRoute, None),
+                KeyBinding::new("space", ActivateFocusedRoute, None),
             ]);
 
             let runtime = ApplicationRuntime::start();
@@ -635,8 +650,12 @@ pub fn run() {
                 ..Default::default()
             };
 
-            cx.open_window(window_options, move |_window, cx| {
-                cx.new(|cx| CapriRootView::new(runtime, cx))
+            cx.open_window(window_options, move |window, cx| {
+                cx.new(|cx| {
+                    let view = CapriRootView::new(runtime, cx);
+                    window.focus(&view.navigation_focus[0], cx);
+                    view
+                })
             })
             .detach_and_log_err(cx);
 
@@ -690,5 +709,36 @@ mod tests {
 
         assert_eq!(window.read(|view, _| view.product_name()), "Capri");
         assert_eq!(window.read(|view, _| view.product_version()), "0.1.0");
+    }
+
+    #[test]
+    fn keyboard_navigation_moves_focus_and_activates_routes() {
+        let mut app = TestApp::new();
+        app.update(|cx| {
+            cx.bind_keys([
+                KeyBinding::new("tab", FocusNext, None),
+                KeyBinding::new("shift-tab", FocusPrevious, None),
+                KeyBinding::new("enter", ActivateFocusedRoute, None),
+                KeyBinding::new("space", ActivateFocusedRoute, None),
+            ]);
+        });
+
+        let mut window = app.open_window(|window, cx| {
+            let view = CapriRootView::new(ApplicationRuntime::start(), cx);
+            window.focus(&view.navigation_focus[0], cx);
+            view
+        });
+
+        window.simulate_keystrokes("tab enter");
+        assert_eq!(
+            window.read(|view, _| view.active_route),
+            AppRoute::Conversations
+        );
+
+        window.simulate_keystrokes("shift-tab space");
+        assert_eq!(
+            window.read(|view, _| view.active_route),
+            AppRoute::Overview
+        );
     }
 }

@@ -17,6 +17,13 @@ A fonte canônica de decisões aprovadas é `01_GOVERNANCE/DECISION_LOG.md`. Pro
 | ADR-CAPRI-009 | GitHub | Integração direta quando conectada/autorizada | APPROVED WITH ACCESS CHECK | DECISION_LOG / DEC-010 |
 | DEC-011 | Escopo AC-M0001-02 | Preservação do estado remoto; local permanece NOT_VERIFIED | APPROVED | DECISION_LOG / DEC-011 |
 | DEC-012 | Baseline de requisitos Capri 1.0 | Aprovar `CAPRI-1.0-RB-0.1`; decisões de implementação específicas permanecem rastreadas separadamente | APPROVED | DECISION_LOG / DEC-012 |
+| ADR-CAPRI-010 | Modular monolith | Workspace de quatro crates no mesmo processo; Domain sem dependência interna; ports em Application | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-010-MODULAR-MONOLITH.md |
+| ADR-CAPRI-011 | Policy e efeitos externos | Policy central no Application Core e único Effect Dispatcher, com revalidação backend | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-011-CENTRAL-POLICY-DISPATCHER.md |
+| ADR-CAPRI-012 | Persistência | SQLite local; versão embutida mínima 3.51.3; wrapper e pin em M0004 | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-012-SQLITE-LOCAL.md |
+| ADR-CAPRI-013 | Segredos Windows | Credential Manager Generic Credentials; DB guarda apenas referência opaca; sem fallback plaintext | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-013-WINDOWS-CREDENTIAL-MANAGER.md |
+| ADR-CAPRI-014 | GPUI boundary | GPUI somente Presentation/Desktop; gpui + gpui_platform devem ser pareados; pin em M0004 | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-014-GPUI-PRESENTATION-BOUNDARY.md |
+| ADR-CAPRI-015 | UI Automation | Worker COM MTA dedicado; snapshots serializados; revalidar alvos antes de ação | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-015-UIAUTOMATION-MTA-WORKER.md |
+| ADR-CAPRI-016 | Criptografia/retention/backup | Escolhas de política do histórico continuam aguardando responsável de produto | PROPOSED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-016-DATA-ENCRYPTION-AND-RETENTION.md |
 
 ## Propostas pendentes M0002
 

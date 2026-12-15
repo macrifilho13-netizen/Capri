@@ -3,7 +3,12 @@
 **Fase:** P00  
 **Ordem:** 02  
 **Estado inicial:** `BLOCKED`  
-**Dependências:** M0002  
+**Estado atual:** **IN_PROGRESS**  
+**Iniciada em:** 2026-12-14 (America/Sao_Paulo)  
+**Branch:** `mission/M0003-architecture-reference`  
+**Base remota:** `main` em `b7288368d53eeb72cc72c6b7be70b75e6a47ee80`  
+**HEAD de trabalho observado:** `5149537131b25c3228b9876516b719e344db624b`  
+**Dependências:** M0002 — DONE, 7/7 PASS  
 **Peso inicial:** 1 unidade no roadmap documental.
 
 ## 1. Objetivo
@@ -97,21 +102,21 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 | M0003-R1 | Premissa ou dependência técnica divergente do estado real | Pode invalidar implementação | Confirmar em fonte oficial e ambiente real antes da decisão | OPEN |
 | M0003-R2 | Evidência incompleta | Falsa conclusão | Manter AC como `NOT_VERIFIED` até validação | OPEN |
 
-## 11. Relatório de execução
+## 11. Relatório de execução — em andamento
 
-## Relatório de execução (preencher ao concluir)
-
-- Data/ambiente: pendente
-- Repo/branch/commit: pendente
-- Resumo: pendente
-- Arquivos/artefatos alterados: pendente
-- Validações executadas e resultados: pendente
-- Critérios aprovados: 0/7
-- Critérios reprovados: 0
-- Critérios não verificados: 7
-- Riscos residuais: pendente
-- Decisões/CRs: pendente
-- Estado final proposto: `IN_REVIEW` ou `BLOCKED`; `DONE` somente se DoD completo.
+- **Data/ambiente:** 2026-12-14; revisão documental remota via integração GitHub; pesquisa de documentação oficial vigente.
+- **Repositório:** macrifilho13-netizen/Capri.
+- **Base:** main em b7288368d53eeb72cc72c6b7be70b75e6a47ee80.
+- **Branch:** mission/M0003-architecture-reference.
+- **HEAD de trabalho observado nesta etapa:** 5149537131b25c3228b9876516b719e344db624b.
+- **Resumo parcial:** arquitetura de referência, topologia modular de quatro crates, mapa de domínios, contratos iniciais, policy/dispatcher, storage SQLite, SecretStore Windows, UI Automation MTA e ADRs fundamentais preparados.
+- **Arquivos:** novos REFERENCE_ARCHITECTURE_1_0.md e ADR-CAPRI-010..016; atualização de princípios, contexto, componentes, fluxos, modelo de dados, providers, tools, storage, Windows, Computer Use, GPUI, async, Skills, MCP/browser, agents e acessibilidade.
+- **Validações executadas:** leitura da missão e entradas; comparação da documentação existente; consulta às fontes oficiais GPUI, Rust, Microsoft Windows e SQLite.
+- **Ainda não executados:** Cargo build, rustfmt, clippy, testes unitários/integrados, teste em Windows real, teste UIA/COM, CredMan, SQLite ou GPUI em runtime. A missão é documental e não adicionou código.
+- **Critérios:** evidências individuais ainda estão sendo consolidadas; manter NOT_VERIFIED até revisão final por AC.
+- **Riscos residuais:** GPUI pré-1.0; policy/dispatcher ainda não implementados; wrapper SQLite e toolchain a fixar em M0004; retenção/criptografia/backup sujeitos a decisão do responsável de produto.
+- **Decisões:** ADR-CAPRI-010..015 APPROVED no escopo técnico de M0003; ADR-CAPRI-016 PROPOSED, aguarda decisão do responsável de produto.
+- **Estado atual:** IN_PROGRESS; não declarar DONE até todas as evidências, revisão do diff e PR revisada.
 
 ## 12. Encerramento
 

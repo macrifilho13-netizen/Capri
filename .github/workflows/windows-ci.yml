@@ -1,4 +1,4 @@
-name: Windows toolchain validation
+name: Windows toolchain and Capri workspace validation
 
 on:
   push:
@@ -14,14 +14,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-ci-${{ github.workflow }}-${{ github.ref }}
+  group: windows-ci-\${{ github.workflow }}-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   windows-msvc:
     name: Windows x64 MSVC / Rust 1.100.1
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Checkout source (immutable action commit)
@@ -33,6 +33,18 @@ jobs:
         shell: pwsh
         run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
 
-      - name: Validate pinned toolchain and build smoke crate
+      - name: Generate workspace lockfile for review
+        shell: pwsh
+        run: cargo +1.100.1 generate-lockfile --verbose
+
+      - name: Validate toolchain, smoke crate, and Capri workspace
         shell: pwsh
         run: ./scripts/dev/validate-windows.ps1
+
+      - name: Upload generated workspace lockfile for commit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m0005-cargo-lockfile
+          path: Cargo.lock
+          if-no-files-found: error
+          retention-days: 1

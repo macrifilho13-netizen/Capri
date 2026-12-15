@@ -1,11 +1,13 @@
-# Contexto atual da Capri — M0001 em revisão
+# Contexto atual da Capri — M0001 concluída
 
-**Atualizado em:** 2026-12-14  
+**Atualizado em:** 2026-12-14 (horário local)  
 **Playbook:** 2.1.0  
-**Tipo de transferência:** IN_REVIEW  
-**Missão ativa:** M0001 — Inspeção do repositório e diagnóstico inicial  
-**Estado:** IN_REVIEW  
-**Progresso local por critérios:** 100% (6/6)
+**Tipo de transferência:** COMPLETED  
+**Missão ativa:** nenhuma  
+**Última missão concluída:** M0001 — Inspeção do repositório e diagnóstico inicial  
+**Estado de M0001:** DONE  
+**Progresso de M0001:** 100% (6/6 critérios PASS)  
+**Implementação funcional confirmada:** 0,0%
 
 ## 1. Identificação e decisões vigentes
 
@@ -15,84 +17,78 @@
 | Linguagem | Rust | DEC-002 |
 | UI | GPUI | DEC-002 |
 | IA de desenvolvimento | ChatGPT no navegador | DEC-003 |
-| Repositório | macrifilho13-netizen/Capri, privado | GitHub observado em 2026-12-14 |
+| Repositório | macrifilho13-netizen/Capri, privado | GitHub observado |
 | Git | Uma branch por missão, PR e merge com aprovação humana | GIT_WORKFLOW.md |
-| Plataforma | Windows 10 22H2 como alvo de compatibilidade; Windows 11 secundário | DEC-006, com risco |
+| Plataforma | Windows 10 22H2 como alvo de compatibilidade; Windows 11 secundário | DEC-006, aprovado com risco |
 | Painel | Painel próprio integrado à Capri | DEC-007 |
 | Playbook | Somente Markdown; não é software | DEC-008 |
-| Continuidade | Um chat por missão; handoff persistente | CHAT_HANDOFF_PROTOCOL.md |
+| Continuidade | Handoff e prompt persistentes por missão | CHAT_HANDOFF_PROTOCOL.md |
 
-## 2. Estado remoto observado
+## 2. Estado remoto confirmado após o encerramento
 
-- URL: https://github.com/macrifilho13-netizen/Capri
-- Visibilidade: private.
-- Branch padrão: main.
-- HEAD observado: 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710.
-- Commit: https://github.com/macrifilho13-netizen/Capri/commit/87746ec1822ac9d6ae9d87d529ceab2cfd3a5710
-- Árvore: 136 entradas, 123 arquivos Markdown e 13 diretórios.
-- Arquivos .rs: nenhum.
-- Cargo.toml: nenhum.
-- .github/workflows: nenhum.
-- Status checks reportados para o commit: nenhum.
-- Execuções Actions consultadas para o evento push e commit: nenhuma.
-- Branches observadas antes da exceção: main e docs/import-playbook-2.1.0.
-- Branch main sem proteção habilitada na consulta.
-- PR #1 fechada sem merge.
+- Repositório: https://github.com/macrifilho13-netizen/Capri
+- Branch principal: `main`.
+- HEAD de `main`: `b9ebbb4d28e12b7018e58d2079afd39b888fd7bf`.
+- Commit de merge: https://github.com/macrifilho13-netizen/Capri/commit/b9ebbb4d28e12b7018e58d2079afd39b888fd7bf
+- PR #2: fechada como merged; 15 arquivos documentais integrados.
+- Branch preexistente `docs/import-playbook-2.1.0`: permanece preservada em `56d31f350ba9161059c60a101303184768c3b167`.
+- PR #1: fechada sem merge.
+- A branch `main` foi confirmada exatamente no commit de merge da PR #2.
 
-Branch de revisão documental desta exceção: mission/M0001-repository-diagnostic. Ela parte do HEAD acima e contém atualizações exclusivamente documentais de governança, definição da missão, estado, evidências, handoff e prompt de continuidade. Não foi feito merge.
+## 3. Limite de observabilidade local
 
-## 3. Limite de observabilidade
+**Working tree local: NOT_VERIFIED.** A API GitHub não revela alterações locais não commitadas ou arquivos nunca enviados. Nenhuma afirmação de árvore local limpa é feita. Antes de qualquer operação futura que possa modificar o workspace original, obter uma fotografia confiável do estado local e preservar todo trabalho preexistente.
 
-**Working tree local: NOT_VERIFIED.** A API do GitHub mostra o conteúdo publicado, commits e referências remotas; não revela alterações locais não commitadas ou não enviadas. Nenhuma afirmação de working tree limpa é feita. Nenhum comando local foi executado.
-
-## 4. Estado dos critérios M0001
+## 4. Resultado da M0001
 
 | Critério | Estado | Evidência |
 |---|---|---|
 | AC-M0001-01 | PASS | EVIDENCE/M0001/AC-M0001-01.md |
-| AC-M0001-02 | PASS (escopo remoto revisado por DEC-011) | EVIDENCE/M0001/AC-M0001-02.md |
+| AC-M0001-02 | PASS — escopo remoto aprovado por DEC-011 | EVIDENCE/M0001/AC-M0001-02.md |
 | AC-M0001-03 | PASS | EVIDENCE/M0001/AC-M0001-03.md |
 | AC-M0001-04 | PASS | EVIDENCE/M0001/AC-M0001-04.md |
 | AC-M0001-05 | PASS | EVIDENCE/M0001/AC-M0001-05.md |
 | AC-M0001-06 | PASS | EVIDENCE/M0001/AC-M0001-06.md e DIAGNOSTIC_REPORT.md |
 
-Cálculo: 6 PASS / 6 critérios obrigatórios = 100%. AC-M0001-02 foi aprovado no escopo remoto revisado por DEC-011. A missão está IN_REVIEW enquanto a PR #2 aguarda revisão humana; ainda não declarar DONE.
+**Resultado:** 6/6 critérios (100%). M0001 está **DONE**. A decisão DEC-011 permanece parte da governança e limita a aprovação do AC-M0001-02 ao estado remoto GitHub; o estado local permanece desconhecido.
 
 ## 5. Estado do produto
 
-A árvore remota examinada não contém código Rust, manifest Cargo, projeto GPUI, testes de aplicação ou workflow CI. O produto permanece sem implementação funcional confirmada (0,0% confirmado). Isso descreve apenas o estado remoto observado no commit indicado; não é uma afirmação sobre working trees locais não publicadas.
+O snapshot remoto auditado na M0001 não continha arquivos Rust, `Cargo.toml`, aplicação GPUI, testes de aplicação ou workflows GitHub Actions. Portanto, a implementação funcional confirmada permanece em 0,0%. M0001 encerrou apenas o diagnóstico; não implementou o produto.
 
-## 6. Riscos e bloqueios
+## 6. Riscos e trabalho futuro
 
-1. A working tree local e alterações não publicadas permanecem NOT_VERIFIED; foram explicitamente excluídas do AC-M0001-02 pela DEC-011, sem declaração de limpeza local.
-2. A PR #2 contém a revisão formal e os documentos atualizados, ainda aguardando revisão humana; main permanece inalterada.
-3. Windows 10 22H2 requer estratégia de suporte/ESU/LTSC; compatibilidade não equivale a suporte de segurança.
-4. Windows 10 22H2 requer estratégia de suporte/ESU/LTSC; compatibilidade não equivale a suporte de segurança.
-5. GPUI permanece pré-1.0; versão/tag/commit deverá ser fixada em missão futura.
-6. Não há CI nem testes de aplicação identificados na árvore examinada.
+- R-001: working tree local não observável; limitação aceita exclusivamente para M0001, continua `NOT_VERIFIED` e exige baseline antes de futuras modificações locais.
+- R-002: política de suporte e segurança para Windows 10 22H2/ESU/LTSC/Windows 11.
+- R-003: fixar e validar versão/revisão GPUI.
+- R-004 a R-010: riscos de segurança, execução de tools/agents, credenciais, Computer Use, storage, supply chain e distribuição.
+- R-011: integração documental da M0001 concluída pela PR #2.
+- R-012: ausência de CI e testes de aplicação no snapshot auditado; estratégia deve ser definida em missão autorizada.
 
-## 7. Trabalho desta sessão
+Os riscos de produto permanecem abertos e não impedem a conclusão da missão de diagnóstico. Eles devem ser tratados nas missões correspondentes.
 
-FEITO:
-- Consultas remotas ao repositório, branch, árvore, commit, status, Actions e PR.
-- Leitura das regras de evidência, DoD, aprovações, fluxo Git, progresso e templates.
-- Registro documental na branch específica da missão.
+## 7. Trabalho executado e não executado
 
-NÃO EXECUTADO:
-- Leitura ou inspeção de working tree local.
-- Build, testes, lint ou compilação.
-- Implementação de código.
-- Alteração de documentação de produto ou arquitetura.
-- Merge.
+**Executado:** inspeção remota de repositório, branches, commits, histórico, PRs, árvore, status checks e Actions; documentação de diagnóstico e evidências; revisão formal DEC-011; integração da PR #2 em `main`.
 
-## 8. Próximo passo
+**Não executado:** inspeção da working tree local original, `git status` local, build, Cargo, rustfmt, clippy, testes de aplicação, UI ou runtime. A ausência de código no snapshot remoto explica por que essas validações não se aplicavam ao diagnóstico executado.
 
-Concluir a revisão humana da PR #2. O AC-M0001-02 está PASS apenas no escopo remoto aprovado por DEC-011; o estado local continua NOT_VERIFIED e não deve ser inferido. Não fazer merge sem autorização humana explícita. Não iniciar M0002.
+## 8. Situação das missões
 
-## 9. Investigação complementar do bloqueio
+- M0001: **DONE**.
+- M0002: dependência M0001 satisfeita, mas permanece **BLOCKED / não iniciada** até instrução explícita do usuário.
+- M0003 e seguintes: permanecem bloqueadas pela DAG e pelas dependências próprias.
 
-A enumeração remota retornou as branches `main` (HEAD original `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`), `docs/import-playbook-2.1.0` (`56d31f350ba9161059c60a101303184768c3b167`) e a branch documental desta missão, iniciada a partir do HEAD original. O HEAD vigente da branch deve ser consultado diretamente na PR #2, para evitar hashes estáticos desatualizados. As duas refs anteriores à exceção permaneceram inalteradas. PR #1 continua fechada sem merge. O histórico publicado consultado de main contém dois commits e a branch docs/import-playbook-2.1.0 permanece divergente, preservada.
+Não iniciar M0002 automaticamente.
 
-Foi investigada uma via de workspace hospedado: não há ação GitHub/Codespaces exposta pela integração conectada e a integração de navegador não conseguiu ler abas por ausência do contexto de navegador de origem. Isso não prova que inexista um Codespace; apenas que não há acesso a ele pelas ferramentas disponíveis nesta sessão.
+## 9. Próxima ação
 
-A preservação remota está comprovada dentro do escopo aprovado por DEC-011. O working tree original continua NOT_VERIFIED e não é declarado limpo. AC-M0001-02 está PASS no escopo remoto revisado; M0001 está IN_REVIEW com 6/6 critérios (100%), aguardando revisão humana da PR #2. Não fazer merge sem autorização e não iniciar M0002.
+Nenhuma missão está em execução. Aguardar instrução humana para iniciar M0002 ou revisar outro aspecto do projeto. O próximo prompt está em `09_PROMPTS/NEXT_SESSION_PROMPT.md`.
+
+## 10. Histórico
+
+| Data | Alteração | Evidência |
+|---|---|---|
+| 2026-12-14 | Diagnóstico remoto e evidências M0001 preparados | 07_STATE/EVIDENCE/M0001/DIAGNOSTIC_REPORT.md |
+| 2026-12-14 | DEC-011 aprovada; AC-M0001-02 limitado ao estado remoto | 01_GOVERNANCE/DECISION_LOG.md |
+| 2026-12-14 | PR #2 integrada em main; M0001 concluída | Commit b9ebbb4 |

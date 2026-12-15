@@ -108,12 +108,12 @@ impl AppRoute {
             Self::Providers => "Configure e acompanhe os provedores de modelos suportados.",
             Self::Tools => {
                 "Inspecione ferramentas, contratos e permissões antes de qualquer execução."
-            },
+            }
             Self::Skills => "Organize Skills com origem, manifesto e capacidades explícitas.",
             Self::Agents => "Acompanhe tarefas e delegações com limites definidos.",
             Self::ComputerUse => {
                 "Observe e, quando autorizado, interaja com o desktop de forma controlada."
-            },
+            }
             Self::Operations => "Acompanhe o estado operacional e os diagnósticos da aplicação.",
         }
     }

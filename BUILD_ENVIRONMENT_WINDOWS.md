@@ -19,8 +19,8 @@ As versões abaixo são baseline deliberada para o início da implementação. N
 | Rust toolchain | `1.100.1` | Compilador e bibliotecas Rust; release oficial de 2026-11-27. |
 | Rust target | `x86_64-pc-windows-msvc` | ABI x64/MSVC, única arquitetura do build-base 1.0. |
 | Rust components | `rustfmt`, `clippy` | Formatação e lint do toolchain fixado. |
-| Visual Studio Build Tools 2022 | `17.14.46`, build `17.14.37930.15` | Canal Current; bootstrapper fixo oficial Microsoft; suporte anunciado até 2032-01-13. |
-| MSVC C++ x64/x64 toolset | `14.52.37029` | Compilador/linker nativo necessário para Rust MSVC. Validado pelo script através de `VsDevCmd`. |
+| Visual Studio Build Tools 2022 (setup local) | `17.14.46`, build `17.14.37930.15` | Bootstrapper fixo oficial Microsoft. A CI observada usa Visual Studio Enterprise `17.14.37906.3` (17.14.45); o pin do toolset MSVC abaixo é verificado separadamente. |
+| MSVC C++ x64/x64 toolset | `14.44.35207` | Compilador/linker nativo necessário para Rust MSVC. Validado pelo script através de `VsDevCmd`. |
 | Windows SDK | `10.0.26100.0` | Headers e bibliotecas Windows x64. |
 | GitHub Actions runner | `windows-2022` | Ambiente de CI; imagem é atualizada pela GitHub e não é imutável. A execução registra versão real da imagem e ferramentas. |
 | `actions/checkout` | `v7.0.1`, commit `3d3c42e5aac5ba805825da76410c181273ba90b1` | Checkout com SHA completo imutável; `persist-credentials: false`. |
@@ -119,7 +119,7 @@ Para validar uma branch de trabalho, substitua `main` pelo nome da branch autori
 
 1. Identifica nome/edição/build do Windows, arquitetura do processo, dados do runner e versão instalada do Visual Studio.
 2. Confirma Rust/Cargo `1.100.1` e host/target `x86_64-pc-windows-msvc`.
-3. Localiza a instalação MSVC via `vswhere`, carrega `VsDevCmd.bat` para o processo PowerShell e exige MSVC `14.52.37029`.
+3. Localiza a instalação MSVC via `vswhere`, carrega `VsDevCmd.bat` para o processo PowerShell e exige MSVC `14.44.35207`.
 4. Exige Windows SDK `10.0.26100.0` (headers e bibliotecas x64).
 5. Confirma que `.gitignore` cobre `.env`, `.secrets` e saídas de build; verifica caminhos versionados de segredo conhecidos.
 6. Executa, sem cache de dependências e sem segredo:
@@ -133,7 +133,7 @@ Os comandos são limitados a `tooling/toolchain-smoke`; não existe um Cargo wor
 
 ## 5. CI
 
-O workflow `.github/workflows/windows-ci.yml` roda em `windows-2022` para pushes em `main`/`mission/**`, PRs direcionadas a `main` e acionamento manual. A tarefa reutiliza o mesmo PowerShell local. A imagem hospedada é mutável; por isso o script imprime OS, `ImageOS`, `ImageVersion`, Visual Studio, MSVC e SDK e valida as versões críticas.
+O workflow `.github/workflows/windows-ci.yml` roda em `windows-2022` para pushes em `main`/`mission/**`, PRs direcionadas a `main` e acionamento manual. A tarefa reutiliza o mesmo PowerShell local. A imagem hospedada é mutável; a primeira execução observada usou Windows Server 2022 Datacenter build 20348, imagem `windows-2022` versão `20261207.389.1` e Visual Studio Enterprise `17.14.37906.3`. O script imprime OS, `ImageOS`, `ImageVersion`, Visual Studio, MSVC e SDK e valida as versões críticas.
 
 A action de checkout usa SHA completo, permissão mínima `contents: read`, e `persist-credentials: false`. Não há actions de cache, artifacts, publicação ou secrets. Não se deve introduzir cache até haver justificativa e política explícita de chave, escopo e descarte.
 
@@ -144,7 +144,7 @@ A action de checkout usa SHA completo, permissão mínima `contents: read`, e `p
 - Nunca inserir secret em argumento de linha de comando, output de CI, logs, arquivo de diagnóstico ou prompt.
 - `CARGO_HOME` e `RUSTUP_HOME` pertencem ao perfil do usuário; não os copiar para o repositório.
 - `target/`, `build/`, `dist/`, `artifacts/`, logs e estado local do Visual Studio ficam ignorados pelo Git.
-- A CI atual não usa cache nem recebe secrets; não há conteúdo de usuário enviado a provider/serviço de terceiros.
+- O workflow não configura action de cache, secrets próprios, upload de artefatos nem egress a provider. O checkout recebe um `GITHUB_TOKEN` efêmero com escopo `contents: read`; `persist-credentials: false` impede sua persistência no repositório local. Nenhum secret de produto é passado ao script.
 - Credenciais futuras de providers permanecem no Windows Credential Manager conforme ADR-CAPRI-013, não em variável de ambiente permanente.
 
 ## 7. Matriz Windows e lifecycle
@@ -170,7 +170,7 @@ A action de checkout usa SHA completo, permissão mínima `contents: read`, e `p
 ## 9. Limitações e próximos gates
 
 - Não foi possível identificar o hardware, edição/build Windows ou ferramentas da estação local original através da integração GitHub; esses dados permanecem `NOT_VERIFIED`.
-- A CI hospedada valida build em Windows Server 2022, não janela GPUI nem runtime em Windows 10 22H2/Windows 11 desktop.
+- A CI hospedada valida build em Windows Server 2022 build 20348, não janela GPUI nem runtime em Windows 10 22H2/Windows 11 desktop.
 - GPUI 0.3.0 ainda precisa ser compilada com esta toolchain no workspace real em M0005. O upstream não oferece garantia MSRV.
 - O lockfile de produção e a auditoria de todo o grafo transitivo GPUI/SQLite serão criados quando os crates reais forem integrados. Não declarar todas as dependências transitivas do app congeladas nesta fase.
 - Nenhum componente de produto, provider, storage runtime, janela ou API de automação é implementado pelo smoke crate.

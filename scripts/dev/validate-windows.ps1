@@ -6,7 +6,7 @@ Set-StrictMode -Version Latest
 
 $PinnedRust = "1.100.1"
 $Target = "x86_64-pc-windows-msvc"
-$ExpectedMsvcToolset = "14.52.37029"
+$ExpectedMsvcToolset = "14.44.35207"
 $ExpectedSdk = "10.0.26100.0"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $SmokeRoot = Join-Path $RepoRoot "tooling\toolchain-smoke"
@@ -134,9 +134,9 @@ if (-not (Test-Path $manifest)) { throw "Manifest smoke não encontrado: $manife
 $ignoreChecks = @(
     ".env",
     ".env.local",
-    ".secrets\sample-token",
-    "target\sample.exe",
-    "tooling\toolchain-smoke\target\sample.exe"
+    ".secrets/sample-token",
+    "target/sample.exe",
+    "tooling/toolchain-smoke/target/sample.exe"
 )
 foreach ($candidate in $ignoreChecks) {
     & git -C $RepoRoot check-ignore --quiet --no-index -- $candidate
@@ -150,7 +150,7 @@ if ($LASTEXITCODE -ne 0) { throw "Não foi possível inspecionar os arquivos ver
 $unsafeTracked = $tracked | Where-Object {
     (($_ -match '(^|/)\.env($|\.)') -and ($_ -notmatch '(^|/)\.env(\..+)?\.example$')) -or
     $_ -match '(^|/)\.secrets(/|$)' -or
-    $_ -match '\.(pfx|p12|key)$'
+    $_ -match '\.(pfx|p12|key|pem)$'
 }
 if ($unsafeTracked) {
     throw ("Possíveis arquivos locais sensíveis versionados: " + ($unsafeTracked -join ", "))

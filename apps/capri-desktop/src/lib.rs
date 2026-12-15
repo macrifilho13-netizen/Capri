@@ -72,7 +72,11 @@ mod design_tokens {
                 ("warning / surface", WARNING, SURFACE),
                 ("error / error surface", ERROR, ERROR_SURFACE),
                 ("accent / canvas", ACCENT, CANVAS),
-                ("selected text / active surface", TEXT_PRIMARY, SURFACE_ACTIVE),
+                (
+                    "selected text / active surface",
+                    TEXT_PRIMARY,
+                    SURFACE_ACTIVE,
+                ),
             ];
 
             for (name, foreground, background) in pairs {
@@ -272,9 +276,21 @@ impl CapriRootView {
 
     fn nav_item(&self, route: AppRoute, cx: &mut Context<Self>) -> impl IntoElement {
         let selected = self.active_route == route;
-        let background = if selected { design_tokens::SURFACE_ACTIVE } else { design_tokens::SIDEBAR };
-        let foreground = if selected { design_tokens::TEXT_PRIMARY } else { design_tokens::NAV_TEXT };
-        let marker = if selected { design_tokens::ACCENT } else { 0x344252 };
+        let background = if selected {
+            design_tokens::SURFACE_ACTIVE
+        } else {
+            design_tokens::SIDEBAR
+        };
+        let foreground = if selected {
+            design_tokens::TEXT_PRIMARY
+        } else {
+            design_tokens::NAV_TEXT
+        };
+        let marker = if selected {
+            design_tokens::ACCENT
+        } else {
+            0x344252
+        };
 
         div()
             .id(route.id())
@@ -304,7 +320,11 @@ impl CapriRootView {
                     .rounded_md()
                     .bg(rgb(marker))
                     .text_size(px(10.))
-                    .text_color(rgb(if selected { design_tokens::CANVAS } else { 0xC4CFDA }))
+                    .text_color(rgb(if selected {
+                        design_tokens::CANVAS
+                    } else {
+                        0xC4CFDA
+                    }))
                     .child(route.code()),
             )
             .child(

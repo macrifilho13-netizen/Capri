@@ -91,6 +91,7 @@ mod design_tokens {
                 ("primary text / canvas", TEXT_PRIMARY, CANVAS),
                 ("secondary text / canvas", TEXT_SECONDARY, CANVAS),
                 ("navigation text / sidebar", NAV_TEXT, SIDEBAR),
+                ("navigation badge / neutral marker", NAV_BADGE_TEXT, NAV_MARKER),
                 ("muted navigation / sidebar", MUTED, SIDEBAR),
                 ("group label / sidebar", GROUP_LABEL, SIDEBAR),
                 ("footer text / sidebar", TEXT_SECONDARY, SIDEBAR),
@@ -365,12 +366,22 @@ impl CapriRootView {
         cx.notify();
     }
 
-    fn activate_focused_route(&mut self, window: &Window, cx: &mut Context<Self>) {
-        if let Some(route) = AppRoute::ALL
+    fn focused_navigation_route(&self, window: &Window) -> Option<AppRoute> {
+        AppRoute::ALL
             .iter()
             .copied()
             .find(|route| self.navigation_focus[route.index()].is_focused(window))
-        {
+    }
+
+    fn reveal_focused_route(&self, window: &Window) {
+        if let Some(route) = self.focused_navigation_route(window) {
+            self.navigation_scroll
+                .scroll_to_item(route.navigation_item_index());
+        }
+    }
+
+    fn activate_focused_route(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if let Some(route) = self.focused_navigation_route(window) {
             self.select_route(route, cx);
         }
     }
@@ -830,8 +841,16 @@ impl Render for CapriRootView {
             .size_full()
             .flex()
             .bg(rgb(design_tokens::CANVAS))
-            .on_action(cx.listener(|_, _: &FocusNext, window, cx| window.focus_next(cx)))
-            .on_action(cx.listener(|_, _: &FocusPrevious, window, cx| window.focus_prev(cx)))
+            .on_action(cx.listener(|view, _: &FocusNext, window, cx| {
+                window.focus_next(cx);
+                view.reveal_focused_route(window);
+                cx.notify();
+            }))
+            .on_action(cx.listener(|view, _: &FocusPrevious, window, cx| {
+                window.focus_prev(cx);
+                view.reveal_focused_route(window);
+                cx.notify();
+            }))
             .on_action(cx.listener(|view, _: &ActivateFocusedRoute, window, cx| {
                 view.activate_focused_route(window, cx);
             }))
@@ -939,6 +958,40 @@ mod tests {
 
         assert_eq!(window.read(|view, _| view.product_name()), "Capri");
         assert_eq!(window.read(|view, _| view.product_version()), "0.1.0");
+    }
+
+    #[test]
+    fn keyboard_focus_traversal_does_not_activate_routes() {
+        let mut app = TestApp::new();
+        app.update(|cx| {
+            cx.bind_keys([
+                KeyBinding::new("tab", FocusNext, None),
+                KeyBinding::new("shift-tab", FocusPrevious, None),
+            ]);
+        });
+
+        let mut window = app.open_window(|window, cx| {
+            let view = CapriRootView::new(ApplicationRuntime::start(), cx);
+            window.focus(&view.navigation_focus[0], cx);
+            view
+        });
+
+        for expected_route in [
+            AppRoute::Conversations,
+            AppRoute::Providers,
+            AppRoute::Tools,
+            AppRoute::Skills,
+            AppRoute::Agents,
+            AppRoute::ComputerUse,
+            AppRoute::Operations,
+        ] {
+            window.simulate_keystrokes("tab");
+            let (focused_route, active_route) = window.read(|view, window| {
+                (view.focused_navigation_route(window), view.active_route)
+            });
+            assert_eq!(focused_route, Some(expected_route));
+            assert_eq!(active_route, AppRoute::Overview);
+        }
     }
 
     #[test]

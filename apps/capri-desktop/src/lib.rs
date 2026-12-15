@@ -6,8 +6,8 @@
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
-    App, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role, SharedString,
-    TitlebarOptions, Window, WindowOptions, actions, div, px, rgb,
+    App, Bounds, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role, SharedString,
+    TitlebarOptions, Window, WindowBounds, WindowOptions, actions, div, px, rgb, size,
 };
 
 actions!(capri_shell, [Tab, TabPrev]);
@@ -165,10 +165,11 @@ impl CapriRootView {
             .unwrap_or(0)
     }
 
-    fn render_navigation(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_navigation(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let selected = self.route;
         div()
             .id("primary-navigation")
+            .debug_selector(|| "primary-navigation".to_string())
             .role(Role::Group)
             .aria_label("Navegação principal")
             .flex()
@@ -187,7 +188,7 @@ impl CapriRootView {
                     .aria_level(1)
                     .text_size(px(design_tokens::FONT_TITLE))
                     .font_weight(gpui::FontWeight::BOLD)
-                    .pb(design_tokens::SPACE_4)
+                    .pb(px(design_tokens::SPACE_4))
                     .text_color(rgb(design_tokens::TEXT_PRIMARY))
                     .child(self.product_name()),
             )
@@ -198,7 +199,6 @@ impl CapriRootView {
                     .map(|(index, route)| {
                         let active = route == selected;
                         let focus = self.navigation_focus[index].clone();
-                        let focus_visible = focus.is_focused(window);
                         let accessible_name = if active {
                             format!("{} — selecionado", route.label())
                         } else {
@@ -207,6 +207,7 @@ impl CapriRootView {
 
                         div()
                             .id(("navigation-item", index))
+                            .debug_selector(|| format!("navigation-item-{index}"))
                             .focusable()
                             .tab_stop(true)
                             .track_focus(&focus)
@@ -218,8 +219,10 @@ impl CapriRootView {
                             .rounded_md()
                             .cursor_pointer()
                             .when(active, |this| this.bg(rgb(design_tokens::NAV_ACTIVE)))
-                            .when(focus_visible, |this| {
-                                this.border_1().border_color(rgb(design_tokens::FOCUS_RING))
+                            .border_1()
+                            .border_color(rgb(design_tokens::SIDEBAR_BACKGROUND))
+                            .focus_visible(|style| {
+                                style.border_color(rgb(design_tokens::FOCUS_RING))
                             })
                             .text_color(rgb(if active {
                                 design_tokens::TEXT_PRIMARY
@@ -243,6 +246,7 @@ impl CapriRootView {
 
         div()
             .id("view-state-panel")
+            .debug_selector(|| "view-state-panel".to_string())
             .role(Role::Group)
             .aria_label(SharedString::from(state.title()))
             .w_full()
@@ -281,6 +285,7 @@ impl CapriRootView {
         let route = self.route;
         div()
             .id("main-content")
+            .debug_selector(|| "main-content".to_string())
             .role(Role::Main)
             .aria_label("Conteúdo principal")
             .flex_1()
@@ -317,6 +322,7 @@ impl CapriRootView {
     fn render_context(&self) -> impl IntoElement {
         div()
             .id("context-panel")
+            .debug_selector(|| "context-panel".to_string())
             .role(Role::Complementary)
             .aria_label("Contexto da tela")
             .w(px(design_tokens::CONTEXT_WIDTH))
@@ -372,7 +378,7 @@ impl Render for CapriRootView {
             .on_action(cx.listener(|_, _: &TabPrev, window, cx| window.focus_prev(cx)))
             .bg(rgb(design_tokens::APP_BACKGROUND))
             .text_color(rgb(design_tokens::TEXT_PRIMARY))
-            .child(self.render_navigation(window, cx))
+            .child(self.render_navigation(cx))
             .child(self.render_content())
             .child(self.render_context())
     }
@@ -389,7 +395,14 @@ pub fn run() {
                 KeyBinding::new("shift-tab", TabPrev, None),
             ]);
 
+            let initial_bounds =
+                Bounds::centered(None, size(px(1100.0), px(720.0)), cx);
             let window_options = WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(initial_bounds)),
+                window_min_size: Some(size(
+                    px(design_tokens::WINDOW_MIN_WIDTH),
+                    px(design_tokens::WINDOW_MIN_HEIGHT),
+                )),
                 titlebar: Some(TitlebarOptions {
                     title: Some("Capri".into()),
                     ..Default::default()
@@ -409,7 +422,9 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{Keystroke, TestApp, TestAppContext, VisualContext};
+    use gpui::{
+        Keystroke, TestApp, TestAppContext, VisualContext, VisualTestContext,
+    };
 
     #[test]
     fn gpui_can_create_the_capri_root_view() {
@@ -460,7 +475,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn tab_and_shift_tab_move_focus_between_navigation_destinations(cx: &mut TestAppContext) {
+    fn keyboard_navigation_moves_focus_and_activates_routes(cx: &mut TestAppContext) {
         let (view, cx) = cx.add_window_view(|window, cx| {
             CapriRootView::new(ApplicationRuntime::start(), window, cx)
         });
@@ -478,14 +493,100 @@ mod tests {
         });
 
         cx.dispatch_keystroke(window_handle, Keystroke::parse("tab").unwrap());
+        cx.run_until_parked();
         let second_focus = view.read_with(cx, |view, _| view.navigation_focus[1].clone());
         view.update_in(cx, |_, window, _| {
             assert!(second_focus.is_focused(window));
         });
 
+        cx.dispatch_keystroke(window_handle, Keystroke::parse("enter").unwrap());
+        cx.run_until_parked();
+        assert_eq!(
+            view.read_with(cx, |view, _| view.route),
+            CapriRoute::Conversations
+        );
+
+        cx.dispatch_keystroke(window_handle, Keystroke::parse("tab").unwrap());
+        cx.run_until_parked();
+        let third_focus = view.read_with(cx, |view, _| view.navigation_focus[2].clone());
+        view.update_in(cx, |_, window, _| {
+            assert!(third_focus.is_focused(window));
+        });
+
+        cx.dispatch_keystroke(window_handle, Keystroke::parse("space").unwrap());
+        cx.run_until_parked();
+        assert_eq!(view.read_with(cx, |view, _| view.route), CapriRoute::Tools);
+
         cx.dispatch_keystroke(window_handle, Keystroke::parse("shift-tab").unwrap());
+        cx.run_until_parked();
+        view.update_in(cx, |_, window, _| {
+            assert!(second_focus.is_focused(window));
+        });
+
+        cx.dispatch_keystroke(window_handle, Keystroke::parse("shift-tab").unwrap());
+        cx.run_until_parked();
         view.update_in(cx, |_, window, _| {
             assert!(first_focus.is_focused(window));
         });
+    }
+
+    fn assert_shell_regions_do_not_overlap(cx: &mut VisualTestContext) {
+        let navigation = cx
+            .debug_bounds("primary-navigation")
+            .expect("primary navigation bounds should be recorded");
+        let content = cx
+            .debug_bounds("main-content")
+            .expect("main content bounds should be recorded");
+        let context = cx
+            .debug_bounds("context-panel")
+            .expect("context panel bounds should be recorded");
+
+        assert!(navigation.size.width > px(0.0));
+        assert!(content.size.width > px(0.0));
+        assert!(context.size.width > px(0.0));
+        assert!(
+            navigation.origin.x + navigation.size.width <= content.origin.x + px(1.0),
+            "navigation overlaps main content"
+        );
+        assert!(
+            content.origin.x + content.size.width <= context.origin.x + px(1.0),
+            "main content overlaps context panel"
+        );
+    }
+
+    #[gpui::test]
+    fn shell_layout_reflows_at_minimum_large_and_scaled_sizes(cx: &mut TestAppContext) {
+        let (_view, cx) = cx.add_window_view(|window, cx| {
+            CapriRootView::new(ApplicationRuntime::start(), window, cx)
+        });
+
+        cx.simulate_resize(size(
+            px(design_tokens::WINDOW_MIN_WIDTH),
+            px(design_tokens::WINDOW_MIN_HEIGHT),
+        ));
+        cx.run_until_parked();
+        cx.update(|window, app| window.draw(app).clear(app));
+        let minimum_bounds = cx.update(|window, _| window.bounds());
+        assert_eq!(minimum_bounds.size.width, px(design_tokens::WINDOW_MIN_WIDTH));
+        assert_eq!(minimum_bounds.size.height, px(design_tokens::WINDOW_MIN_HEIGHT));
+        assert_shell_regions_do_not_overlap(cx);
+
+        cx.simulate_scale_factor_change(1.5);
+        cx.run_until_parked();
+        cx.update(|window, app| window.draw(app).clear(app));
+        let scale_factor = cx.update(|window, _| window.scale_factor());
+        assert!(
+            (scale_factor - 1.5).abs() < 0.01,
+            "expected scale factor 1.5, got {scale_factor}"
+        );
+        assert_shell_regions_do_not_overlap(cx);
+
+        cx.simulate_resize(size(px(1440.0), px(900.0)));
+        cx.run_until_parked();
+        cx.update(|window, app| window.draw(app).clear(app));
+        let large_bounds = cx.update(|window, _| window.bounds());
+        assert_eq!(large_bounds.size.width, px(1440.0));
+        assert_eq!(large_bounds.size.height, px(900.0));
+        assert_shell_regions_do_not_overlap(cx);
     }
 }

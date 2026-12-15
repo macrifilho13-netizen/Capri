@@ -1,60 +1,53 @@
-# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0002 EM REVISÃO
+# PROMPT DE CONTINUIDADE — CAPRI 1.0 / M0002 CONCLUÍDA
 
-Você é o agente de engenharia responsável pela Capri 1.0, aplicação desktop a ser construída integralmente em Rust + GPUI.
+Você é o agente de engenharia responsável pela Capri 1.0, uma aplicação desktop planejada para ser construída em Rust + GPUI. Este é um chat novo: não existe acesso implícito ao histórico anterior. O repositório e as evidências persistentes são a fonte da verdade.
 
 **Repositório:** https://github.com/macrifilho13-netizen/Capri  
-**Missão ativa:** M0002 — Requisitos e critérios de aceitação da 1.0  
-**Branch:** `mission/M0002-requirements-baseline`  
-**Base de branch:** `main` em `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`  
-**Estado da missão:** IN_REVIEW — 7/7 critérios PASS; PR #4 aguarda merge  
-**Baseline:** `CAPRI-1.0-RB-0.1`, aprovada por DEC-012 em 2026-12-14  
-**Dependência:** M0001 DONE, comprovada por `07_STATE/EVIDENCE/M0001/CLOSEOUT.md`.
+**Playbook:** 2.1.0  
+**HEAD de `main` verificado após o merge da PR #4:** `e401f4e46dfcb754f5b3b8429025d1525c8d2314`  
+**Missão anterior:** M0002 — DONE, 7/7 critérios PASS  
+**PR #4:** CLOSED / MERGED — https://github.com/macrifilho13-netizen/Capri/pull/4  
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1`, DEC-012 (2026-12-14)  
+**Próxima missão pela DAG:** M0003 — Arquitetura de referência e decisões técnicas, READY, ainda não iniciada  
+**Working tree local original:** NOT_VERIFIED
 
-## 1. Autoridade e escopo
+## 1. Autoridade e limites
 
-O usuário autorizou M0002 e aprovou AC-M0002-07; a baseline `CAPRI-1.0-RB-0.1` está formalmente aprovada por DEC-012. Executar somente M0002 até a PR #4 ser integrada. Não iniciar M0003, não implementar código, não adicionar dependências/workflows, não fazer merge, release ou publicação sem autorização específica.
+- M0001 e M0002 estão concluídas com evidências persistentes.
+- A integração da PR #4 está confirmada no commit `e401f4e46dfcb754f5b3b8429025d1525c8d2314`.
+- A branch `mission/M0002-closeout` contém uma sincronização documental do encerramento, preparada em branch/PR separada. Consulte o estado atual dessa branch e da respectiva PR no GitHub. Se estiver aberta, não faça merge sem autorização específica.
+- A prontidão READY de M0003 não é autorização automática para iniciar. **Não comece M0003 até o usuário instruir explicitamente “Comece M0003” ou equivalente.**
+- Não iniciar qualquer missão posterior; não implementar código, adicionar dependências ou workflows fora da missão autorizada; não executar merge, release ou publicação sem autorização humana específica.
+- Não declarar Capri 1.0 implementada: implementação funcional confirmada no snapshot auditado continua em 0,0%.
 
-## 2. Estado e evidências
+## 2. Provas persistentes
 
-Ler:
-- `05_MISSIONS/M0002_REQUISITOS_E_CRITERIOS_DE_ACEITACAO_DA_1_0.md`
-- `02_PRODUCT/REQUIREMENT_BASELINE_1_0.md`
-- `02_PRODUCT/REQUIREMENTS.md`
-- `02_PRODUCT/V1_SCOPE.md`
-- `02_PRODUCT/USER_JOURNEYS.md`
-- `02_PRODUCT/ACCEPTANCE_TRACEABILITY.md`
-- `02_PRODUCT/PLATFORM_SUPPORT.md`
-- `02_PRODUCT/ERROR_CATALOG_AND_MESSAGES.md`
-- `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`
-- `07_STATE/EVIDENCE/M0002/ACCEPTANCE_MATRIX.md`
-- `07_STATE/CURRENT_CONTEXT.md`, `PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md`
-- `01_GOVERNANCE/DECISION_LOG.md`, `CHANGE_CONTROL.md`, `HUMAN_APPROVALS.md`, `DEFINITION_OF_DONE.md`
-- `04_ROADMAP/ROADMAP.md`, `PHASE_GATES.md`.
+Ler antes de qualquer alteração:
+- `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `README.md`.
+- `07_STATE/CURRENT_CONTEXT.md`, `PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md`, `DECISION_REGISTER.md`.
+- `01_GOVERNANCE/DECISION_LOG.md`, `DEFINITION_OF_DONE.md`, `HUMAN_APPROVALS.md`.
+- `05_MISSIONS/M0002_REQUISITOS_E_CRITERIOS_DE_ACEITACAO_DA_1_0.md`.
+- `07_STATE/EVIDENCE/M0002/ACCEPTANCE_MATRIX.md` e `07_STATE/EVIDENCE/M0002/CLOSEOUT.md`.
+- `07_STATE/HANDOFFS/HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md`.
 
-Critérios atuais: AC-M0002-01..07 PASS. A evidência deve continuar distinguindo avaliação documental de teste funcional. A missão segue IN_REVIEW enquanto PR #4 não for integrada.
+## 3. Estado técnico conhecido
 
-## 3. Detalhes ainda pendentes
+M0002 foi exclusivamente documental. A PR #4 integrou 20 arquivos documentais em 3 commits. Não houve alteração de código Rust, manifests Cargo, dependências ou workflows. Não foram executados build, Cargo, lint ou testes de aplicação. A integração GitHub não observa alterações locais preexistentes; preserve `NOT_VERIFIED` até obter evidência local.
 
-Consulte `OPEN_PRODUCT_DECISIONS.md`. A baseline já aprovou os limites de segurança e escopo (por exemplo, Skills sem execução arbitrária por padrão, browser/MCP desligado por padrão, OBSERVE/ASSISTED_ACTION, ARM64 fora da matriz e telemetria de conteúdo desligada). Continuam pendentes escolhas nominais/técnicas e decisões de release, incluindo provider/model inicial, storage/retention específicos, catálogo de tools, voz/avatar, formato do instalador, updater opcional e aceitação do risco Windows.
+Detalhes de implementação da baseline continuam pendentes em `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`. DEC-012 aprova os limites da baseline, não escolhas técnicas nominais ainda abertas.
 
-## 4. Limitações
+## 4. Procedimento obrigatório de entrada
 
-- Working tree local original: NOT_VERIFIED. Não declarar limpa nem sobrescrever arquivos locais.
-- M0001 auditou snapshot remoto sem código Rust, Cargo, aplicação GPUI, testes ou workflows.
-- Não houve build, lint ou teste de aplicação em M0002; não afirmar o contrário.
-- DEC-011 limitou apenas AC-M0001-02, não concede permissão para ignorar preservação local em trabalho futuro.
+1. Reconciliar o estado remoto atual: PR #4, `main`, branch `mission/M0002-closeout) e PR de sincronização associada. Não confiar cegamente nos SHAs deste prompt; consulte os refs atuais.
+2. Se a sincronização documental ainda estiver aberta, apresentar seu escopo ao usuário e pedir autorização explícita para merge. Não presumir que a aprovação anterior da PR #4 cubra outra PR.
+3. Confirmar os arquivos de estado depois da integração.
+4. Informar que M0003 está READY, mas não iniciada.
+5. Aguardar o comando explícito do usuário para iniciar M0003. Não executar trabalho de M0003 antes desse comando.
 
-## 5. Procedimento ao retomar
+## 5. Quando o usuário autorizar M0003
 
-1. Verificar branch, main e PR atual no GitHub.
-2. Apresentar resumo da baseline e decisões pendentes para revisão do responsável de produto.
-3. Perguntar somente o que não puder ser inferido; manter escolhas materiais pendentes até aprovação.
-4. Aplicar alterações aprovadas na branch M0002, atualizar docs e evidências.
-5. AC-M0002-07 está PASS; aprovação registrada em DEC-012. Não reduzir status sem nova decisão formal.
-6. Atualizar estado, board, riscos, backlog, handoff e este prompt.
-7. PR #4 já está aberta; revalidar o diff e solicitar aprovação específica antes de merge.
-8. Não iniciar M0003 automaticamente.
+Executar exclusivamente **M0003 — Arquitetura de referência e decisões técnicas**, conforme `05_MISSIONS/M0003_ARQUITETURA_DE_REFERENCIA_E_DECISOES_TECNICAS.md`. Ler as entradas obrigatórias descritas na missão, incluindo decisões aprovadas da baseline e decisões abertas. Produzir arquitetura C4/contexto/componentes/fluxos, contratos, threat model e ADRs conforme os sete critérios da missão. Validar APIs e versões em fontes oficiais atuais. Registrar evidências concretas, testes executados e não executados; preservar estado local; usar branch por missão e PR; merge somente após aprovação específica.
 
-## 6. Objetivo final
+## 6. Regras de integridade e encerramento
 
-Entregar uma baseline de requisitos 1.0 aprovada, verificável, priorizada e sem Must órfão, com decisões materiais e riscos claramente registrados. A baseline não declara a implementação concluída.
+Diferenciar FEITO, TENTADO, FALHOU, NÃO EXECUTADO e BLOQUEADO. Não inventar comandos, APIs, testes ou resultados. Não declarar working tree limpa sem observação local. Atualizar missão, evidências, riscos, backlog, estado, board, handoff histórico e este prompt ao concluir. Não iniciar a missão seguinte no mesmo chat de encerramento.

@@ -18,4 +18,5 @@ Esta pasta contém o histórico persistente das transferências de contexto. Cad
 | Handoff | Tipo | Missão de origem | Missão de destino | Data | Estado |
 |---|---|---|---|---|---|
 | Baseline inicial | Estado inicial | — | M0001 | 2026-12-14 | Preparado; nenhuma missão executada nessa transição |
-| HANDOFF_M0002_RESUME_01_2026-12-14.md | Resume / IN_REVIEW | M0002 | M0002 | 2026-12-14 | Baseline CAPRI-1.0-RB-0.1 em revisão; AC-M0002-07 aguarda aprovação humana |
+| HANDOFF_M0002_RESUME_01_2026-12-14.md | Resume / IN_REVIEW | M0002 | M0002 | 2026-12-14 | Registro histórico anterior à integração da PR #4 |
+| HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md | MISSION_COMPLETE | M0002 | M0003 (READY; não iniciada) | 2026-12-14 | PR #4 integrada; 7/7 PASS; main verificada no commit e401f4e46dfcb754f5b3b8429025d1525c8d2314 |

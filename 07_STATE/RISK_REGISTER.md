@@ -1,4 +1,4 @@
-# Registro de riscos vivo — após início M0002
+# Registro de riscos vivo — após encerramento M0002
 
 | ID | Risco | Prob. | Impacto | Mitigação | Dono | Estado |
 |---|---|---|---|---|---|---|
@@ -20,4 +20,4 @@
 
 ## Avaliação M0002
 
-A baseline `CAPRI-1.0-RB-0.1` foi aprovada pelo usuário e ratificada por DEC-012. Os limites aprovados estão separados dos detalhes nominais/técnicos ainda abertos. AC-M0002-01..07 estão PASS; PR #4 aguarda merge autorizado. A working tree local continua NOT_VERIFIED. Nenhum risco de implementação é declarado mitigado por ausência de testes; riscos de produto permanecem abertos.
+A baseline `CAPRI-1.0-RB-0.1` foi aprovada pelo usuário e ratificada por DEC-012. Os limites aprovados estão separados dos detalhes nominais/técnicos ainda abertos. AC-M0002-01..07 estão PASS e a PR #4 foi integrada/verificada em `main` no commit `e401f4e46dfcb754f5b3b8429025d1525c8d2314`; o risco de integração documental da M0002 está encerrado. A working tree local continua NOT_VERIFIED. Nenhum risco de implementação é declarado mitigado por ausência de testes; riscos de produto permanecem abertos. M0003 está READY, não iniciada.

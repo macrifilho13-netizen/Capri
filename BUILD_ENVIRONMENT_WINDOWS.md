@@ -135,7 +135,7 @@ Os comandos são limitados a `tooling/toolchain-smoke`; não existe um Cargo wor
 
 ## 5. CI
 
-O workflow `.github/workflows/windows-ci.yml` roda em `windows-2022` para pushes em `main`/`mission/**`, PRs direcionadas a `main` e acionamento manual. A CI instala explicitamente `rustfmt` e `clippy` no toolchain alvo e reutiliza o mesmo PowerShell local. A imagem hospedada é mutável; a primeira execução observada usou Windows Server 2022 Datacenter build 20348, imagem `windows-2022` versão `20261207.389.1` e Visual Studio Enterprise `17.14.37906.3`. O script imprime OS, `ImageOS`, `ImageVersion`, Visual Studio, MSVC e SDK e valida as versões críticas.
+O workflow `.github/workflows/windows-ci.yml` roda em `windows-2022` para pushes em `main`/`mission/**`, PRs direcionadas a `main` e acionamento manual. A CI instala explicitamente `rustfmt` e `clippy` no toolchain alvo e reutiliza o mesmo PowerShell local. A imagem hospedada é mutável; o run #5 aprovado observou Windows Server 2022 Datacenter build 20348, imagem `windows-2022` versão `20261207.389.1` e Visual Studio Enterprise `17.14.37906.3`, com MSVC `14.44.35207` e Windows SDK `10.0.26100.0`. O script imprime OS, `ImageOS`, `ImageVersion`, Visual Studio, MSVC e SDK e valida as versões críticas.
 
 A action de checkout usa SHA completo, permissão mínima `contents: read`, e `persist-credentials: false`. Não há actions de cache, artifacts, publicação ou secrets. Não se deve introduzir cache até haver justificativa e política explícita de chave, escopo e descarte.
 
@@ -176,3 +176,20 @@ A action de checkout usa SHA completo, permissão mínima `contents: read`, e `p
 - GPUI 0.3.0 ainda precisa ser compilada com esta toolchain no workspace real em M0005. O upstream não oferece garantia MSRV.
 - O lockfile de produção e a auditoria de todo o grafo transitivo GPUI/SQLite serão criados quando os crates reais forem integrados. Não declarar todas as dependências transitivas do app congeladas nesta fase.
 - Nenhum componente de produto, provider, storage runtime, janela ou API de automação é implementado pelo smoke crate.
+
+## 10. Execução de validação registrada
+
+Em 2026-12-15, o GitHub Actions run #5 passou no evento push da branch M0004:
+
+- URL: https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559
+- OS: Windows Server 2022 Datacenter, build 20348, AMD64.
+- Imagem: windows-2022 / 20261207.389.1.
+- Visual Studio Enterprise: 17.14.37906.3.
+- MSVC: 14.44.35207.
+- Windows SDK: 10.0.26100.0.
+- Rust/Cargo: 1.100.1.
+- Resultados: rustfmt PASS; Clippy PASS com -D warnings; 1 teste PASS; build release PASS; execução PASS, saída "Capri Windows toolchain smoke: windows x86_64 0.1.0".
+
+As quatro primeiras execuções falharam durante o ajuste do baseline e foram preservadas no histórico do GitHub Actions: (1) toolset MSVC 14.52.37029 não presente na imagem (substituído por 14.44.35207, observado e validado); (2) componente rustfmt ausente (instalação explícita no workflow); (3) Clippy rejeitou uma asserção constante (invariante movida para verificação const de compilação); (4) rustfmt exigiu normalização da formatação. O baseline foi corrigido com base nos resultados observados, sem desativar verificações. O run #5 é a execução final aprovada.
+
+O run #5 não compila GPUI nem testa janela/runtime Capri; ele comprova apenas a toolchain e o smoke crate isolado. A instalação local do Visual Studio pelo bootstrapper está documentada, mas não foi executada pelo runner, que já recebe Visual Studio/SDK pré-provisionados.

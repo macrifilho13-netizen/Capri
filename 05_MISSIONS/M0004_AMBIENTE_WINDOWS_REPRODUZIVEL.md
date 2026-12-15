@@ -2,9 +2,11 @@
 
 **Fase:** P01  
 **Ordem:** 03  
-**Estado inicial:** `BLOCKED`  
+**Estado:** `IN_REVIEW` — 6/6 critérios PASS; PR aguardando revisão/integração.  
 **Dependências:** M0003  
 **Peso inicial:** 1 unidade no roadmap documental.
+**Branch de execução:** `mission/M0004-windows-reproducible`.
+**Commit validado:** `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`.
 
 ## 1. Objetivo
 
@@ -38,6 +40,16 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 6. Criar/ajustar CI mínima para format, lint, test e build, conforme repo existente.
 7. Executar setup do zero ou ambiente equivalente limpo e registrar limitações.
 
+### Resultado da execução das tarefas
+
+1. **Ambiente identificado:** GitHub Actions `windows-2022`, Windows Server 2022 Datacenter build 20348, AMD64, imagem `20261207.389.1`. Ferramentas observadas: Visual Studio Enterprise 17.14.37906.3, MSVC 14.44.35207, SDK 10.0.26100.0, Rust/Cargo 1.100.1. A estação local do usuário permanece NOT_VERIFIED.
+2. **Toolchain e dependências:** Rust 1.100.1, target `x86_64-pc-windows-msvc`, MSVC 14.44.35207, SDK 10.0.26100.0; GPUI e gpui_platform 0.3.0 pareados; rusqlite 0.44.0 bundled, libsqlite3-sys 0.41.0 e SQLite 3.55.0. Pins e fontes registrados em `BUILD_ENVIRONMENT_WINDOWS.md`, ADR-CAPRI-012 e ADR-CAPRI-014.
+3. **GPUI upstream:** fixados os crates publicados `gpui = "=0.3.0"` e `gpui_platform = "=0.3.0"` na mesma versão; a documentação upstream informa projeto pré-1.0 e sem garantia de MSRV. O build real do par no workspace da Capri permanece gate M0005.
+4. **Setup PowerShell:** instruções de instalação limpa e recuperação documentadas. `scripts/dev/validate-windows.ps1` executado com sucesso em runner efêmero identificado; instalação local do Visual Studio via bootstrapper ficou documentada, mas não foi executada pelo CI.
+5. **Secrets/outputs:** `.gitignore` protege `.env*`, `.secrets`, chaves/certificados privados, bancos locais, caches e outputs; script testa padrões e inspeciona `git ls-files`.
+6. **CI:** workflow mínimo no runner `windows-2022`, checkout fixado por SHA, permissões `contents: read`, instalação explícita de `rustfmt`/`clippy` e execução do mesmo validador PowerShell.
+7. **Ambiente equivalente limpo:** run #5 executou formato, Clippy, teste, build release e execução do smoke binary com sucesso. O runner é efêmero e provisionado pela GitHub; não substitui a instalação/teste da estação local nem runtime desktop Windows 10/11.
+
 ## 6. Limites e não objetivos
 
 - Não implementar escopo pertencente a outra missão.
@@ -59,22 +71,34 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 ## 8. Critérios de aceitação
 
-- [ ] **AC-M0004-01:** Toolchain e dependências têm versões exatas e fonte oficial.
+- [x] **AC-M0004-01:** Toolchain e dependências têm versões exatas e fonte oficial.
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-01.md`
+  - Estado final: `PASS`.
   - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-01.md` ou referência equivalente.
-  - Estado inicial: `NOT_VERIFIED`.
-- [ ] **AC-M0004-02:** Instruções PowerShell foram executadas em ambiente identificado.
+  - Estado final: `PASS`.
+- [x] **AC-M0004-02:** Instruções PowerShell foram executadas em ambiente identificado.
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-02.md`
+  - Estado final: `PASS`.
   - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-02.md` ou referência equivalente.
   - Estado inicial: `NOT_VERIFIED`.
-- [ ] **AC-M0004-03:** Build mínimo passa sem depender de configuração escondida.
+- [x] **AC-M0004-03:** Build mínimo passa sem depender de configuração escondida.
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-03.md`
+  - Estado final: `PASS`.
   - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-03.md` ou referência equivalente.
   - Estado inicial: `NOT_VERIFIED`.
-- [ ] **AC-M0004-04:** CI reproduz as verificações locais acordadas.
+- [x] **AC-M0004-04:** CI reproduz as verificações locais acordadas.
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-04.md`
+  - Estado final: `PASS`.
   - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-04.md` ou referência equivalente.
   - Estado inicial: `NOT_VERIFIED`.
-- [ ] **AC-M0004-05:** Secrets e caches não entram no Git.
+- [x] **AC-M0004-05:** Secrets e caches não entram no Git.
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-05.md`
+  - Estado final: `PASS`.
   - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-05.md` ou referência equivalente.
   - Estado inicial: `NOT_VERIFIED`.
-- [ ] **AC-M0004-06:** Matriz Windows 10 22H2/Windows 11 e lifecycle warning estão documentados.
+- [x] **AC-M0004-06:** Matriz Windows 10 22H2/Windows 11 e lifecycle warning estão documentados.
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-06.md`
+  - Estado final: `PASS`.
   - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-06.md` ou referência equivalente.
   - Estado inicial: `NOT_VERIFIED`.
 
@@ -95,19 +119,19 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 ## 11. Relatório de execução
 
-## Relatório de execução (preencher ao concluir)
-
-- Data/ambiente: pendente
-- Repo/branch/commit: pendente
-- Resumo: pendente
-- Arquivos/artefatos alterados: pendente
-- Validações executadas e resultados: pendente
-- Critérios aprovados: 0/6
-- Critérios reprovados: 0
-- Critérios não verificados: 6
-- Riscos residuais: pendente
-- Decisões/CRs: pendente
-- Estado final proposto: `IN_REVIEW` ou `BLOCKED`; `DONE` somente se DoD completo.
+- **Data/ambiente:** 2026-12-15; GitHub Actions `windows-2022`, Windows Server 2022 Datacenter build 20348, AMD64, imagem `20261207.389.1`.
+- **Repo/branch/commit:** `macrifilho13-netizen/Capri`; `mission/M0004-windows-reproducible`; `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`.
+- **Resumo:** baseline Windows documentada; smoke crate isolado; PowerShell, ignore rules e CI adicionados. Run #5 aprovou todas as verificações.
+- **Arquivos/artefatos alterados:** `.gitignore`, `.gitattributes`, `rust-toolchain.toml`, `tooling/toolchain-smoke/{Cargo.toml,Cargo.lock,src/main.rs}`, `scripts/dev/validate-windows.ps1`, `.github/workflows/windows-ci.yml`, `BUILD_ENVIRONMENT_WINDOWS.md`, ADR-CAPRI-012/014, evidências AC-M0004-01..06 e registros de estado/handoff.
+- **Validações executadas:** `cargo fmt --all -- --check` PASS; `cargo clippy --locked --all-targets -- -D warnings` PASS; `cargo test --locked --target x86_64-pc-windows-msvc` PASS (1 passed); `cargo build --release --locked --target x86_64-pc-windows-msvc` PASS; `cargo run --release --locked --target x86_64-pc-windows-msvc` PASS.
+- **Evidência CI:** run #5 `https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559`, status `success`.
+- **Histórico de correção:** runs #1–#4 identificaram, respectivamente, pin MSVC ausente (14.52 substituído por 14.44 observado), componente rustfmt ausente, lint de asserção constante e formatação do const check. Cada causa foi corrigida; o run #5 passou.
+- **Critérios aprovados:** 6/6.
+- **Critérios reprovados:** 0.
+- **Critérios não verificados:** 0 AC; permanece explicitamente NOT_VERIFIED a estação local do usuário e o runtime desktop Win10/Win11, que não são provas exigidas pelas AC documentais desta missão.
+- **Riscos residuais:** GPUI real não compilada no workspace da aplicação; Windows 10 22H2/Windows 11 desktop não executados; estação local do usuário não identificada; lockfile completo do aplicativo depende da criação do workspace em M0005.
+- **Decisões/CRs:** pins técnicos registrados em ADR-CAPRI-012/014; sem alteração da baseline de produto ou CR.
+- **Estado final proposto:** `IN_REVIEW`; entregar via PR, sem merge até autorização humana.
 
 ## 12. Encerramento
 

@@ -3,7 +3,7 @@
 **Versão do playbook:** 2.1.0  
 **Data da atualização:** 2026-12-15  
 **Fase atual:** P01 — Fundação  
-**Missão ativa:** nenhuma — M0003 concluída; M0004 READY, ainda não iniciada  
+**Missão ativa:** M0004 — IN_REVIEW; 6/6 critérios PASS; PR aguardando revisão/integração  
 **Última missão concluída:** M0003 — DONE (M0001 e M0002 também DONE)  
 **M0001:** DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas  
 **M0002:** DONE — 7/7 critérios PASS; PR #4 e PR #5 integradas  
@@ -11,9 +11,10 @@
 **Baseline aprovada:** CAPRI-1.0-RB-0.1 — ratificada por DEC-012 (2026-12-14)  
 **Implementação funcional confirmada:** 0,0%  
 **Branch principal:** main  
-**HEAD atual verificado de main:** 83ad6ad7bd0ab062a4dfc764822f6f8968c48247  
+**HEAD atual verificado de main:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc  
 **Branch da M0003:** mission/M0003-architecture-reference  
-**Branch de closeout M0003:** mission/M0003-closeout (esta PR)
+**Branch de closeout M0003:** mission/M0003-closeout (PR #7 integrada)
+**Branch ativa M0004:** mission/M0004-windows-reproducible
 
 ## Decisões vigentes
 
@@ -31,15 +32,15 @@
 
 ## Estado remoto do produto
 
-O inventário técnico inicial de M0001 continua válido como fotografia daquele momento. M0003 acrescentou arquitetura e decisões em Markdown, sem adicionar aplicação executável.
+O inventário técnico inicial de M0001 continua válido como fotografia daquele momento. M0003 acrescentou arquitetura e decisões em Markdown, sem adicionar aplicação executável. M0004 adiciona somente infraestrutura de toolchain e um smoke crate isolado; isso não altera a implementação funcional confirmada.
 
 | Área | Estado verificado |
 |---|---|
 | Repositório | Privado, acessível via integração GitHub |
-| Código Rust / Cargo | Não encontrado no snapshot documental M0003 |
+| Código Rust / Cargo | Smoke crate isolado em `tooling/toolchain-smoke` na branch M0004; workspace de aplicação ainda não existe |
 | Aplicação GPUI | Não encontrada |
-| Build/testes de aplicação | Não identificados/executados |
-| GitHub Actions | Nenhum workflow encontrado no snapshot auditado |
+| Build/testes de aplicação | Smoke crate PASS no Windows Actions; aplicação GPUI ainda não criada/compilada |
+| GitHub Actions | Workflow `windows-ci.yml` presente na branch M0004; run #5 PASS |
 | Providers, conversa, tools, Skills, agents | Não implementados |
 | Browser/MCP | Não implementados |
 | Computer Use | Arquitetura documentada; implementação não verificada |
@@ -51,8 +52,9 @@ O inventário técnico inicial de M0001 continua válido como fotografia daquele
 - M0001: DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas em main.
 - M0002: DONE — baseline aprovada; AC-M0002-01..07 PASS; PR #4 e #5 integradas.
 - M0003: DONE — AC-M0003-01..07: 7/7 PASS documental; PR #6 mesclada; merge commit 83ad6ad7bd0ab062a4dfc764822f6f8968c48247.
-- M0004: READY — dependência M0003 satisfeita; ambiente/fundação ainda não iniciado; exige comando explícito do usuário.
-- M0005–M0019: BLOCKED pelas dependências da DAG; nenhuma iniciada.
+- M0004: IN_REVIEW — 6/6 critérios PASS; run #5 Windows CI passou; PR aguardando revisão/integração.
+- M0005: BLOCKED até M0004 DONE/merge; depois READY, sem início automático.
+- M0006–M0019: BLOCKED pelas dependências da DAG; nenhuma iniciada.
 
 ## Riscos e limitações
 
@@ -60,7 +62,7 @@ O inventário técnico inicial de M0001 continua válido como fotografia daquele
 2. Windows 10 22H2 exige comunicação precisa de lifecycle/ESU e decisão de release.
 3. GPUI pré-1.0 requer revisão e pin; compatibilidade runtime em Windows 10 22H2 depende de teste real em M0005.
 4. Segurança, credenciais, tools/agents, Computer Use, storage, supply chain e distribuição permanecem riscos de produto.
-5. Não há evidência de CI ou testes de aplicação executados.
+5. CI base do smoke crate Windows passou na M0004; testes/build da aplicação ainda não existem.
 6. Decisões materiais da baseline permanecem rastreadas em OPEN_PRODUCT_DECISIONS.md.
 7. ADR-CAPRI-016 mantém criptografia adicional, retenção e backup como decisões PROPOSED do responsável de produto.
 8. CREDENTIALW.Persist permanece OPEN em ADR-CAPRI-013 e deve ser resolvido antes da aceitação do adapter de credenciais.
@@ -74,6 +76,8 @@ O inventário técnico inicial de M0001 continua válido como fotografia daquele
 | 2026-12-14 | DEC-011 aprovada e aplicada | 01_GOVERNANCE/DECISION_LOG.md |
 | 2026-12-14 | PR #2 e PR #3 mescladas; M0001 DONE | 6ad03478ae23a64c860ed96446a3ef36ee9e7c99 |
 | 2026-12-14 | PR #4 e #5 mescladas; M0002 DONE | b7288368d53eeb72cc72c6b7be70b75e6a47ee80 |
-| 2026-12-15 | PR #6 mesclada; M0003 concluída documentalmente; main atualizada | 83ad6ad7bd0ab062a4dfc764822f6f8968c48247 |
+| 2026-12-15 | PR #6 mesclada; M0003 concluída documentalmente | 83ad6ad7bd0ab062a4dfc764822f6f8968c48247 |
+| 2026-12-15 | PR #7 mesclada; estado/board/handoff M0003 sincronizados; main atualizada | 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc |
+| 2026-12-15 | M0004 executada em branch; CI run #5 PASS; 6/6 AC com evidência; PR aguardando revisão | mission/M0004-windows-reproducible
 | 2026-12-15 | Closeout documental M0003 preparado em branch/PR separada; merge pendente de autorização específica | mission/M0003-closeout |
 

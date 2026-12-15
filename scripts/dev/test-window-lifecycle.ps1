@@ -6,7 +6,8 @@ param(
     [ValidateRange(5, 180)]
     [int]$StartupTimeoutSeconds = 45,
     [ValidateRange(5, 60)]
-    [int]$ShutdownTimeoutSeconds = 20
+    [int]$ShutdownTimeoutSeconds = 20,
+    [string]$ScreenshotPath = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,6 +35,24 @@ public static class CapriWindowProbe
 
     [DllImport("user32.dll")]
     private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int command);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
@@ -65,6 +84,21 @@ public static class CapriWindowProbe
         }, IntPtr.Zero);
 
         return match;
+    }
+
+    public static int[] GetBounds(IntPtr hWnd)
+    {
+        RECT rect;
+        if (!GetWindowRect(hWnd, out rect))
+            throw new InvalidOperationException("GetWindowRect failed.");
+
+        return new int[] { rect.Left, rect.Top, rect.Right, rect.Bottom };
+    }
+
+    public static void ActivateWindow(IntPtr hWnd)
+    {
+        ShowWindow(hWnd, 9);
+        SetForegroundWindow(hWnd);
     }
 
     public static bool CloseWindow(IntPtr hWnd)
@@ -109,6 +143,50 @@ try {
     }
 
     Write-Host ("PASS: visible native HWND found. PID={0}; HWND=0x{1:X}" -f $process.Id, $windowHandle.ToInt64())
+
+    if (-not [string]::IsNullOrWhiteSpace($ScreenshotPath)) {
+        Add-Type -AssemblyName System.Drawing
+        [CapriWindowProbe]::ActivateWindow($windowHandle)
+        Start-Sleep -Seconds 3
+
+        $bounds = [CapriWindowProbe]::GetBounds($windowHandle)
+        $width = $bounds[2] - $bounds[0]
+        $height = $bounds[3] - $bounds[1]
+        if ($width -lt 200 -or $height -lt 120) {
+            throw ("Capri window bounds are too small for visual evidence: {0}x{1}." -f $width, $height)
+        }
+
+        $screenshotDirectory = Split-Path -Parent $ScreenshotPath
+        if (-not (Test-Path $screenshotDirectory)) {
+            New-Item -ItemType Directory -Path $screenshotDirectory -Force | Out-Null
+        }
+
+        $bitmap = [System.Drawing.Bitmap]::new($width, $height)
+        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+        try {
+            $graphics.CopyFromScreen($bounds[0], $bounds[1], 0, 0, $bitmap.Size)
+            $bitmap.Save($ScreenshotPath, [System.Drawing.Imaging.ImageFormat]::Png)
+
+            $sampledColors = [System.Collections.Generic.HashSet[string]]::new()
+            $stepX = [Math]::Max(1, [int]($width / 24))
+            $stepY = [Math]::Max(1, [int]($height / 18))
+            for ($y = 0; $y -lt $height; $y += $stepY) {
+                for ($x = 0; $x -lt $width; $x += $stepX) {
+                    $pixel = $bitmap.GetPixel($x, $y)
+                    [void]$sampledColors.Add(("{0:X2}{1:X2}{2:X2}" -f $pixel.R, $pixel.G, $pixel.B))
+                }
+            }
+
+            if ($sampledColors.Count -lt 8) {
+                throw ("Screenshot appears blank or uniform; only {0} sampled colors." -f $sampledColors.Count)
+            }
+            Write-Host ("PASS: desktop screenshot captured at {0}; bounds={1}x{2}; sampled colors={3}" -f $ScreenshotPath, $width, $height, $sampledColors.Count)
+        }
+        finally {
+            $graphics.Dispose()
+            $bitmap.Dispose()
+        }
+    }
 
     if (-not [CapriWindowProbe]::CloseWindow($windowHandle)) {
         throw ("PostMessage(WM_CLOSE) failed for HWND 0x{0:X}." -f $windowHandle.ToInt64())

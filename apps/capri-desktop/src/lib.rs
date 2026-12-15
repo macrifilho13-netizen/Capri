@@ -123,6 +123,8 @@ pub mod design_tokens {
     pub const FOCUS_RING: u32 = 0x4ea1ff;
     pub const ERROR: u32 = 0xffb4ab;
     pub const LOADING: u32 = 0xa9c7ff;
+    pub const SUCCESS: u32 = 0xa6d6b2;
+    pub const CONTENT_GUTTER: f32 = 24.0;
 }
 
 /// Shell GPUI com navegação, conteúdo e contexto lateral.
@@ -135,13 +137,17 @@ pub struct CapriRootView {
 
 impl CapriRootView {
     /// Cria o shell e posiciona o foco na primeira rota.
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        runtime: ApplicationRuntime,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let focus_handle = cx.focus_handle();
         let navigation_focus = std::array::from_fn(|_| cx.focus_handle());
         window.focus(&navigation_focus[0], cx);
 
         Self {
-            runtime: ApplicationRuntime::start(),
+            runtime,
             route: CapriRoute::Home,
             focus_handle,
             navigation_focus,
@@ -284,7 +290,7 @@ impl CapriRootView {
             .aria_label("Conteúdo principal")
             .flex_1()
             .h_full()
-            .p(design_tokens::SPACE_6)
+            .p(design_tokens::CONTENT_GUTTER)
             .child(
                 div()
                     .max_w(design_tokens::CONTENT_MAX_WIDTH)
@@ -381,6 +387,7 @@ pub fn run() {
     gpui_platform::application()
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
+            let runtime = ApplicationRuntime::start();
             cx.bind_keys([
                 KeyBinding::new("tab", Tab, None),
                 KeyBinding::new("shift-tab", TabPrev, None),
@@ -395,7 +402,7 @@ pub fn run() {
             };
 
             cx.open_window(window_options, move |window, cx| {
-                cx.new(|cx| CapriRootView::new(window, cx))
+                cx.new(|cx| CapriRootView::new(runtime, window, cx))
             })
             .detach_and_log_err(cx);
 
@@ -406,12 +413,13 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::TestApp;
+    use gpui::{Keystroke, TestApp, TestAppContext};
 
     #[test]
     fn gpui_can_create_the_capri_root_view() {
         let mut app = TestApp::new();
-        let window = app.open_window(|window, cx| CapriRootView::new(window, cx));
+        let runtime = ApplicationRuntime::start();
+        let window = app.open_window(move |window, cx| CapriRootView::new(runtime, window, cx));
 
         assert_eq!(window.read(|view, _| view.product_name()), "Capri");
         assert_eq!(window.read(|view, _| view.route), CapriRoute::Home);
@@ -445,6 +453,35 @@ mod tests {
                 assert_ne!(state.message(), other.message());
             }
         }
+    }
+
+    #[gpui::test]
+    fn tab_and_shift_tab_move_focus_between_navigation_destinations(cx: &mut TestAppContext) {
+        let (view, cx) = cx.add_window_view(|window, cx| {
+            CapriRootView::new(ApplicationRuntime::start(), window, cx)
+        });
+        let first_focus = view.read_with(cx, |view, _| view.navigation_focus[0].clone());
+        view.update_in(cx, |_, window, _| {
+            assert!(first_focus.is_focused(window));
+        });
+
+        cx.update(|_, cx| {
+            cx.bind_keys([
+                KeyBinding::new("tab", Tab, None),
+                KeyBinding::new("shift-tab", TabPrev, None),
+            ]);
+        });
+
+        cx.dispatch_keystroke(*view, Keystroke::parse("tab").unwrap());
+        let second_focus = view.read_with(cx, |view, _| view.navigation_focus[1].clone());
+        view.update_in(cx, |_, window, _| {
+            assert!(second_focus.is_focused(window));
+        });
+
+        cx.dispatch_keystroke(*view, Keystroke::parse("shift-tab").unwrap());
+        view.update_in(cx, |_, window, _| {
+            assert!(first_focus.is_focused(window));
+        });
     }
 
     #[test]

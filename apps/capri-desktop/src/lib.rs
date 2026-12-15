@@ -3,6 +3,8 @@
 //! A camada de apresentação projeta estado explícito e emite intents locais.
 //! Nenhuma view implementa regras de domínio, policy ou acesso à infraestrutura.
 
+#![forbid(unsafe_code)]
+
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
@@ -158,6 +160,7 @@ impl CapriRootView {
         cx.notify();
     }
 
+    #[cfg(test)]
     fn route_index(route: CapriRoute) -> usize {
         CapriRoute::ALL
             .iter()
@@ -365,7 +368,7 @@ impl Focusable for CapriRootView {
 }
 
 impl Render for CapriRootView {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .id("capri-root")
             .role(Role::Application)
@@ -423,6 +426,13 @@ mod tests {
     use super::*;
     use gpui::{Keystroke, TestApp, TestAppContext, VisualContext, VisualTestContext};
 
+    const _: () = {
+        assert!(design_tokens::SIDEBAR_WIDTH >= 200.0);
+        assert!(design_tokens::CONTEXT_WIDTH >= 220.0);
+        assert!(design_tokens::WINDOW_MIN_WIDTH >= 720.0);
+        assert!(design_tokens::WINDOW_MIN_HEIGHT >= 480.0);
+    };
+
     #[test]
     fn gpui_can_create_the_capri_root_view() {
         let mut app = TestApp::new();
@@ -461,14 +471,6 @@ mod tests {
                 assert_ne!(state.message(), other.message());
             }
         }
-    }
-
-    #[test]
-    fn main_regions_have_minimum_dimensions_for_readable_layout() {
-        assert!(design_tokens::SIDEBAR_WIDTH >= 200.0);
-        assert!(design_tokens::CONTEXT_WIDTH >= 220.0);
-        assert!(design_tokens::WINDOW_MIN_WIDTH >= 720.0);
-        assert!(design_tokens::WINDOW_MIN_HEIGHT >= 480.0);
     }
 
     #[gpui::test]

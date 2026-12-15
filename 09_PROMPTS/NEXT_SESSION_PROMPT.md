@@ -29,27 +29,27 @@ Ler AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, README.md, M0003 mission doc, PR
 - Domain não depende de UI/Infrastructure; Application define ports; Infrastructure implementa; Desktop é composition root GPUI.
 - Policy central e único Effect Dispatcher para side effects; provider egress tem gate de dados separado.
 - SQLite local escolhido; versão efetiva >= 3.51.3; wrapper e pin em M0004.
-- Windows Credential Manager Generic Credentials para credenciais de provider; app persiste referência opaca, limite de blob 2.560 bytes, sem fallback plaintext.
-- GPUI somente Presentation/Desktop; GPUI e gpui_platform devem usar o par da release; pin em M0004.
+- Windows Credential Manager Generic Credentials para credenciais de provider; app persiste referência opaca, limite de blob 2.560 bytes, sem fallback plaintext. CREDENTIALW.Persist está OPEN e não pode ser escolhido silenciosamente; resolver em M0004/M0007 e testar sessão, logoff/login, reboot e perfil.
+- GPUI somente Presentation/Desktop; GPUI e gpui_platform devem usar o par da release; pin em M0004. A documentação Windows não prova runtime no Windows 10 22H2; exigir build/smoke test real em M0005.
 - UI Automation em worker COM MTA, sem pointers COM na GPUI, snapshots serializados e revalidação do target.
-- Skills importadas inertes; scripts arbitrários não fazem parte do padrão 1.0.
-- Browser/MCP off-by-default; servidores e tools explicitamente configurados.
 - Computer Use: OBSERVE read-only e ASSISTED_ACTION de uma ação por approval, target, preview, postcondition; AUTOMATION_SESSION fora do padrão.
+- OCR é fallback local e estritamente condicionado quando UI Automation não existir ou for incompleta; janela/região explícita, resultado não confiável, sem egress/retenção por padrão, mesma policy/approval e bloqueio em áreas seguras.
 
 ## 4. ADRs e decisão pendente
 
-ADR-CAPRI-010..015 estão APPROVED como decisões técnicas dentro da M0003. ADR-CAPRI-016 é PROPOSED: full-database encryption, retenção temporal e backup recorrente/retention de backup aguardam decisão explícita do responsável de produto. Não converter proposta em decisão.
+ADR-CAPRI-010..015 estão APPROVED como decisões técnicas dentro da M0003, exceto a subdecisão de CREDENTIALW.Persist em ADR-CAPRI-013, que permanece OPEN. ADR-CAPRI-016 é PROPOSED: full-database encryption, retenção temporal e backup recorrente/retention de backup aguardam decisão explícita do responsável de produto. Não converter proposta em decisão.
 
 ## 5. Validação e limitações
 
-Fontes oficiais GPUI, Rust, Microsoft e SQLite foram verificadas e registradas em AC-M0003-06. Isso não substitui build. Nenhum Cargo build, rustfmt, clippy, unit/integration test, teste Windows, GPUI runtime, UIA, CredMan ou SQLite runtime foi executado em M0003. Não há código ou manifests Cargo nesta missão.
+Fontes oficiais GPUI, Rust, Microsoft e SQLite foram verificadas e registradas em AC-M0003-06. Documentação Windows de GPUI não prova compatibilidade runtime Win10 22H2. Nenhum Cargo build, rustfmt, clippy, unit/integration test, teste Windows, GPUI runtime, UIA, CredMan ou SQLite runtime foi executado em M0003. Não há código ou manifests Cargo nesta missão.
 
 Working tree local original permanece NOT_VERIFIED; não afirmar que está limpa ou sobrescrever alterações locais.
 
 ## 6. Próximo passo
 
 1. Consultar a PR da branch mission/M0003-architecture-reference e revalidar diff, base e head.
-2. Revisar o feedback do usuário e aplicar apenas alterações autorizadas.
-3. Solicitar aprovação específica de merge; não executar sem ela.
-4. Depois do merge autorizado, confirmar main e preparar closeout M0003 em branch/PR se os registros ainda precisarem de sincronização.
-5. Não iniciar M0004 até sua autorização explícita.
+2. Confirmar que os três esclarecimentos da revisão estão presentes nas evidências e documentos relacionados.
+3. Atualizar/revisar a PR e responder aos comentários de revisão com links para os commits/arquivos corrigidos.
+4. Solicitar aprovação específica de merge; não executar sem ela.
+5. Depois do merge autorizado, confirmar main e preparar closeout M0003 em branch/PR se os registros ainda precisarem de sincronização.
+6. Não iniciar M0004 até sua autorização explícita.

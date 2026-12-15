@@ -46,9 +46,9 @@ Server permanece desconectado até configuração individual. Inspecionar identi
 
 ## Computer Use
 
-Observe request → target/window enumeration → snapshot sanitizado → UIA tree (se disponível) → model proposal → Policy → preview + aprovação → one action → postcondition → audit. OBSERVE não envia input mutável. Ambiguidade ou pós-condição desconhecida interrompe cadeia e devolve controle.
+Observe request → target/window enumeration → snapshot sanitizado → UIA tree (se disponível) → fallback OCR local e explicitamente delimitado somente quando UIA estiver ausente/incompleta → model proposal → Policy → preview + aprovação → revalidação → one action → postcondition → audit. OCR fornece somente candidatos de observação não confiáveis; não concede autorização nem constitui identidade semântica. OBSERVE não envia input mutável. Ambiguidade ou pós-condição desconhecida interrompe cadeia e devolve controle.
 
-UI Automation é executada em worker COM MTA dedicado. Objetos COM não atravessam a fronteira para GPUI; a aplicação recebe snapshots e locator IDs serializados.
+UI Automation é executada em worker COM MTA dedicado. Objetos COM não atravessam a fronteira para GPUI; a aplicação recebe snapshots e locator IDs serializados. OCR é local, efêmero e sem egress; screenshots e texto reconhecido não são retidos por padrão.
 
 ## Exclusão e backup
 

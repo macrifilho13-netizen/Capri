@@ -18,11 +18,12 @@ GPUI é Presentation + Desktop Shell, não Application Core nem Policy Authority
 - GPUI continua pre-1.0 e minor versions não-zero podem ser incompatíveis.
 - A documentação de versioning exige atualizar GPUI e GPUI Platform em conjunto usando o par da release e recomenda verificar versões duplicadas com cargo tree -d.
 - A documentação pública lista Windows como plataforma suportada, mas não comprova que todos os controles/acessibilidade necessários para Capri funcionem.
-- Esta verificação de fonte não é build nem prova de acessibilidade funcional do produto.
+- A documentação específica da plataforma Windows informa que a versão do Windows SDK usada para compilar não define a versão mínima de runtime e recomenda testar no Windows mais antigo que o produto pretende suportar.
+- Portanto, nenhuma afirmação de compatibilidade de runtime de GPUI 0.3.0 com Windows 10 22H2 é sustentada apenas pela documentação consultada.
 
 ## Gate técnico M0004/M0005/M0006
 
-M0004 seleciona versão/revisão imutável e toolchain compatível, confere pair gpui/gpui_platform, licenças, dependências e release notes. M0005 valida janela mínima e build real em Windows. M0006 valida shell, interação e acessibilidade.
+M0004 seleciona versão/revisão imutável e toolchain compatível, confere pair gpui/gpui_platform, licenças, dependências e release notes. M0005 deve executar build e smoke test em máquinas/ambientes reais Windows 10 22H2 x64 (plataforma mínima aprovada) e Windows 11 x64 (secundária), registrando versão do SO, SDK, toolchain, driver e resultado. Se o ambiente Windows 10 22H2 não estiver disponível, compatibilidade permanece NOT_VERIFIED; não inferir sucesso a partir do SDK ou da documentação. M0006 valida shell, interação e acessibilidade.
 
 ## Proibições
 
@@ -34,5 +35,6 @@ M0004 seleciona versão/revisão imutável e toolchain compatível, confere pair
 ## Fontes oficiais
 
 - https://gpui.rs/docs/reference/versioning/
+- https://gpui.rs/docs/platforms/windows/
 - https://docs.rs/crate/gpui/latest
 - https://github.com/zed-industries/gpui

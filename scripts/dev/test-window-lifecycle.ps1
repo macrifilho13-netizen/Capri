@@ -243,9 +243,12 @@ try {
 
             $bitmap.Save($ScreenshotPath, [System.Drawing.Imaging.ImageFormat]::Png)
 
+            # Sample densely enough to detect small text in Capri's deliberately minimal UI.
+            # The previous 24x18 grid skipped the centered "Capri" label and misclassified
+            # a valid white window as uniform. Keep the diversity check, but sample at ~8px.
             $sampledColors = [System.Collections.Generic.HashSet[string]]::new()
-            $stepX = [Math]::Max(1, [int]($width / 24))
-            $stepY = [Math]::Max(1, [int]($height / 18))
+            $stepX = [Math]::Max(1, [int]($width / 128))
+            $stepY = [Math]::Max(1, [int]($height / 96))
             for ($y = 0; $y -lt $height; $y += $stepY) {
                 for ($x = 0; $x -lt $width; $x += $stepX) {
                     $pixel = $bitmap.GetPixel($x, $y)
@@ -254,9 +257,9 @@ try {
             }
 
             if ($sampledColors.Count -lt 8) {
-                throw ("Screenshot appears blank or uniform; only {0} sampled colors." -f $sampledColors.Count)
+                throw ("Screenshot appears blank or uniform; only {0} sampled colors on an {1}x{2} sampling grid." -f $sampledColors.Count, [Math]::Ceiling($width / $stepX), [Math]::Ceiling($height / $stepY))
             }
-            Write-Host ("PASS: desktop screenshot captured at {0}; bounds={1}x{2}; sampled colors={3}" -f $ScreenshotPath, $width, $height, $sampledColors.Count)
+            Write-Host ("PASS: desktop screenshot captured at {0}; bounds={1}x{2}; sampled colors={3}; grid={4}x{5}" -f $ScreenshotPath, $width, $height, $sampledColors.Count, [Math]::Ceiling($width / $stepX), [Math]::Ceiling($height / $stepY))
         }
         finally {
             $graphics.Dispose()

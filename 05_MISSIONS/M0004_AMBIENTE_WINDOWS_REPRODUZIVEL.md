@@ -6,7 +6,7 @@
 **Dependências:** M0003  
 **Peso inicial:** 1 unidade no roadmap documental.
 **Branch de execução:** `mission/M0004-windows-reproducible`.
-**Commit da branch/PR:** `ca75d4da7aba2bacb4b4567e1b2031e172de55d6`.
+**HEAD atual da branch/PR:** `e0ccd27fba265b541709582ade5f46c27c1586a0`.
 **Commit de código validado no run #5:** `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`.
 **PR:** https://github.com/macrifilho13-netizen/Capri/pull/8 (OPEN, não mesclada).
 
@@ -110,7 +110,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 ## 11. Relatório de execução
 
 - **Data/ambiente:** 2026-12-15; GitHub Actions `windows-2022`, Windows Server 2022 Datacenter build 20348, AMD64, imagem `20261207.389.1`.
-- **Repo/branch/commit:** `macrifilho13-netizen/Capri`; `mission/M0004-windows-reproducible`; `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`.
+- **Repo/branch/commit:** `macrifilho13-netizen/Capri`; `mission/M0004-windows-reproducible`; HEAD `e0ccd27fba265b541709582ade5f46c27c1586a0` (código smoke test validado no run #5 em `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`).
 - **Resumo:** baseline Windows documentada; smoke crate isolado; PowerShell, ignore rules e CI adicionados. Run #5 aprovou todas as verificações.
 - **Arquivos/artefatos alterados:** `.gitignore`, `.gitattributes`, `rust-toolchain.toml`, `tooling/toolchain-smoke/{Cargo.toml,Cargo.lock,src/main.rs}`, `scripts/dev/validate-windows.ps1`, `.github/workflows/windows-ci.yml`, `BUILD_ENVIRONMENT_WINDOWS.md`, ADR-CAPRI-012/014, evidências AC-M0004-01..06 e registros de estado/handoff.
 - **Validações executadas:** `cargo fmt --all -- --check` PASS; `cargo clippy --locked --all-targets -- -D warnings` PASS; `cargo test --locked --target x86_64-pc-windows-msvc` PASS (1 passed); `cargo build --release --locked --target x86_64-pc-windows-msvc` PASS; `cargo run --release --locked --target x86_64-pc-windows-msvc` PASS.

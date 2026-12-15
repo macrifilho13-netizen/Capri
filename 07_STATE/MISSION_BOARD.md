@@ -9,7 +9,7 @@
 **M0001:** DONE — 100% (6/6 PASS).  
 **M0002:** DONE — 7/7 PASS.  
 **M0003:** DONE — 7/7 PASS documental; PR #6 mesclada e verificada em main.  
-**M0004:** IN_REVIEW — 6/6 PASS; CI run #5 aprovado; PR aguardando revisão/integração.
+**M0004:** IN_REVIEW — 6/6 PASS; CI push #5 e pull_request #8 aprovados; PR #8 aberta para revisão.
 
 | ID | Fase | Estado | Progresso documental | Dependências | Observação |
 |---|---|---|---:|---|---|

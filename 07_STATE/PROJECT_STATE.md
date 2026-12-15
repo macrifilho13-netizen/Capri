@@ -79,6 +79,6 @@ O inventário técnico inicial de M0001 continua válido como fotografia daquele
 | 2026-12-14 | PR #4 e #5 mescladas; M0002 DONE | b7288368d53eeb72cc72c6b7be70b75e6a47ee80 |
 | 2026-12-15 | PR #6 mesclada; M0003 concluída documentalmente | 83ad6ad7bd0ab062a4dfc764822f6f8968c48247 |
 | 2026-12-15 | PR #7 mesclada; estado/board/handoff M0003 sincronizados; main atualizada | 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc |
-| 2026-12-15 | M0004 executada em branch; CI run #5 PASS; 6/6 AC com evidência; PR aguardando revisão | mission/M0004-windows-reproducible
+| 2026-12-15 | M0004: 6/6 AC PASS; PR #8 aberta; CI push #5 e pull_request #8 SUCCESS; aguardando revisão/merge autorizado | mission/M0004-windows-reproducible
 | 2026-12-15 | Closeout documental M0003 preparado em branch/PR separada; merge pendente de autorização específica | mission/M0003-closeout |
 

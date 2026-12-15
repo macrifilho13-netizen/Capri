@@ -113,7 +113,7 @@ Não há token `SUCCESS` nesta missão porque a shell não apresenta um estado p
 
 O shell contém oito rotas, agrupadas em quatro seções. A barra lateral mantém cabeçalho e painel de ambiente fixos e usa uma coluna de navegação rolável. Os doze filhos diretos da coluna (quatro cabeçalhos e oito rotas) têm índices estáveis; cada mudança de rota chama `ScrollHandle::scroll_to_item` para revelar o item selecionado.
 
-O contêiner declara `Role::Navigation`; cada rota declara `Role::Button`, ID estável, foco tabulável e rótulo acessível. A rota ativa anuncia “página atual”. O foco visual usa um contorno de 2 px no token `FOCUS_RING` e fundo `SURFACE_ACTIVE`.
+O contêiner declara `Role::Navigation`; cada rota declara `Role::Button`, ID estável, foco tabulável e rótulo acessível. A rota ativa anuncia “página atual”. O foco atual é mantido separado do estado de rota ativa; Tab/Shift+Tab atualizam o foco e deslocam a viewport sem ativar a rota. O foco visual usa um contorno de 2 px no token `FOCUS_RING` e fundo `SURFACE_ACTIVE`.
 
 O teste de contraste verifica todos os pares de texto/estado documentados, incluindo item focado, texto secundário dentro do item focado, foco contra a sidebar e fundo selecionado. O limiar é 4,5:1 para todos os pares testados. O contorno de foco apresenta 8,26:1 contra a sidebar e 5,62:1 contra a superfície ativa.
 

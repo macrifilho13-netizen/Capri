@@ -338,6 +338,7 @@ pub struct CapriRootView {
     active_route: AppRoute,
     navigation_focus: [FocusHandle; 8],
     navigation_scroll: ScrollHandle,
+    focused_route: Option<AppRoute>,
 }
 
 impl CapriRootView {
@@ -352,6 +353,7 @@ impl CapriRootView {
                     .tab_stop(true)
             }),
             navigation_scroll: ScrollHandle::new(),
+            focused_route: Some(AppRoute::Overview),
         }
     }
 
@@ -377,8 +379,9 @@ impl CapriRootView {
             .find(|route| self.navigation_focus[route.index()].is_focused(window))
     }
 
-    fn reveal_focused_route(&self, window: &Window) {
-        if let Some(route) = self.focused_navigation_route(window) {
+    fn reveal_focused_route(&mut self, window: &Window) {
+        self.focused_route = self.focused_navigation_route(window);
+        if let Some(route) = self.focused_route {
             self.navigation_scroll
                 .scroll_to_item(route.navigation_item_index());
         }
@@ -991,7 +994,7 @@ mod tests {
         ] {
             window.simulate_keystrokes("tab");
             let (focused_route, active_route) = window
-                .read(|view, window| (view.focused_navigation_route(window), view.active_route));
+                .read(|view, _| (view.focused_route, view.active_route));
             assert_eq!(focused_route, Some(expected_route));
             assert_eq!(active_route, AppRoute::Overview);
         }

@@ -91,7 +91,11 @@ mod design_tokens {
                 ("primary text / canvas", TEXT_PRIMARY, CANVAS),
                 ("secondary text / canvas", TEXT_SECONDARY, CANVAS),
                 ("navigation text / sidebar", NAV_TEXT, SIDEBAR),
-                ("navigation badge / neutral marker", NAV_BADGE_TEXT, NAV_MARKER),
+                (
+                    "navigation badge / neutral marker",
+                    NAV_BADGE_TEXT,
+                    NAV_MARKER,
+                ),
                 ("muted navigation / sidebar", MUTED, SIDEBAR),
                 ("group label / sidebar", GROUP_LABEL, SIDEBAR),
                 ("footer text / sidebar", TEXT_SECONDARY, SIDEBAR),
@@ -986,9 +990,8 @@ mod tests {
             AppRoute::Operations,
         ] {
             window.simulate_keystrokes("tab");
-            let (focused_route, active_route) = window.read(|view, window| {
-                (view.focused_navigation_route(window), view.active_route)
-            });
+            let (focused_route, active_route) = window
+                .read(|view, window| (view.focused_navigation_route(window), view.active_route));
             assert_eq!(focused_route, Some(expected_route));
             assert_eq!(active_route, AppRoute::Overview);
         }

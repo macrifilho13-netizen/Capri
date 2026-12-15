@@ -21,3 +21,4 @@ Esta pasta contém o histórico persistente das transferências de contexto. Cad
 | HANDOFF_M0002_RESUME_01_2026-12-14.md | Resume / IN_REVIEW | M0002 | M0002 | 2026-12-14 | Registro histórico anterior à integração da PR #4 |
 | HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md | MISSION_COMPLETE | M0002 | M0003 | 2026-12-14 | PR #4/#5 integradas; M0002 7/7 PASS |
 | HANDOFF_M0003_REVIEW_01_2026-12-14.md | MISSION_IN_PROGRESS / IN_REVIEW | M0003 | M0003 | 2026-12-14 | Arquitetura documental pronta; 7/7 PASS; aguardando revisão e merge autorizado |
+| HANDOFF_M0003_CLOSEOUT_01_2026-12-15.md | MISSION_COMPLETE | M0003 | M0004 | 2026-12-15 | PR #6 integrada em main; M0003 DONE 7/7 PASS documental; M0004 READY, aguardando instrução explícita |

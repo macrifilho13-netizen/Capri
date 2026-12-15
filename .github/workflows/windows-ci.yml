@@ -11,33 +11,36 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: windows-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  windows-msvc:
-    name: Windows x64 MSVC / Rust 1.100.1
+  persist_lockfile:
+    name: Persist Cargo.lock (mission branch only)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/mission/')
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 20
+    permissions:
+      contents: write
 
     steps:
-      - name: Checkout source (immutable action commit)
+      - name: Checkout mission branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
-      - name: Install pinned Rust toolchain and quality components
+      - name: Install pinned Rust toolchain
         shell: pwsh
-        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
+        run: rustup toolchain install 1.100.1 --profile minimal --target x86_64-pc-windows-msvc
 
-      - name: Generate workspace lockfile for review
+      - name: Generate workspace Cargo.lock
         shell: pwsh
         run: cargo +1.100.1 generate-lockfile --verbose
 
-      - name: Upload generated workspace lockfile for review (even if validation fails)
+      - name: Upload Cargo.lock artifact for audit
         if: always() && hashFiles('Cargo.lock') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -46,8 +49,7 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
-      - name: Persist resolved Cargo.lock on the mission branch
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/mission/')
+      - name: Persist Cargo.lock through GitHub Contents API
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -65,7 +67,8 @@ jobs:
 
           try {
             $existing = Invoke-RestMethod -Method Get -Uri $uri -Headers $headers
-            $existingContent = ([string]$existing.content -replace 's', '')
+            $existingContent = [string]$existing.content
+            $existingContent = $existingContent.Replace([string][char]10, "").Replace([string][char]13, "").Replace(" ", "").Replace([string][char]9, "")
             if ($existingContent -eq $base64) {
               Write-Host "Cargo.lock already matches the generated dependency graph."
               return
@@ -94,6 +97,26 @@ jobs:
           $body = $payload | ConvertTo-Json -Depth 5 -Compress
           $result = Invoke-RestMethod -Method Put -Uri $uri -Headers $headers -ContentType "application/json" -Body $body
           Write-Host ("Cargo.lock persisted. Commit: {0}" -f $result.commit.sha)
+
+  windows_msvc:
+    name: Windows x64 MSVC / Rust 1.100.1
+    needs: persist_lockfile
+    if: ${{ always() && (needs.persist_lockfile.result == 'success' || needs.persist_lockfile.result == 'skipped') }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout validated branch head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain and quality components
+        shell: pwsh
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
 
       - name: Validate toolchain, smoke crate, workspace, and native window lifecycle
         shell: pwsh

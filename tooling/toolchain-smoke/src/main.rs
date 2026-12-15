@@ -1,3 +1,10 @@
+#[cfg(not(all(
+    target_arch = "x86_64",
+    target_os = "windows",
+    target_env = "msvc"
+)))]
+compile_error!("capri-toolchain-smoke requires x86_64-pc-windows-msvc");
+
 fn main() {
     println!(
         "Capri Windows toolchain smoke: {} {} {}",
@@ -9,15 +16,6 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn target_is_64_bit_windows_msvc() {
-        assert!(cfg!(all(
-            target_arch = "x86_64",
-            target_os = "windows",
-            target_env = "msvc"
-        )));
-    }
-
     #[test]
     fn package_identity_is_the_toolchain_smoke() {
         assert_eq!(env!("CARGO_PKG_NAME"), "capri-toolchain-smoke");

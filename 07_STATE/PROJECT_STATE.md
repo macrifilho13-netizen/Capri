@@ -48,7 +48,7 @@
 - AC-M0001-02: PASS — estado remoto Git preservado conforme critério revisado e DEC-011; working tree local e mudanças não publicadas continuam NOT_VERIFIED e fora do escopo deste AC.
 - AC-M0001-03: PASS — inventário remoto de código, manifests, build/test, CI e documentação registrado.
 - AC-M0001-04: PASS — conclusões materiais ligadas a caminhos e observações reais.
-- AC-M0001-05: PASS — nenhuma alteração de produto/arquitetura; somente documentação de estado/evidência/handoff/prompt nesta branch.
+- AC-M0001-05: PASS — nenhuma alteração de código, dependências, workflow, produto ou arquitetura; somente documentação de governança, missão, estado, evidência, handoff e prompt nesta branch.
 - AC-M0001-06: PASS — relatório e evidências salvos em 07_STATE/EVIDENCE/M0001/.
 
 A missão está IN_REVIEW (6/6 critérios PASS no escopo aprovado). A conclusão final depende da revisão humana da PR #2; não houve merge. O estado local continua NOT_VERIFIED e não é declarado limpo.

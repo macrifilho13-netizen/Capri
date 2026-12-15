@@ -1,9 +1,13 @@
-#[cfg(not(all(
-    target_arch = "x86_64",
-    target_os = "windows",
-    target_env = "msvc"
-)))]
-compile_error!("capri-toolchain-smoke requires x86_64-pc-windows-msvc");
+const _: () = {
+    assert!(
+        cfg!(all(
+            target_arch = "x86_64",
+            target_os = "windows",
+            target_env = "msvc"
+        )),
+        "capri-toolchain-smoke requires x86_64-pc-windows-msvc"
+    );
+};
 
 fn main() {
     println!(

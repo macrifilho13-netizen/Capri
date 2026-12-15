@@ -137,7 +137,7 @@ Os comandos são limitados a `tooling/toolchain-smoke`; não existe um Cargo wor
 
 O workflow `.github/workflows/windows-ci.yml` roda em `windows-2022` para pushes em `main`/`mission/**`, PRs direcionadas a `main` e acionamento manual. A CI instala explicitamente `rustfmt` e `clippy` no toolchain alvo e reutiliza o mesmo PowerShell local. A imagem hospedada é mutável; o run #5 aprovado observou Windows Server 2022 Datacenter build 20348, imagem `windows-2022` versão `20261207.389.1` e Visual Studio Enterprise `17.14.37906.3`, com MSVC `14.44.35207` e Windows SDK `10.0.26100.0`. O script imprime OS, `ImageOS`, `ImageVersion`, Visual Studio, MSVC e SDK e valida as versões críticas.
 
-A action de checkout usa SHA completo, permissão mínima `contents: read`, e `persist-credentials: false`. Não há actions de cache, artifacts, publicação ou secrets. Não se deve introduzir cache até haver justificativa e política explícita de chave, escopo e descarte.
+Antes do validador, o workflow instala explicitamente Rust `1.100.1` com perfil `minimal`, target `x86_64-pc-windows-msvc`, `rustfmt` e `clippy` por `rustup toolchain install`. Assim, a execução não depende do fallback de auto-instalação implícita do rustup. A action de checkout usa SHA completo, permissão mínima `contents: read`, e `persist-credentials: false`. Não há actions de cache, artifacts, publicação ou secrets. Não se deve introduzir cache até haver justificativa e política explícita de chave, escopo e descarte.
 
 ## 6. Secrets, variáveis, caches e artefatos
 
@@ -162,7 +162,7 @@ A action de checkout usa SHA completo, permissão mínima `contents: read`, e `p
 ## 8. Recuperação de erros frequentes
 
 - **`link.exe` ou `cl.exe` não encontrado:** abra novo terminal após instalar o Build Tools; rode o validador, que carrega `VsDevCmd.bat`. Verifique a workload Desktop C++ e o componente x64/x64.
-- **MSVC toolset divergente:** adicione a versão exata `14.52.37029` pelo Visual Studio Installer; não aceite silenciosamente uma versão próxima.
+- **MSVC toolset divergente:** instale/ative a versão fixada `14.44.35207` pelo Visual Studio Installer e confirme a seleção via `VsDevCmd`; não aceite silenciosamente uma versão próxima nem troque o pin por `14.52.37029` sem nova evidência e revisão.
 - **SDK ausente:** instale o componente `Microsoft.VisualStudio.Component.Windows11SDK.26100`; confirme `Include\10.0.26100.0` e `Lib\10.0.26100.0`.
 - **Target Rust ausente:** rode o `rustup target add` da seção 3.2; não troque para GNU.
 - **Rust divergente:** verifique se a raiz do repositório contém `rust-toolchain.toml` e se `rustup` está no PATH. Não altere o pin só para contornar falha local.
@@ -195,13 +195,13 @@ As quatro primeiras execuções falharam durante o ajuste do baseline e foram pr
 O run #5 não compila GPUI nem testa janela/runtime Capri; ele comprova apenas a toolchain e o smoke crate isolado. A instalação local do Visual Studio pelo bootstrapper está documentada, mas não foi executada pelo runner, que já recebe Visual Studio/SDK pré-provisionados.
 
 
-## 11. Validação do evento pull_request
+## 11. Validação mais recente antes da correção de revisão
 
-A PR #8, direcionada a main, executou o mesmo workflow com o evento pull_request e terminou com sucesso:
+A PR #8, direcionada a `main`, executou o workflow nos dois eventos no HEAD `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`:
 
-- PR: https://github.com/macrifilho13-netizen/Capri/pull/8
-- Run #8: https://github.com/macrifilho13-netizen/Capri/actions/runs/49458666388
-- Commit verificado: ca75d4da7aba2bacb4b4567e1b2031e172de55d6.
-- Resultado: checkout, instalação explícita de rustfmt/clippy e validador Windows completos, conclusão success.
+- Run #11 (push): https://github.com/macrifilho13-netizen/Capri/actions/runs/49459457717 — `success`.
+- Run #12 (pull_request): https://github.com/macrifilho13-netizen/Capri/actions/runs/49459465190 — `success`.
+
+Esses resultados antecedem a correção de instalação explícita do toolchain descrita nesta revisão e não devem ser apresentados como validação dessa correção. A evidência pós-correção será acrescentada após a conclusão das novas execuções.
 
 A PR permanece OPEN e não mesclada; a conclusão do CI não equivale à autorização de merge.

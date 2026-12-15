@@ -6,7 +6,7 @@
 **Dependências:** M0003  
 **Peso inicial:** 1 unidade no roadmap documental.
 **Branch de execução:** `mission/M0004-windows-reproducible`.
-**HEAD atual da branch/PR:** `e0ccd27fba265b541709582ade5f46c27c1586a0`.
+**HEAD de referência antes da correção desta revisão:** `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`; o HEAD corrente é sempre o exibido na PR #8.
 **Commit de código validado no run #5:** `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`.
 **PR:** https://github.com/macrifilho13-netizen/Capri/pull/8 (OPEN, não mesclada).
 
@@ -110,15 +110,15 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 ## 11. Relatório de execução
 
 - **Data/ambiente:** 2026-12-15; GitHub Actions `windows-2022`, Windows Server 2022 Datacenter build 20348, AMD64, imagem `20261207.389.1`.
-- **Repo/branch/commit:** `macrifilho13-netizen/Capri`; `mission/M0004-windows-reproducible`; HEAD `e0ccd27fba265b541709582ade5f46c27c1586a0` (código smoke test validado no run #5 em `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`).
+- **Repo/branch/referência:** `macrifilho13-netizen/Capri`; `mission/M0004-windows-reproducible`; HEAD pré-correção revisado `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`. O smoke baseline foi validado no run #5 em `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`; a correção da CI nesta revisão exige nova execução antes de AC-M0004-04 voltar a PASS.
 - **Resumo:** baseline Windows documentada; smoke crate isolado; PowerShell, ignore rules e CI adicionados. Run #5 aprovou todas as verificações.
 - **Arquivos/artefatos alterados:** `.gitignore`, `.gitattributes`, `rust-toolchain.toml`, `tooling/toolchain-smoke/{Cargo.toml,Cargo.lock,src/main.rs}`, `scripts/dev/validate-windows.ps1`, `.github/workflows/windows-ci.yml`, `BUILD_ENVIRONMENT_WINDOWS.md`, ADR-CAPRI-012/014, evidências AC-M0004-01..06 e registros de estado/handoff.
 - **Validações executadas:** `cargo fmt --all -- --check` PASS; `cargo clippy --locked --all-targets -- -D warnings` PASS; `cargo test --locked --target x86_64-pc-windows-msvc` PASS (1 passed); `cargo build --release --locked --target x86_64-pc-windows-msvc` PASS; `cargo run --release --locked --target x86_64-pc-windows-msvc` PASS.
 - **Evidência CI push:** run #5 `https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559`, status `success`.
-- **Evidência CI pull_request:** run #8 `https://github.com/macrifilho13-netizen/Capri/actions/runs/49458666388`, status `success`.
+- **Evidência CI anterior à correção:** run #11 (push) `https://github.com/macrifilho13-netizen/Capri/actions/runs/49459457717` e run #12 (pull_request) `https://github.com/macrifilho13-netizen/Capri/actions/runs/49459465190`, ambos `success` no HEAD `9ce4f1c9fb6d4a1cc0a1732f6a2864205c8a47a3`. Essas execuções não validam a alteração de instalação explícita aplicada nesta revisão.
 - **PR:** #8, aberta e não mesclada; merge depende de autorização específica.
 - **Histórico de correção:** runs #1–#4 identificaram, respectivamente, pin MSVC ausente (14.52 substituído por 14.44 observado), componente rustfmt ausente, lint de asserção constante e formatação do const check. Cada causa foi corrigida; o run #5 passou.
-- **Critérios aprovados:** 6/6.
+- **Critérios aprovados antes da revisão corretiva:** 6/6; AC-M0004-04 aguarda revalidação da CI após a alteração do workflow.
 - **Critérios reprovados:** 0.
 - **Critérios não verificados:** 0 AC; permanece explicitamente NOT_VERIFIED a estação local do usuário e o runtime desktop Win10/Win11, que não são provas exigidas pelas AC documentais desta missão.
 - **Riscos residuais:** GPUI real não compilada no workspace da aplicação; Windows 10 22H2/Windows 11 desktop não executados; estação local do usuário não identificada; lockfile completo do aplicativo depende da criação do workspace em M0005.
@@ -136,3 +136,11 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0003) estão `DONE` com evidências. Execute exclusivamente **M0004 — Ambiente Windows reproduzível**. Objetivo: Criar documentação e configuração do ambiente de desenvolvimento/build Windows de forma reproduzível. Resultado esperado: Toolchain fixada, setup limpo, instruções PowerShell, CI base e relatório de validação Windows. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
+
+## 14. Revisão corretiva da PR #8
+
+A revisão técnica da PR #8 identificou que o workflow dependia de auto-instalação implícita de um toolchain Rust ausente, comportamento deprecado pelo rustup. O workflow foi ajustado para executar `rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc` antes do validador.
+
+Também foi corrigida a instrução de recuperação de MSVC em `BUILD_ENVIRONMENT_WINDOWS.md`, que mencionava incorretamente `14.52.37029` apesar da baseline validada ser `14.44.35207`.
+
+**Estado nesta revisão:** correções preparadas para push; AC-M0004-04 está PENDING_REVALIDATION até as novas execuções push e pull_request concluírem no commit corretivo. Não fazer merge; M0005 permanece bloqueada.

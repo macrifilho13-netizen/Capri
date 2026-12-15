@@ -89,6 +89,7 @@ Baseline de produto 1.0 com jornadas J1–J8, prioridades Must/Should/Could, inc
 - **Repositório:** `macrifilho13-netizen/Capri`.
 - **Base de `main`:** `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`.
 - **Branch:** `mission/M0002-requirements-baseline`.
+- **PR:** [#4 — M0002: baseline de requisitos da Capri 1.0](https://github.com/macrifilho13-netizen/Capri/pull/4), aberta para revisão; não mesclada.
 - **Resumo:** baseline de requisitos 1.0 elaborada; jornadas detalhadas; matriz FR/NFR individual; decisões materiais registradas como pendentes; lifecycle Windows atualizado com fonte oficial.
 - **Critérios aprovados documentalmente:** 6/7.
 - **Critérios reprovados:** 0.

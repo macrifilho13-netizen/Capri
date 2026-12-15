@@ -32,7 +32,7 @@
 - Branch M0002: `mission/M0002-requirements-baseline`.
 - Alterações da missão estão isoladas na branch; `main` não foi alterada.
 - Nenhum merge foi autorizado ou executado para M0002.
-- PR de M0002 será criada/submetida para revisão humana; aprovação da baseline permanece pendente.
+- PR #4 aberta para revisão humana: https://github.com/macrifilho13-netizen/Capri/pull/4. PR aberta, sem merge; aprovação da baseline permanece pendente.
 
 ## 3. Working tree local
 

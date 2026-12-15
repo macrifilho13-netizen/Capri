@@ -38,7 +38,7 @@ Detalhes de implementação da baseline continuam pendentes em `02_PRODUCT/OPEN_
 
 ## 4. Procedimento obrigatório de entrada
 
-1. Reconciliar o estado remoto atual: PR #4, `main`, branch `mission/M0002-closeout) e PR de sincronização associada. Não confiar cegamente nos SHAs deste prompt; consulte os refs atuais.
+1. Reconciliar o estado remoto atual: PR #4, `main`, branch `mission/M0002-closeout` e PR de sincronização associada. Não confiar cegamente nos SHAs deste prompt; consulte os refs atuais.
 2. Se a sincronização documental ainda estiver aberta, apresentar seu escopo ao usuário e pedir autorização explícita para merge. Não presumir que a aprovação anterior da PR #4 cubra outra PR.
 3. Confirmar os arquivos de estado depois da integração.
 4. Informar que M0003 está READY, mas não iniciada.

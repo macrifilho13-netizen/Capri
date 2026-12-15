@@ -10,7 +10,10 @@ use gpui::{
     WindowOptions, div, px, rgb,
 };
 
-gpui::actions!(capri_shell, [FocusNext, FocusPrevious, ActivateFocusedRoute]);
+gpui::actions!(
+    capri_shell,
+    [FocusNext, FocusPrevious, ActivateFocusedRoute]
+);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum AppRoute {
@@ -162,7 +165,9 @@ impl CapriRootView {
             runtime,
             active_route: AppRoute::Overview,
             navigation_focus: std::array::from_fn(|index| {
-                cx.focus_handle().tab_index(index as isize + 1).tab_stop(true)
+                cx.focus_handle()
+                    .tab_index(index as isize + 1)
+                    .tab_stop(true)
             }),
         }
     }
@@ -181,9 +186,11 @@ impl CapriRootView {
     }
 
     fn activate_focused_route(&mut self, window: &Window, cx: &mut Context<Self>) {
-        if let Some(route) = AppRoute::ALL.iter().copied().find(|route| {
-            self.navigation_focus[route.index()].is_focused(window)
-        }) {
+        if let Some(route) = AppRoute::ALL
+            .iter()
+            .copied()
+            .find(|route| self.navigation_focus[route.index()].is_focused(window))
+        {
             self.select_route(route, cx);
         }
     }
@@ -736,9 +743,6 @@ mod tests {
         );
 
         window.simulate_keystrokes("shift-tab space");
-        assert_eq!(
-            window.read(|view, _| view.active_route),
-            AppRoute::Overview
-        );
+        assert_eq!(window.read(|view, _| view.active_route), AppRoute::Overview);
     }
 }

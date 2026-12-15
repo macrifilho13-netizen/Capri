@@ -7,7 +7,7 @@ use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
     App, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role, SharedString,
-    TitlebarOptions, Window, WindowOptions, actions, div, rgb,
+    TitlebarOptions, Window, WindowOptions, actions, div, px, rgb,
 };
 
 actions!(capri_shell, [Tab, TabPrev]);
@@ -173,7 +173,7 @@ impl CapriRootView {
             .aria_label("Navegação principal")
             .flex()
             .flex_col()
-            .w(design_tokens::SIDEBAR_WIDTH)
+            .w(px(design_tokens::SIDEBAR_WIDTH))
             .h_full()
             .gap(design_tokens::SPACE_2)
             .p(design_tokens::SPACE_4)
@@ -185,7 +185,7 @@ impl CapriRootView {
                     .id("brand")
                     .role(Role::Heading)
                     .aria_level(1)
-                    .text_size(design_tokens::FONT_TITLE)
+                    .text_size(px(design_tokens::FONT_TITLE))
                     .font_weight(gpui::FontWeight::BOLD)
                     .pb(design_tokens::SPACE_4)
                     .text_color(rgb(design_tokens::TEXT_PRIMARY))
@@ -271,7 +271,7 @@ impl CapriRootView {
             )
             .child(
                 div()
-                    .text_size(design_tokens::FONT_BODY)
+                    .text_size(px(design_tokens::FONT_BODY))
                     .text_color(rgb(design_tokens::TEXT_SECONDARY))
                     .child(state.message()),
             )
@@ -285,10 +285,10 @@ impl CapriRootView {
             .aria_label("Conteúdo principal")
             .flex_1()
             .h_full()
-            .p(design_tokens::CONTENT_GUTTER)
+            .p(px(design_tokens::CONTENT_GUTTER))
             .child(
                 div()
-                    .max_w(design_tokens::CONTENT_MAX_WIDTH)
+                    .max_w(px(design_tokens::CONTENT_MAX_WIDTH))
                     .flex()
                     .flex_col()
                     .gap(design_tokens::SPACE_4)
@@ -297,14 +297,14 @@ impl CapriRootView {
                             .id("page-heading")
                             .role(Role::Heading)
                             .aria_level(2)
-                            .text_size(design_tokens::FONT_TITLE)
+                            .text_size(px(design_tokens::FONT_TITLE))
                             .font_weight(gpui::FontWeight::BOLD)
                             .text_color(rgb(design_tokens::TEXT_PRIMARY))
                             .child(route.label()),
                     )
                     .child(
                         div()
-                            .text_size(design_tokens::FONT_BODY)
+                            .text_size(px(design_tokens::FONT_BODY))
                             .text_color(rgb(design_tokens::TEXT_SECONDARY))
                             .child(route.description()),
                     )
@@ -319,7 +319,7 @@ impl CapriRootView {
             .id("context-panel")
             .role(Role::Complementary)
             .aria_label("Contexto da tela")
-            .w(design_tokens::CONTEXT_WIDTH)
+            .w(px(design_tokens::CONTEXT_WIDTH))
             .h_full()
             .p(design_tokens::SPACE_4)
             .bg(rgb(design_tokens::SIDEBAR_BACKGROUND))
@@ -330,6 +330,7 @@ impl CapriRootView {
             .gap(design_tokens::SPACE_3)
             .child(
                 div()
+                    .id("context-heading")
                     .role(Role::Heading)
                     .aria_level(2)
                     .font_weight(gpui::FontWeight::BOLD)
@@ -338,13 +339,13 @@ impl CapriRootView {
             )
             .child(
                 div()
-                    .text_size(design_tokens::FONT_BODY)
+                    .text_size(px(design_tokens::FONT_BODY))
                     .text_color(rgb(design_tokens::TEXT_SECONDARY))
                     .child(self.route.label()),
             )
             .child(
                 div()
-                    .text_size(design_tokens::FONT_CAPTION)
+                    .text_size(px(design_tokens::FONT_CAPTION))
                     .text_color(rgb(design_tokens::TEXT_SECONDARY))
                     .child("A estrutura contextual será preenchida pelas próximas missões."),
             )
@@ -408,7 +409,7 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{Keystroke, TestApp, TestAppContext};
+    use gpui::{Keystroke, TestApp, TestAppContext, VisualContext};
 
     #[test]
     fn gpui_can_create_the_capri_root_view() {
@@ -463,6 +464,7 @@ mod tests {
         let (view, cx) = cx.add_window_view(|window, cx| {
             CapriRootView::new(ApplicationRuntime::start(), window, cx)
         });
+        let window_handle = cx.window_handle();
         let first_focus = view.read_with(cx, |view, _| view.navigation_focus[0].clone());
         view.update_in(cx, |_, window, _| {
             assert!(first_focus.is_focused(window));
@@ -475,13 +477,13 @@ mod tests {
             ]);
         });
 
-        cx.dispatch_keystroke(*view, Keystroke::parse("tab").unwrap());
+        cx.dispatch_keystroke(window_handle, Keystroke::parse("tab").unwrap());
         let second_focus = view.read_with(cx, |view, _| view.navigation_focus[1].clone());
         view.update_in(cx, |_, window, _| {
             assert!(second_focus.is_focused(window));
         });
 
-        cx.dispatch_keystroke(*view, Keystroke::parse("shift-tab").unwrap());
+        cx.dispatch_keystroke(window_handle, Keystroke::parse("shift-tab").unwrap());
         view.update_in(cx, |_, window, _| {
             assert!(first_focus.is_focused(window));
         });

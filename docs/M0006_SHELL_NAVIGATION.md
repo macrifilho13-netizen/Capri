@@ -75,3 +75,16 @@
 - Sem I/O de disco/rede ou chamadas Windows no render path.
 - Resize, contraste, escala/DPI, tabulação e ativação por teclado precisam de evidência em Windows identificado.
 - Não declarar Windows 10 22H2 nem hardware x64 nativo compatível sem teste real.
+
+
+## Implementação M0006 no HEAD 12b1ade
+
+O shell atual contém oito rotas, sidebar em quatro grupos, barra contextual, página Visão geral e placeholders claramente identificados para futuras missões. Nenhum provider, conversa, tool, Skill, agente ou serviço é simulado.
+
+Os tokens estão centralizados no módulo design_tokens de apps/capri-desktop/src/lib.rs. FocusHandles, tab order, Tab/Shift+Tab e Enter/Espaço estão implementados. Um teste GPUI simula Tab+Enter para Conversas e Shift+Tab+Espaço para Visão geral. Um teste unitário de contraste valida dez pares documentados com limiar WCAG AA 4,5:1.
+
+O script scripts/dev/test-window-lifecycle.ps1 foi ampliado para registrar DPI, redimensionar a janela para 980×680, enviar Tab e Enter ao HWND Capri identificado, capturar por PrintWindow e fechar por WM_CLOSE. Isso ainda não é evidência até o job completar e a captura ser inspecionada.
+
+**Contraste preliminar calculado:** texto primário/canvas 16,81:1; secundário/canvas 7,83:1; navegação/sidebar 8,41:1; muted/sidebar 5,41:1; rótulo/sidebar 4,52:1; metadado/surface 4,92:1; warning/surface 7,35:1; error/error-surface 4,85:1; accent/canvas 8,94:1; texto selecionado/active surface 10,58:1. O teste automatizado foi adicionado, mas a aprovação depende da CI.
+
+**Limitações:** o runner gráfico é Windows 11 Enterprise ARM64 com executável x64 emulado. Não comprova Windows 11 em host x64 nem Windows 10 22H2. Nenhuma captura M0006 foi concluída/inspecionada até este registro.

@@ -47,3 +47,8 @@ A implementação inicial da shell e documentação foi gravada nesta branch. To
 ## Próximo passo
 
 Verificar CI acionada pelo commit inicial desta branch e inspecionar eventuais falhas de compilação. Corrigir APIs GPUI incompatíveis com a versão 0.3.0, depois obter captura visual inspecionada e teste nativo de teclado/resize em Windows identificado. Não iniciar M0007. Não fazer merge/publicação sem aprovação humana.
+
+
+## Atualização autoritativa da sessão — HEAD 12b1ade
+
+A branch contém a implementação inicial do shell com oito rotas, navegação por teclado, estados Empty/Loading/Error, tokens centralizados e testes GPUI de navegação e contraste WCAG AA. O smoke nativo agora verifica DPI, resize 980×680, Tab/Enter no HWND Capri, captura PrintWindow e WM_CLOSE. A execução Windows 11 ARM64/x64-emulado ainda não terminou; captura não foi produzida/inspecionada. Push #74 (49625149127) e PR #75 (49625164492) estavam IN_PROGRESS na última consulta. PR #10 permanece Draft e sem merge. Critérios AC-M0006-01..06 permanecem NOT_VERIFIED.

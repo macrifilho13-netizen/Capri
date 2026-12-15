@@ -36,3 +36,12 @@
 - CI pós-merge da main: https://github.com/macrifilho13-netizen/Capri/actions/runs/49616334250 — Windows x64/MSVC SUCCESS; desktop job SKIPPED no push.
 
 Executar uma missão por vez. Critérios sem evidência permanecem NOT_VERIFIED. PR/merge/publicação da M0006 exigem aprovação humana.
+
+
+## Atualização de execução M0006 — HEAD 12b1ade
+
+- Implementação inicial do shell, navegação, estados e design tokens presente no branch.
+- Teste GPUI de navegação por teclado e teste de contraste WCAG AA adicionados.
+- Smoke script ampliado para DPI, resize, sequência Tab/Enter, captura e fechamento; evidência visual ainda pendente.
+- Push #74 (49625149127) e PR #75 (49625164492) IN_PROGRESS na última observação.
+- PR #10 OPEN/DRAFT, sem merge. Todos os seis ACs continuam NOT_VERIFIED.

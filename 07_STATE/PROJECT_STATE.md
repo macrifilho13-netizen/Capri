@@ -45,3 +45,8 @@ PR #9 foi mesclada com merge commit `8727a235b442af404482c375938dcc27c04ea7e0`; 
 - Windows 10 22H2 ainda não foi testado neste ciclo.
 - GPUI 0.3.0 permanece pré-1.0.
 - Working tree local original continua NOT_VERIFIED; nenhuma afirmação de limpeza local.
+
+
+## Atualização M0006 — HEAD 12b1ade
+
+M0006 permanece IN_PROGRESS com 0/6 AC PASS e 6 NOT_VERIFIED. O branch contém shell de oito rotas, navegação por teclado, estados de apresentação, design tokens e testes de navegação/contraste. O smoke nativo foi ampliado para DPI, resize, Tab/Enter, PrintWindow e WM_CLOSE, mas ainda não foi concluído nem inspecionado. PR #10 permanece OPEN/DRAFT. Push #74 (49625149127) e PR #75 (49625164492) estavam IN_PROGRESS na última consulta; o runner GUI ainda não havia chegado à captura. Working tree local permanece NOT_VERIFIED.

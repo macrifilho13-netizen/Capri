@@ -54,3 +54,14 @@ Os critérios começam NOT_VERIFIED. Só alterar com evidência reproduzível. N
 10. Não iniciar M0007 em paralelo.
 
 Primeiro passo: confirmar a execução de CI do commit inicial e validar compilação/compatibilidade da API GPUI 0.3.0.
+
+
+## Atualização autoritativa — 2026-12-15 / M0006
+
+O snapshot acima foi atualizado durante a execução. Fonte de estado atual: HEAD do branch mission/M0006-shell-navigation-visual-shell em 12b1ade728233e3f9e43ad58cf896d47ef6d5f1f. M0005 está integrada à main pelo merge 8727a235b442af404482c375938dcc27c04ea7e0. PR #10 permanece OPEN/DRAFT, sem merge.
+
+A M0006 implementou shell de oito rotas, sidebar, top bar, Overview, placeholders, estados Empty/Loading/Error, design tokens centralizados, teste GPUI de navegação por Tab/Shift+Tab/Enter/Espaço e teste de contraste WCAG AA. O script de smoke foi ampliado para DPI, resize 980×680, mensagens Tab/Enter no HWND validado, PrintWindow e WM_CLOSE.
+
+Checks do HEAD 12b1ade: push run #74 49625149127 e PR run #75 49625164492 estavam IN_PROGRESS na última consulta. O job gráfico Windows 11 Enterprise ARM64/x64-emulado havia concluído configuração e estava em teste/build; captura não começou. Logs ativos não estavam acessíveis. Nenhum screenshot M0006 foi produzido/inspecionado; ACs 01–06 continuam NOT_VERIFIED.
+
+Primeiro passo: consultar o status final de #74/#75. Se passarem, baixar e inspecionar o artefato capri-windows11-desktop-49625164492 e conferir se a captura mostra a rota Conversas após Tab/Enter, além de DPI/resize/WM_CLOSE nos logs. Se falharem, ler logs exatos e corrigir apenas o problema demonstrado. Não atualizar branch enquanto houver checks ativos porque a concorrência cancela runs. Não iniciar M0007 nem mesclar PR #10 sem aprovação humana.

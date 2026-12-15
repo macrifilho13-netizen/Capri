@@ -106,10 +106,14 @@ impl AppRoute {
             Self::Overview => "Um ponto de partida claro para trabalhar com a Capri.",
             Self::Conversations => "Conversas, contexto e histórico local em um único espaço.",
             Self::Providers => "Configure e acompanhe os provedores de modelos suportados.",
-            Self::Tools => "Inspecione ferramentas, contratos e permissões antes de qualquer execução.",
+            Self::Tools => {
+                "Inspecione ferramentas, contratos e permissões antes de qualquer execução."
+            },
             Self::Skills => "Organize Skills com origem, manifesto e capacidades explícitas.",
             Self::Agents => "Acompanhe tarefas e delegações com limites definidos.",
-            Self::ComputerUse => "Observe e, quando autorizado, interaja com o desktop de forma controlada.",
+            Self::ComputerUse => {
+                "Observe e, quando autorizado, interaja com o desktop de forma controlada."
+            },
             Self::Operations => "Acompanhe o estado operacional e os diagnósticos da aplicação.",
         }
     }
@@ -232,24 +236,15 @@ impl CapriRootView {
             )
     }
 
-    fn nav_group(
-        &self,
-        title: &'static str,
-        routes: &[AppRoute],
-        cx: &mut Context<Self>,
-    ) -> Div {
-        let mut group = div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(
-                div()
-                    .px_3()
-                    .py_2()
-                    .text_size(px(10.))
-                    .text_color(rgb(0x738397))
-                    .child(title),
-            );
+    fn nav_group(&self, title: &'static str, routes: &[AppRoute], cx: &mut Context<Self>) -> Div {
+        let mut group = div().flex().flex_col().gap_1().child(
+            div()
+                .px_3()
+                .py_2()
+                .text_size(px(10.))
+                .text_color(rgb(0x738397))
+                .child(title),
+        );
 
         for route in routes {
             group = group.child(self.nav_item(*route, cx));
@@ -391,11 +386,7 @@ impl CapriRootView {
             )
     }
 
-    fn page_heading(
-        eyebrow: &'static str,
-        title: &'static str,
-        description: &'static str,
-    ) -> Div {
+    fn page_heading(eyebrow: &'static str, title: &'static str, description: &'static str) -> Div {
         div()
             .flex()
             .flex_col()
@@ -434,13 +425,7 @@ impl CapriRootView {
             .p_5()
             .rounded_lg()
             .bg(rgb(0x182330))
-            .child(
-                div()
-                    .w(px(28.))
-                    .h(px(3.))
-                    .rounded_lg()
-                    .bg(rgb(accent)),
-            )
+            .child(div().w(px(28.)).h(px(3.)).rounded_lg().bg(rgb(accent)))
             .child(
                 div()
                     .text_size(px(10.))
@@ -626,12 +611,7 @@ impl Render for CapriRootView {
                     .flex_1()
                     .h_full()
                     .child(self.top_bar())
-                    .child(
-                        div()
-                            .flex_1()
-                            .p_8()
-                            .child(self.render_content()),
-                    ),
+                    .child(div().flex_1().p_8().child(self.render_content())),
             )
     }
 }
@@ -667,8 +647,8 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashSet;
     use gpui::TestApp;
+    use std::collections::HashSet;
 
     #[test]
     fn route_catalog_has_unique_stable_ids() {
@@ -706,17 +686,9 @@ mod tests {
     #[test]
     fn gpui_can_create_the_capri_shell_root_view() {
         let mut app = TestApp::new();
-        let window = app.open_window(|_, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), cx)
-        });
+        let window = app.open_window(|_, cx| CapriRootView::new(ApplicationRuntime::start(), cx));
 
-        assert_eq!(
-            window.read(|view, _| view.product_name()),
-            "Capri"
-        );
-        assert_eq!(
-            window.read(|view, _| view.product_version()),
-            "0.1.0"
-        );
+        assert_eq!(window.read(|view, _| view.product_name()), "Capri");
+        assert_eq!(window.read(|view, _| view.product_version()), "0.1.0");
     }
 }

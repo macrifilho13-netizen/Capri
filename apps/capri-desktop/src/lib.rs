@@ -338,6 +338,7 @@ pub struct CapriRootView {
     active_route: AppRoute,
     navigation_focus: [FocusHandle; 8],
     navigation_scroll: ScrollHandle,
+    content_scroll: ScrollHandle,
     focused_route: Option<AppRoute>,
 }
 
@@ -353,6 +354,7 @@ impl CapriRootView {
                     .tab_stop(true)
             }),
             navigation_scroll: ScrollHandle::new(),
+            content_scroll: ScrollHandle::new(),
             focused_route: Some(AppRoute::Overview),
         }
     }
@@ -663,6 +665,7 @@ impl CapriRootView {
     ) -> Div {
         div()
             .flex_1()
+            .min_w(px(240.))
             .flex()
             .flex_col()
             .gap_3()
@@ -729,7 +732,7 @@ impl CapriRootView {
     }
 
     fn render_content(&self) -> Div {
-        let mut page = div().flex().flex_col().gap_6();
+        let mut page = div().flex().flex_col().gap_6().w_full();
 
         if self.active_route == AppRoute::Overview {
             page = page
@@ -768,6 +771,8 @@ impl CapriRootView {
                 .child(
                     div()
                         .flex()
+                        .flex_wrap()
+                        .w_full()
                         .gap_4()
                         .child(Self::info_card(
                             "APLICAÇÃO",
@@ -867,9 +872,20 @@ impl Render for CapriRootView {
                     .flex()
                     .flex_col()
                     .flex_1()
+                    .min_w_0()
                     .h_full()
                     .child(self.top_bar())
-                    .child(div().flex_1().p_8().child(self.render_content())),
+                    .child(
+                        div()
+                            .id("capri-main-content")
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.content_scroll)
+                            .p_8()
+                            .child(self.render_content()),
+                    ),
             )
     }
 }

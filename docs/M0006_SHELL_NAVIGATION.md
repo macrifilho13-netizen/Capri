@@ -82,8 +82,11 @@ Não há token `SUCCESS` nesta missão porque a shell não apresenta um estado p
 - Unidade base: 4 px.
 - Escala: 4, 8, 12, 16, 24 e 32 px.
 - Sidebar inicial: 252 px; conteúdo ocupa o espaço restante.
-- Layout em flex; a área de navegação é rolável e mantém cabeçalho/rodapé fixos.
-- O item selecionado é trazido para a área visível com um `ScrollHandle` persistente, inclusive na navegação por teclado.
+- Layout em flex; a barra lateral mantém cabeçalho/rodapé fixos e a navegação tem rolagem própria.
+- O conteúdo principal tem rolagem vertical independente.
+- A Visão geral ocupa a largura disponível; cartões têm largura mínima de 240 px e quebram automaticamente em novas linhas conforme a janela é redimensionada.
+- Os contêineres flexíveis usam largura mínima zero para evitar que conteúdo intrínseco force expansão horizontal.
+- O item selecionado/focado é trazido para a área visível com um `ScrollHandle` persistente.
 
 ## Foco, teclado e semântica
 
@@ -111,7 +114,7 @@ Não há token `SUCCESS` nesta missão porque a shell não apresenta um estado p
 
 ## Implementação M0006 — navegação, acessibilidade e contraste
 
-O shell contém oito rotas, agrupadas em quatro seções. A barra lateral mantém cabeçalho e painel de ambiente fixos e usa uma coluna de navegação rolável. Os doze filhos diretos da coluna (quatro cabeçalhos e oito rotas) têm índices estáveis; cada mudança de rota chama `ScrollHandle::scroll_to_item` para revelar o item selecionado.
+O shell contém oito rotas, agrupadas em quatro seções. A barra lateral mantém cabeçalho e painel de ambiente fixos e usa uma coluna de navegação rolável. O conteúdo principal tem rolagem vertical independente. A Visão geral usa largura plena; seus três cartões têm largura mínima de 240 px e quebram em novas linhas conforme o espaço disponível. Os contêineres flexíveis permitem encolher abaixo da largura intrínseca do conteúdo, evitando corte horizontal. Os doze filhos diretos da coluna de navegação (quatro cabeçalhos e oito rotas) têm índices estáveis; cada mudança de rota chama `ScrollHandle::scroll_to_item` para revelar o item selecionado.
 
 O contêiner declara `Role::Navigation`; cada rota declara `Role::Button`, ID estável, foco tabulável e rótulo acessível. A rota ativa anuncia “página atual”. O foco atual é mantido separado do estado de rota ativa; Tab/Shift+Tab atualizam o foco e deslocam a viewport sem ativar a rota. O foco visual usa um contorno de 2 px no token `FOCUS_RING` e fundo `SURFACE_ACTIVE`.
 

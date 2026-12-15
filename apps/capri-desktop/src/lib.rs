@@ -6,8 +6,8 @@
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
-    App, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, TitlebarOptions, Window,
-    WindowOptions, div, px, rgb,
+    App, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, Role, ScrollHandle,
+    TitlebarOptions, Window, WindowOptions, div, px, rgb,
 };
 
 gpui::actions!(
@@ -33,6 +33,31 @@ mod design_tokens {
     pub const WARNING: u32 = 0xD9A85E;
     pub const ERROR: u32 = 0xD97777;
     pub const ERROR_SURFACE: u32 = 0x342326;
+    pub const FOCUS_RING: u32 = ACCENT;
+    pub const NAV_MARKER: u32 = 0x344252;
+    pub const NAV_BADGE_TEXT: u32 = 0xC4CFDA;
+    pub const ENVIRONMENT_TITLE: u32 = 0xDCE5ED;
+    pub const ENVIRONMENT_DESCRIPTION: u32 = 0x91A0B1;
+    pub const TOP_BAR_SURFACE: u32 = 0x0F151E;
+    pub const TOP_BAR_EYEBROW: u32 = 0x74869A;
+    pub const TOP_BAR_TEXT: u32 = 0xE8EEF4;
+    pub const STATUS_SURFACE: u32 = 0x182A2E;
+    pub const STATUS_TEXT: u32 = 0x79D5C3;
+    pub const PAGE_EYEBROW: u32 = 0x70BEB3;
+    pub const PAGE_DESCRIPTION: u32 = 0xA0ADBB;
+    pub const CARD_TITLE: u32 = 0xE6EDF4;
+    pub const EMPTY_ACCENT: u32 = 0x8EA5BC;
+    pub const LOADING_SURFACE: u32 = 0x1D2C36;
+    pub const LOADING_ACCENT: u32 = PAGE_EYEBROW;
+    pub const FEEDBACK_TITLE: u32 = TOP_BAR_TEXT;
+    pub const FEEDBACK_DESCRIPTION: u32 = 0xA7B4C1;
+    pub const OVERVIEW_SURFACE: u32 = 0x1A2B32;
+    pub const OVERVIEW_ACCENT: u32 = 0x75CBBB;
+    pub const OVERVIEW_TEXT: u32 = 0xA6B7C2;
+    pub const SECTION_TITLE: u32 = 0xD7E0E9;
+    pub const SECTION_DESCRIPTION: u32 = 0x8F9EAD;
+    pub const PLANNED_DESCRIPTION: u32 = 0xB3C1CD;
+    pub const NEUTRAL_ACCENT: u32 = 0x8FA5C1;
 
     #[cfg(test)]
     mod tests {
@@ -68,15 +93,34 @@ mod design_tokens {
                 ("navigation text / sidebar", NAV_TEXT, SIDEBAR),
                 ("muted navigation / sidebar", MUTED, SIDEBAR),
                 ("group label / sidebar", GROUP_LABEL, SIDEBAR),
+                ("footer text / sidebar", TEXT_SECONDARY, SIDEBAR),
+                ("navigation text / focused item", NAV_TEXT, SURFACE_ACTIVE),
+                ("navigation detail / focused item", TEXT_SECONDARY, SURFACE_ACTIVE),
+                ("focus ring / sidebar", FOCUS_RING, SIDEBAR),
+                ("focus ring / selected item", FOCUS_RING, SURFACE_ACTIVE),
+                ("environment title / surface", ENVIRONMENT_TITLE, SURFACE),
+                ("environment description / surface", ENVIRONMENT_DESCRIPTION, SURFACE),
+                ("top bar eyebrow / top bar", TOP_BAR_EYEBROW, TOP_BAR_SURFACE),
+                ("top bar title / top bar", TOP_BAR_TEXT, TOP_BAR_SURFACE),
+                ("connection status / status surface", STATUS_TEXT, STATUS_SURFACE),
+                ("page eyebrow / canvas", PAGE_EYEBROW, CANVAS),
+                ("page description / canvas", PAGE_DESCRIPTION, CANVAS),
                 ("card metadata / surface", CARD_META, SURFACE),
+                ("card title / surface", CARD_TITLE, SURFACE),
+                ("card description / surface", TEXT_SECONDARY, SURFACE),
+                ("empty state / surface", EMPTY_ACCENT, SURFACE),
+                ("loading state / loading surface", LOADING_ACCENT, LOADING_SURFACE),
+                ("error state / error surface", ERROR, ERROR_SURFACE),
+                ("error description / error surface", FEEDBACK_DESCRIPTION, ERROR_SURFACE),
+                ("overview accent / overview surface", OVERVIEW_ACCENT, OVERVIEW_SURFACE),
+                ("overview description / overview surface", OVERVIEW_TEXT, OVERVIEW_SURFACE),
+                ("section title / canvas", SECTION_TITLE, CANVAS),
+                ("section description / canvas", SECTION_DESCRIPTION, CANVAS),
+                ("planned route description / status surface", PLANNED_DESCRIPTION, STATUS_SURFACE),
                 ("warning / surface", WARNING, SURFACE),
                 ("error / error surface", ERROR, ERROR_SURFACE),
                 ("accent / canvas", ACCENT, CANVAS),
-                (
-                    "selected text / active surface",
-                    TEXT_PRIMARY,
-                    SURFACE_ACTIVE,
-                ),
+                ("selected text / active surface", TEXT_PRIMARY, SURFACE_ACTIVE),
             ];
 
             for (name, foreground, background) in pairs {
@@ -124,6 +168,20 @@ impl AppRoute {
             Self::Agents => 5,
             Self::ComputerUse => 6,
             Self::Operations => 7,
+        }
+    }
+
+    /// Child index inside the flat scrollable navigation column.
+    const fn navigation_item_index(self) -> usize {
+        match self {
+            Self::Overview => 1,
+            Self::Conversations => 2,
+            Self::Providers => 4,
+            Self::Tools => 6,
+            Self::Skills => 7,
+            Self::Agents => 8,
+            Self::ComputerUse => 9,
+            Self::Operations => 11,
         }
     }
 
@@ -234,6 +292,7 @@ pub struct CapriRootView {
     runtime: ApplicationRuntime,
     active_route: AppRoute,
     navigation_focus: [FocusHandle; 8],
+    navigation_scroll: ScrollHandle,
 }
 
 impl CapriRootView {
@@ -247,6 +306,7 @@ impl CapriRootView {
                     .tab_index(index as isize + 1)
                     .tab_stop(true)
             }),
+            navigation_scroll: ScrollHandle::new(),
         }
     }
 
@@ -260,6 +320,8 @@ impl CapriRootView {
 
     fn select_route(&mut self, route: AppRoute, cx: &mut Context<Self>) {
         self.active_route = route;
+        self.navigation_scroll
+            .scroll_to_item(route.navigation_item_index());
         cx.notify();
     }
 
@@ -288,16 +350,26 @@ impl CapriRootView {
         let marker = if selected {
             design_tokens::ACCENT
         } else {
-            0x344252
+            design_tokens::NAV_MARKER
+        };
+        let accessible_label = if selected {
+            format!("{} — página atual", route.label())
+        } else {
+            route.label().to_owned()
         };
 
         div()
             .id(route.id())
+            .role(Role::Button)
             .track_focus(&self.navigation_focus[route.index()])
             .tab_stop(true)
-            .focus_visible(|style| style.bg(rgb(0x34485A)))
-            .aria_label(route.label())
-            .aria_selected(selected)
+            .focus_visible(|style| {
+                style
+                    .bg(rgb(design_tokens::SURFACE_ACTIVE))
+                    .border_2()
+                    .border_color(rgb(design_tokens::FOCUS_RING))
+            })
+            .aria_label(accessible_label)
             .on_click(cx.listener(move |view, _event, _window, cx| {
                 view.select_route(route, cx);
             }))
@@ -322,7 +394,7 @@ impl CapriRootView {
                     .text_color(rgb(if selected {
                         design_tokens::CANVAS
                     } else {
-                        0xC4CFDA
+                        design_tokens::NAV_BADGE_TEXT
                     }))
                     .child(route.code()),
             )
@@ -341,40 +413,23 @@ impl CapriRootView {
                     .child(
                         div()
                             .text_size(px(10.))
-                            .text_color(rgb(design_tokens::MUTED))
+                            .text_color(rgb(design_tokens::TEXT_SECONDARY))
                             .child(route.owner_mission().unwrap_or("Área principal")),
                     ),
             )
     }
 
-    fn nav_group(&self, title: &'static str, routes: &[AppRoute], cx: &mut Context<Self>) -> Div {
-        let mut group = div().flex().flex_col().gap_1().child(
-            div()
-                .px_3()
-                .py_2()
-                .text_size(px(10.))
-                .text_color(rgb(design_tokens::GROUP_LABEL))
-                .child(title),
-        );
-
-        for route in routes {
-            group = group.child(self.nav_item(*route, cx));
-        }
-
-        group
+    fn nav_group_label(title: &'static str) -> Div {
+        div()
+            .px_3()
+            .pt_3()
+            .pb_2()
+            .text_size(px(10.))
+            .text_color(rgb(design_tokens::GROUP_LABEL))
+            .child(title)
     }
 
     fn sidebar(&self, cx: &mut Context<Self>) -> Div {
-        let workspace = [AppRoute::Overview, AppRoute::Conversations];
-        let integrations = [AppRoute::Providers];
-        let capabilities = [
-            AppRoute::Tools,
-            AppRoute::Skills,
-            AppRoute::Agents,
-            AppRoute::ComputerUse,
-        ];
-        let system = [AppRoute::Operations];
-
         div()
             .flex()
             .flex_col()
@@ -426,16 +481,27 @@ impl CapriRootView {
             .child(
                 div()
                     .id("capri-sidebar-navigation")
+                    .role(Role::Navigation)
+                    .aria_label("Navegação principal")
                     .flex()
                     .flex_col()
                     .flex_1()
                     .overflow_y_scroll()
+                    .track_scroll(&self.navigation_scroll)
                     .w_full()
-                    .gap_4()
-                    .child(self.nav_group("WORKSPACE", &workspace, cx))
-                    .child(self.nav_group("INTEGRAÇÕES", &integrations, cx))
-                    .child(self.nav_group("CAPACIDADES", &capabilities, cx))
-                    .child(self.nav_group("SISTEMA", &system, cx)),
+                    .gap_1()
+                    .child(Self::nav_group_label("WORKSPACE"))
+                    .child(self.nav_item(AppRoute::Overview, cx))
+                    .child(self.nav_item(AppRoute::Conversations, cx))
+                    .child(Self::nav_group_label("INTEGRAÇÕES"))
+                    .child(self.nav_item(AppRoute::Providers, cx))
+                    .child(Self::nav_group_label("CAPACIDADES"))
+                    .child(self.nav_item(AppRoute::Tools, cx))
+                    .child(self.nav_item(AppRoute::Skills, cx))
+                    .child(self.nav_item(AppRoute::Agents, cx))
+                    .child(self.nav_item(AppRoute::ComputerUse, cx))
+                    .child(Self::nav_group_label("SISTEMA"))
+                    .child(self.nav_item(AppRoute::Operations, cx)),
             )
             .child(
                 div()
@@ -448,13 +514,13 @@ impl CapriRootView {
                     .child(
                         div()
                             .text_size(px(11.))
-                            .text_color(rgb(0xDCE5ED))
+                            .text_color(rgb(design_tokens::ENVIRONMENT_TITLE))
                             .child("AMBIENTE LOCAL"),
                     )
                     .child(
                         div()
                             .text_size(px(10.))
-                            .text_color(rgb(0x91A0B1))
+                            .text_color(rgb(design_tokens::ENVIRONMENT_DESCRIPTION))
                             .child("Integrações externas permanecem desligadas."),
                     ),
             )
@@ -462,7 +528,7 @@ impl CapriRootView {
                 div()
                     .px_2()
                     .text_size(px(10.))
-                    .text_color(rgb(0x6F8092))
+                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
                     .child(format!("Capri {} · Preview", self.product_version())),
             )
     }
@@ -475,7 +541,7 @@ impl CapriRootView {
             .w_full()
             .px_8()
             .py_4()
-            .bg(rgb(0x0F151E))
+            .bg(rgb(design_tokens::TOP_BAR_SURFACE))
             .child(
                 div()
                     .flex()
@@ -484,13 +550,13 @@ impl CapriRootView {
                     .child(
                         div()
                             .text_size(px(10.))
-                            .text_color(rgb(0x74869A))
+                            .text_color(rgb(design_tokens::TOP_BAR_EYEBROW))
                             .child("CAPRI  /  WORKSPACE"),
                     )
                     .child(
                         div()
                             .text_size(px(14.))
-                            .text_color(rgb(0xE8EEF4))
+                            .text_color(rgb(design_tokens::TOP_BAR_TEXT))
                             .child(self.active_route.label()),
                     ),
             )
@@ -499,9 +565,9 @@ impl CapriRootView {
                     .px_3()
                     .py_2()
                     .rounded_lg()
-                    .bg(rgb(0x182A2E))
+                    .bg(rgb(design_tokens::STATUS_SURFACE))
                     .text_size(px(10.))
-                    .text_color(rgb(0x79D5C3))
+                    .text_color(rgb(design_tokens::STATUS_TEXT))
                     .child("LOCAL · SEM CONEXÕES"),
             )
     }
@@ -514,7 +580,7 @@ impl CapriRootView {
             .child(
                 div()
                     .text_size(px(10.))
-                    .text_color(rgb(0x70BEB3))
+                    .text_color(rgb(design_tokens::PAGE_EYEBROW))
                     .child(eyebrow),
             )
             .child(
@@ -526,7 +592,7 @@ impl CapriRootView {
             .child(
                 div()
                     .text_size(px(14.))
-                    .text_color(rgb(0xA0ADBB))
+                    .text_color(rgb(design_tokens::PAGE_DESCRIPTION))
                     .child(description),
             )
     }
@@ -555,7 +621,7 @@ impl CapriRootView {
             .child(
                 div()
                     .text_size(px(16.))
-                    .text_color(rgb(0xE6EDF4))
+                    .text_color(rgb(design_tokens::CARD_TITLE))
                     .child(title),
             )
             .child(
@@ -569,8 +635,8 @@ impl CapriRootView {
     fn render_feedback(state: PageState) -> Div {
         let (label, title, description) = state.copy();
         let (background, accent) = match state {
-            PageState::Empty => (design_tokens::SURFACE, 0x8EA5BC),
-            PageState::Loading => (0x1D2C36, 0x70BEB3),
+            PageState::Empty => (design_tokens::SURFACE, design_tokens::EMPTY_ACCENT),
+            PageState::Loading => (design_tokens::LOADING_SURFACE, design_tokens::LOADING_ACCENT),
             PageState::Error => (design_tokens::ERROR_SURFACE, design_tokens::ERROR),
         };
 
@@ -590,13 +656,13 @@ impl CapriRootView {
             .child(
                 div()
                     .text_size(px(17.))
-                    .text_color(rgb(0xE8EEF4))
+                    .text_color(rgb(design_tokens::FEEDBACK_TITLE))
                     .child(title),
             )
             .child(
                 div()
                     .text_size(px(13.))
-                    .text_color(rgb(0xA7B4C1))
+                    .text_color(rgb(design_tokens::FEEDBACK_DESCRIPTION))
                     .child(description),
             )
     }
@@ -618,11 +684,11 @@ impl CapriRootView {
                         .gap_2()
                         .p_5()
                         .rounded_lg()
-                        .bg(rgb(0x1A2B32))
+                        .bg(rgb(design_tokens::OVERVIEW_SURFACE))
                         .child(
                             div()
                                 .text_size(px(10.))
-                                .text_color(rgb(0x75CBBB))
+                                .text_color(rgb(design_tokens::OVERVIEW_ACCENT))
                                 .child("FUNDAÇÃO DO DESKTOP"),
                         )
                         .child(
@@ -634,7 +700,7 @@ impl CapriRootView {
                         .child(
                             div()
                                 .text_size(px(12.))
-                                .text_color(rgb(0xA6B7C2))
+                                .text_color(rgb(design_tokens::OVERVIEW_TEXT))
                                 .child("As áreas futuras aparecem na navegação, mas continuam indisponíveis até suas missões implementarem e validarem cada capacidade."),
                         ),
                 )
@@ -658,7 +724,7 @@ impl CapriRootView {
                             "AUTORIZAÇÕES",
                             "Sem ações",
                             "Nenhuma ferramenta ou ação externa está habilitada nesta etapa.",
-                            0x8FA5C1,
+                            design_tokens::NEUTRAL_ACCENT,
                         )),
                 )
                 .child(
@@ -669,13 +735,13 @@ impl CapriRootView {
                         .child(
                             div()
                                 .text_size(px(12.))
-                                .text_color(rgb(0xD7E0E9))
+                                .text_color(rgb(design_tokens::SECTION_TITLE))
                                 .child("PRÓXIMAS ÁREAS"),
                         )
                         .child(
                             div()
                                 .text_size(px(12.))
-                                .text_color(rgb(0x8F9EAD))
+                                .text_color(rgb(design_tokens::SECTION_DESCRIPTION))
                                 .child("Provedores, conversas, ferramentas e automações serão liberados por missões independentes, com validações próprias."),
                         ),
                 );
@@ -694,17 +760,17 @@ impl CapriRootView {
                         .gap_2()
                         .p_4()
                         .rounded_lg()
-                        .bg(rgb(0x182A2E))
+                        .bg(rgb(design_tokens::STATUS_SURFACE))
                         .child(
                             div()
                                 .text_size(px(10.))
-                                .text_color(rgb(0x75CBBB))
+                                .text_color(rgb(design_tokens::OVERVIEW_ACCENT))
                                 .child(format!("RESPONSABILIDADE: {mission}")),
                         )
                         .child(
                             div()
                                 .text_size(px(12.))
-                                .text_color(rgb(0xB3C1CD))
+                                .text_color(rgb(design_tokens::PLANNED_DESCRIPTION))
                                 .child("Esta rota faz parte da estrutura de navegação, mas ainda não representa uma funcionalidade disponível."),
                         ),
                 )
@@ -795,6 +861,17 @@ mod tests {
             if route != AppRoute::Overview {
                 assert!(route.owner_mission().is_some());
             }
+        }
+    }
+
+    #[test]
+    fn navigation_item_indices_match_the_flat_scroll_content() {
+        let expected = [1, 2, 4, 6, 7, 8, 9, 11];
+        let mut indices = HashSet::new();
+
+        for (route, expected_index) in AppRoute::ALL.into_iter().zip(expected) {
+            assert_eq!(route.navigation_item_index(), expected_index);
+            assert!(indices.insert(route.navigation_item_index()));
         }
     }
 

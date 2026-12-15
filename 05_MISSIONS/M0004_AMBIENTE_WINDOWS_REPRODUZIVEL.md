@@ -72,35 +72,23 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 ## 8. Critérios de aceitação
 
 - [x] **AC-M0004-01:** Toolchain e dependências têm versões exatas e fonte oficial.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-01.md`
-  - Estado final: `PASS`.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-01.md` ou referência equivalente.
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-01.md`.
   - Estado final: `PASS`.
 - [x] **AC-M0004-02:** Instruções PowerShell foram executadas em ambiente identificado.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-02.md`
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-02.md`.
   - Estado final: `PASS`.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-02.md` ou referência equivalente.
-  - Estado inicial: `NOT_VERIFIED`.
 - [x] **AC-M0004-03:** Build mínimo passa sem depender de configuração escondida.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-03.md`
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-03.md`.
   - Estado final: `PASS`.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-03.md` ou referência equivalente.
-  - Estado inicial: `NOT_VERIFIED`.
 - [x] **AC-M0004-04:** CI reproduz as verificações locais acordadas.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-04.md`
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-04.md`.
   - Estado final: `PASS`.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-04.md` ou referência equivalente.
-  - Estado inicial: `NOT_VERIFIED`.
 - [x] **AC-M0004-05:** Secrets e caches não entram no Git.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-05.md`
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-05.md`.
   - Estado final: `PASS`.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-05.md` ou referência equivalente.
-  - Estado inicial: `NOT_VERIFIED`.
 - [x] **AC-M0004-06:** Matriz Windows 10 22H2/Windows 11 e lifecycle warning estão documentados.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-06.md`
+  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-06.md`.
   - Estado final: `PASS`.
-  - Evidência: `07_STATE/EVIDENCE/M0004/AC-M0004-06.md` ou referência equivalente.
-  - Estado inicial: `NOT_VERIFIED`.
 
 ## 9. Plano de validação
 
@@ -114,8 +102,8 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 | ID | Risco | Impacto | Mitigação/evidência | Estado |
 |---|---|---|---|---|
-| M0004-R1 | Premissa ou dependência técnica divergente do estado real | Pode invalidar implementação | Confirmar em fonte oficial e ambiente real antes da decisão | OPEN |
-| M0004-R2 | Evidência incompleta | Falsa conclusão | Manter AC como `NOT_VERIFIED` até validação | OPEN |
+| M0004-R1 | A estação local pode divergir do runner CI | Equivalência de toolchain local ainda não demonstrada | Validar o script na estação Windows local antes de afirmar equivalência; manter hardware/OS local NOT_VERIFIED | OPEN — fora do acesso GitHub |
+| M0004-R2 | Evidência incompleta da baseline e do build mínimo | Falsa conclusão de ambiente reproduzível | AC-M0004-01..06 têm evidências; GitHub Actions run #5 executou format, Clippy, test, build e run | CLOSED — 6/6 AC PASS |
 
 ## 11. Relatório de execução
 

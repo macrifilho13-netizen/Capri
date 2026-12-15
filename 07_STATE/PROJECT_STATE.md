@@ -3,7 +3,7 @@
 **Versão do playbook:** 2.1.0  
 **Data da atualização:** 2026-12-15  
 **Fase atual:** P01 — Fundação  
-**Missão ativa:** M0004 — IN_REVIEW; 6/6 critérios PASS; PR aguardando revisão/integração  
+**Missão ativa:** M0004 — IN_REVIEW; 6/6 critérios PASS; PR #8 aberta; push e pull_request CI aprovados  
 **Última missão concluída:** M0003 — DONE (M0001 e M0002 também DONE)  
 **M0001:** DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas  
 **M0002:** DONE — 7/7 critérios PASS; PR #4 e PR #5 integradas  
@@ -15,6 +15,7 @@
 **Branch da M0003:** mission/M0003-architecture-reference  
 **Branch de closeout M0003:** mission/M0003-closeout (PR #7 integrada)
 **Branch ativa M0004:** mission/M0004-windows-reproducible
+**PR M0004:** https://github.com/macrifilho13-netizen/Capri/pull/8 (OPEN, não mesclada)
 
 ## Decisões vigentes
 
@@ -52,7 +53,7 @@ O inventário técnico inicial de M0001 continua válido como fotografia daquele
 - M0001: DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas em main.
 - M0002: DONE — baseline aprovada; AC-M0002-01..07 PASS; PR #4 e #5 integradas.
 - M0003: DONE — AC-M0003-01..07: 7/7 PASS documental; PR #6 mesclada; merge commit 83ad6ad7bd0ab062a4dfc764822f6f8968c48247.
-- M0004: IN_REVIEW — 6/6 critérios PASS; run #5 Windows CI passou; PR aguardando revisão/integração.
+- M0004: IN_REVIEW — 6/6 critérios PASS; run #5 push e run #8 pull_request passaram; PR #8 aberta.
 - M0005: BLOCKED até M0004 DONE/merge; depois READY, sem início automático.
 - M0006–M0019: BLOCKED pelas dependências da DAG; nenhuma iniciada.
 

@@ -193,3 +193,15 @@ Em 2026-12-15, o GitHub Actions run #5 passou no evento push da branch M0004:
 As quatro primeiras execuções falharam durante o ajuste do baseline e foram preservadas no histórico do GitHub Actions: (1) toolset MSVC 14.52.37029 não presente na imagem (substituído por 14.44.35207, observado e validado); (2) componente rustfmt ausente (instalação explícita no workflow); (3) Clippy rejeitou uma asserção constante (invariante movida para verificação const de compilação); (4) rustfmt exigiu normalização da formatação. O baseline foi corrigido com base nos resultados observados, sem desativar verificações. O run #5 é a execução final aprovada.
 
 O run #5 não compila GPUI nem testa janela/runtime Capri; ele comprova apenas a toolchain e o smoke crate isolado. A instalação local do Visual Studio pelo bootstrapper está documentada, mas não foi executada pelo runner, que já recebe Visual Studio/SDK pré-provisionados.
+
+
+## 11. Validação do evento pull_request
+
+A PR #8, direcionada a main, executou o mesmo workflow com o evento pull_request e terminou com sucesso:
+
+- PR: https://github.com/macrifilho13-netizen/Capri/pull/8
+- Run #8: https://github.com/macrifilho13-netizen/Capri/actions/runs/49458666388
+- Commit verificado: ca75d4da7aba2bacb4b4567e1b2031e172de55d6.
+- Resultado: checkout, instalação explícita de rustfmt/clippy e validador Windows completos, conclusão success.
+
+A PR permanece OPEN e não mesclada; a conclusão do CI não equivale à autorização de merge.

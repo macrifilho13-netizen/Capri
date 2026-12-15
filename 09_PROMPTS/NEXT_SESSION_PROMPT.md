@@ -7,7 +7,7 @@ Você é o agente de engenharia da Capri 1.0. Use o repositório GitHub como fon
 **Main verificada:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc  
 **Branch ativa:** mission/M0004-windows-reproducible  
 **Missão:** M0004 — Ambiente Windows reproduzível  
-**Estado:** IN_REVIEW; AC-M0004-01..06: 6/6 PASS; GitHub Actions run #5 SUCCESS  
+**Estado:** IN_REVIEW; AC-M0004-01..06: 6/6 PASS; PR #8 OPEN; GitHub Actions run #5 push e run #8 pull_request SUCCESS  
 **Implementação funcional:** 0,0%; smoke crate não é a aplicação.
 
 ## Autoridade e limites
@@ -29,6 +29,6 @@ Você é o agente de engenharia da Capri 1.0. Use o repositório GitHub como fon
 
 ## Próximo passo
 
-Inspecione a PR M0004, confirme que o workflow também passou no evento pull_request, revise os seis arquivos de evidência e os documentos de estado. Corrija apenas achados concretos. Não faça merge sem autorização específica. Após merge, atualize estados e aguarde instrução explícita antes de iniciar M0005.
+Revise a PR #8 e os seis arquivos de evidência. Os checks push #5 e pull_request #8 já passaram. Corrija apenas achados concretos. Não faça merge sem autorização específica. Após merge autorizado, atualize estados e aguarde instrução explícita antes de iniciar M0005.
 
 Leia no início: AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md, README.md, governança, arquitetura, missão M0004, AC evidence, CURRENT_CONTEXT.md, PROJECT_STATE.md, MISSION_BOARD.md e RISK_REGISTER.md.

@@ -6,7 +6,9 @@
 **Dependências:** M0003  
 **Peso inicial:** 1 unidade no roadmap documental.
 **Branch de execução:** `mission/M0004-windows-reproducible`.
-**Commit validado:** `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`.
+**Commit da branch/PR:** `ca75d4da7aba2bacb4b4567e1b2031e172de55d6`.
+**Commit de código validado no run #5:** `7edcff6cd23c9ba35a4780f68ce345c8dd2f02bf`.
+**PR:** https://github.com/macrifilho13-netizen/Capri/pull/8 (OPEN, não mesclada).
 
 ## 1. Objetivo
 
@@ -112,7 +114,9 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 - **Resumo:** baseline Windows documentada; smoke crate isolado; PowerShell, ignore rules e CI adicionados. Run #5 aprovou todas as verificações.
 - **Arquivos/artefatos alterados:** `.gitignore`, `.gitattributes`, `rust-toolchain.toml`, `tooling/toolchain-smoke/{Cargo.toml,Cargo.lock,src/main.rs}`, `scripts/dev/validate-windows.ps1`, `.github/workflows/windows-ci.yml`, `BUILD_ENVIRONMENT_WINDOWS.md`, ADR-CAPRI-012/014, evidências AC-M0004-01..06 e registros de estado/handoff.
 - **Validações executadas:** `cargo fmt --all -- --check` PASS; `cargo clippy --locked --all-targets -- -D warnings` PASS; `cargo test --locked --target x86_64-pc-windows-msvc` PASS (1 passed); `cargo build --release --locked --target x86_64-pc-windows-msvc` PASS; `cargo run --release --locked --target x86_64-pc-windows-msvc` PASS.
-- **Evidência CI:** run #5 `https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559`, status `success`.
+- **Evidência CI push:** run #5 `https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559`, status `success`.
+- **Evidência CI pull_request:** run #8 `https://github.com/macrifilho13-netizen/Capri/actions/runs/49458666388`, status `success`.
+- **PR:** #8, aberta e não mesclada; merge depende de autorização específica.
 - **Histórico de correção:** runs #1–#4 identificaram, respectivamente, pin MSVC ausente (14.52 substituído por 14.44 observado), componente rustfmt ausente, lint de asserção constante e formatação do const check. Cada causa foi corrigida; o run #5 passou.
 - **Critérios aprovados:** 6/6.
 - **Critérios reprovados:** 0.

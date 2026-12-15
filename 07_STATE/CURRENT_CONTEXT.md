@@ -4,11 +4,13 @@
 **Playbook:** 2.1.0  
 **Tipo de transferência:** MISSION_INCOMPLETE / IN_REVIEW  
 **Missão ativa:** M0004 — Ambiente Windows reproduzível  
-**Estado da M0004:** IN_REVIEW — AC-M0004-01..06: 6/6 PASS; PR aguardando revisão/integração  
+**Estado da M0004:** IN_REVIEW — AC-M0004-01..06: 6/6 PASS; PR #8 OPEN; CI push e pull_request aprovados  
 **Última missão concluída:** M0003 — DONE; PR #7 sincronizou seu closeout  
 **HEAD verificado de main:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc  
-**Branch ativa:** mission/M0004-windows-reproducible  
-**Evidência CI:** run #5 SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559  
+**Branch ativa:** mission/M0004-windows-reproducible
+**PR #8:** https://github.com/macrifilho13-netizen/Capri/pull/8 (OPEN, merge não autorizado)  
+**Evidência CI push:** run #5 SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49457507559
+**Evidência CI pull_request:** run #8 SUCCESS — https://github.com/macrifilho13-netizen/Capri/actions/runs/49458666388  
 **Implementação funcional confirmada:** 0,0%; M0004 cria infraestrutura de build e smoke crate, não a aplicação Capri.
 
 ## 1. Estado das missões

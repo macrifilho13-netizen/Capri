@@ -993,8 +993,8 @@ mod tests {
             AppRoute::Operations,
         ] {
             window.simulate_keystrokes("tab");
-            let (focused_route, active_route) = window
-                .read(|view, _| (view.focused_route, view.active_route));
+            let (focused_route, active_route) =
+                window.read(|view, _| (view.focused_route, view.active_route));
             assert_eq!(focused_route, Some(expected_route));
             assert_eq!(active_route, AppRoute::Overview);
         }

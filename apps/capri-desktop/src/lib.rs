@@ -5,7 +5,7 @@
 
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
-use gpui::{div, App, Context, QuitMode, Render, Window, WindowOptions};
+use gpui::{App, Context, QuitMode, Render, Window, WindowOptions, div};
 
 /// View raiz mínima da janela Capri.
 pub struct CapriRootView {
@@ -60,9 +60,7 @@ mod tests {
     #[test]
     fn gpui_can_create_the_capri_root_view() {
         let mut app = TestApp::new();
-        let window = app.open_window(|_, _| {
-            CapriRootView::new(ApplicationRuntime::start())
-        });
+        let window = app.open_window(|_, _| CapriRootView::new(ApplicationRuntime::start()));
 
         assert_eq!(window.read(|view, _| view.product_name()), "Capri");
     }

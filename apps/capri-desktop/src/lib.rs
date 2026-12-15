@@ -198,10 +198,9 @@ impl AppRoute {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[expect(
-    dead_code,
-    reason = "Loading and Error are prepared for future real operations; this shell must not simulate service activity."
-)]
+// The Loading/Error variants remain available for real operations in later missions.
+// This shell intentionally does not simulate service activity.
+#[allow(dead_code)]
 enum PageState {
     Empty,
     Loading,
@@ -553,7 +552,7 @@ impl CapriRootView {
             .child(
                 div()
                     .text_size(px(12.))
-                    .text_color(rgb(0x9BA9B8))
+                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
                     .child(description),
             )
     }

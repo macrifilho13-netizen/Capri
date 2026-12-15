@@ -1,27 +1,22 @@
-# Quadro de missões — M0004 em revisão
+# Quadro de missões — M0005 em andamento
 
-**Atualizado em:** 2026-12-15  
-**Branch integrada da M0002:** mission/M0002-requirements-baseline  
-**Branch integrada da M0003:** mission/M0003-architecture-reference  
-**Branch de sincronização do closeout:** mission/M0003-closeout  
-**HEAD verificado de main:** 3eab8a08f6e625ab51f4b0dee51218b7e3ca8ccc
-**Branch ativa M0004:** mission/M0004-windows-reproducible  
-**M0001:** DONE — 100% (6/6 PASS).  
-**M0002:** DONE — 7/7 PASS.  
-**M0003:** DONE — 7/7 PASS documental; PR #6 mesclada e verificada em main.  
-**M0004:** IN_REVIEW — 6/6 PASS; correção de bootstrap Rust validada nos eventos push e pull_request; PR #8 aberta, sem merge.
+**Atualizado:** 2026-12-15  
+**Main:** `002bf160344361b6191f7e3f6bceed31eaa69f8c`  
+**Branch ativa M0005:** `mission/M0005-gpui-app-foundation`  
+**HEAD conhecido:** `59c3484f0ea373adf55ac86c09f240aa1d7e5e59`  
+**PR #9:** https://github.com/macrifilho13-netizen/Capri/pull/9 — DRAFT.
 
 | ID | Fase | Estado | Progresso documental | Dependências | Observação |
 |---|---|---|---:|---|---|
-| M0001 | P00 | DONE | 100% | — | Diagnóstico concluído; PR #2/#3 integradas |
-| M0002 | P00 | DONE | 100% (7/7 PASS) | M0001 DONE | Baseline CAPRI-1.0-RB-0.1 aprovada; PR #4/#5 integradas |
-| M0003 | P00 | DONE | 100% documental (7/7 PASS) | M0002 DONE | Arquitetura C4, quatro crates, contratos, threat model, storage, Windows/UIA e ADRs; PR #6 integrada no commit 83ad6ad7bd0ab062a4dfc764822f6f8968c48247 |
-| M0004 | P01 | IN_REVIEW | 100% (6/6 PASS) | M0003 DONE | CI revalidada: runs #13/#14 no commit corretivo e #15/#16 após sincronização documental, todos SUCCESS; PR aberta, merge aguarda autorização |
-| M0005 | P01 | BLOCKED | 0% | M0004 | Fundação GPUI; liberar somente após M0004 DONE/merge |
+| M0001 | P00 | DONE | 100% (6/6) | — | Diagnóstico concluído |
+| M0002 | P00 | DONE | 100% (7/7) | M0001 | Baseline aprovada |
+| M0003 | P00 | DONE | 100% (7/7 documental) | M0002 | Arquitetura e ADRs |
+| M0004 | P01 | DONE | 100% (6/6) | M0003 | PR #8 integrada em main |
+| M0005 | P01 | IN_PROGRESS | 33% (2/6 PASS) | M0004 | Workspace GPUI inicial; PR #9 draft; CI e janela nativa pendentes |
 | M0006 | P02 | BLOCKED | 0% | M0005 | Shell |
-| M0007 | P02 | BLOCKED | 0% | M0005, M0003 | Providers; M0003 satisfeita, M0005 pendente |
+| M0007 | P02 | BLOCKED | 0% | M0005, M0003 | Providers |
 | M0008 | P02 | BLOCKED | 0% | M0006, M0007 | Conversação |
-| M0009 | P03 | BLOCKED | 0% | M0003, M0008 | Tools; M0003 satisfeita, M0008 pendente |
+| M0009 | P03 | BLOCKED | 0% | M0003, M0008 | Tools |
 | M0010 | P03 | BLOCKED | 0% | M0009 | Skills |
 | M0011 | P03 | BLOCKED | 0% | M0009, M0010 | Agents/tasks |
 | M0012 | P03 | BLOCKED | 0% | M0009, M0011 | Browser/MCP |
@@ -33,12 +28,4 @@
 | M0018 | P06 | BLOCKED | 0% | M0004, M0005, M0017 | Distribuição |
 | M0019 | P06 | BLOCKED | 0% | M0018 | Release |
 
-## Regras de leitura
-
-- DONE exige critérios e entregáveis concluídos; não significa que Capri 1.0 esteja implementada.
-- A porcentagem documental é separada da implementação funcional.
-- Propostas em OPEN_PRODUCT_DECISIONS.md não são decisões aprovadas.
-- READY significa dependências satisfeitas, não autorização automática para começar; exigir instrução explícita do usuário.
-- M0004 foi iniciada por autorização explícita e está IN_REVIEW; merge continua exigindo autorização humana específica.
-- READY/IN_REVIEW não autoriza iniciar missão futura; exigir instrução explícita do usuário.
-- Não iniciar automaticamente missão futura.
+DONE exige critérios e entregáveis concluídos. Progresso documental não equivale a implementação funcional. READY não autoriza início automático; seguir a DAG e exigir instrução explícita. Não mesclar PR sem aprovação humana específica.

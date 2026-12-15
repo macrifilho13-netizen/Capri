@@ -395,8 +395,7 @@ pub fn run() {
                 KeyBinding::new("shift-tab", TabPrev, None),
             ]);
 
-            let initial_bounds =
-                Bounds::centered(None, size(px(1100.0), px(720.0)), cx);
+            let initial_bounds = Bounds::centered(None, size(px(1100.0), px(720.0)), cx);
             let window_options = WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(initial_bounds)),
                 window_min_size: Some(size(
@@ -422,9 +421,7 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{
-        Keystroke, TestApp, TestAppContext, VisualContext, VisualTestContext,
-    };
+    use gpui::{Keystroke, TestApp, TestAppContext, VisualContext, VisualTestContext};
 
     #[test]
     fn gpui_can_create_the_capri_root_view() {
@@ -567,8 +564,14 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, app| window.draw(app).clear(app));
         let minimum_bounds = cx.update(|window, _| window.bounds());
-        assert_eq!(minimum_bounds.size.width, px(design_tokens::WINDOW_MIN_WIDTH));
-        assert_eq!(minimum_bounds.size.height, px(design_tokens::WINDOW_MIN_HEIGHT));
+        assert_eq!(
+            minimum_bounds.size.width,
+            px(design_tokens::WINDOW_MIN_WIDTH)
+        );
+        assert_eq!(
+            minimum_bounds.size.height,
+            px(design_tokens::WINDOW_MIN_HEIGHT)
+        );
         assert_shell_regions_do_not_overlap(cx);
 
         cx.simulate_scale_factor_change(1.5);

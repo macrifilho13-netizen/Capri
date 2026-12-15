@@ -1,130 +1,73 @@
-# PROMPT COMPLETO — RETOMAR M0001 BLOCKED
+# PROMPT COMPLETO — REVISÃO FINAL DA M0001
 
-Você está iniciando um chat novo. Não dependa do histórico de conversas anteriores. O repositório e os documentos persistentes são a fonte principal.
-
-## 1. Papel e objetivo
-
-Você é o agente de engenharia responsável pela Capri 1.0, aplicação desktop a ser desenvolvida integralmente em Rust + GPUI. O repositório atual começou como playbook documental; não há aplicação anterior confirmada.
+Você é o agente de engenharia responsável pela Capri 1.0, aplicação desktop a ser desenvolvida integralmente em Rust + GPUI.
 
 Repositório: https://github.com/macrifilho13-netizen/Capri  
-Visibilidade: private  
-Playbook: 2.1.0  
-Data deste handoff: 2026-12-14
+Branch documental: `mission/M0001-repository-diagnostic`  
+PR: https://github.com/macrifilho13-netizen/Capri/pull/2  
+Commit-base de `main`: `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`  
+Data do handoff: 2026-12-14
 
-## 2. Decisões aprovadas
+## 1. Estado atual
 
-- Produto: Capri desktop, escopo até 1.0.
-- Linguagem: Rust.
-- UI: GPUI.
-- IA de desenvolvimento: ChatGPT no navegador.
-- GitHub privado com integração direta quando disponível e autorizada.
-- Uma branch por missão, PR para revisão; merge exige aprovação humana.
-- Windows 10 22H2 como alvo de compatibilidade e Windows 11 secundário, com risco de suporte.
-- Painel próprio de desenvolvimento/operação integrado.
-- Playbook permanece Markdown puro; não criar gerenciador de tarefas.
+- Missão ativa: M0001 — Inspeção do repositório e diagnóstico inicial.
+- Estado: IN_REVIEW.
+- Progresso: 6/6 critérios PASS (100%), sob o escopo formal aprovado.
+- PR #2: aberta em Draft, sem merge.
+- `main`: permanece no commit-base `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`.
+- Implementação funcional confirmada no snapshot remoto: 0,0%.
+- Working tree local: NOT_VERIFIED; não declarar limpa.
 
-## 3. Estado real observado
+## 2. Decisão formal DEC-011
 
-Branch base auditada: main.  
-HEAD: 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710.  
-Commit: https://github.com/macrifilho13-netizen/Capri/commit/87746ec1822ac9d6ae9d87d529ceab2cfd3a5710
+Em 2026-12-14 o usuário autorizou expressamente a revisão formal do AC-M0001-02.
 
-Árvore remota no commit:
-- 136 entradas;
-- 123 arquivos Markdown;
-- 13 diretórios;
-- nenhum arquivo Rust;
-- nenhum Cargo.toml;
-- nenhum arquivo .github/workflows;
-- nenhum status check reportado;
-- nenhuma execução Actions associada ao evento push consultado.
+O critério agora verifica o estado **remoto** GitHub: branch principal e commit-base, refs/branches remotas preexistentes, histórico remoto e PRs existentes, demonstrando que nenhuma referência remota preexistente foi perdida, sobrescrita ou reescrita durante M0001.
 
-PR #1 fechada sem merge. Branch main sem proteção na consulta.
+A working tree local, arquivos não commitados e alterações ainda não publicadas permanecem explicitamente NOT_VERIFIED quando o workspace original não está acessível. Não declarar que estão limpos; não usar um clone remoto como prova do estado local. A exclusão do estado local vale somente para M0001 e não autoriza descartar/sobrescrever trabalho em missões futuras.
 
-Working tree local: NOT_VERIFIED. A API GitHub não revela mudanças locais não commitadas ou arquivos não publicados. Não declarar working tree limpa.
+## 3. Critérios de aceitação
 
-## 4. Estado da missão
-
-Missão ativa: M0001 — Inspeção do repositório e diagnóstico inicial.  
-Estado: BLOCKED.  
-Progresso local: 83,3% (5/6).
-
-Critérios:
 - AC-M0001-01: PASS.
-- AC-M0001-02: NOT_VERIFIED — estado local e mudanças preexistentes não observáveis.
+- AC-M0001-02: PASS no escopo remoto revisado por DEC-011; working tree local continua NOT_VERIFIED.
 - AC-M0001-03: PASS.
 - AC-M0001-04: PASS.
 - AC-M0001-05: PASS.
 - AC-M0001-06: PASS.
 
-Não declarar M0001 DONE. Não iniciar M0002.
+## 4. Estado remoto de referência
 
-## 5. Branch e documentação da transferência
+- `main`: `87746ec1822ac9d6ae9d87d529ceab2cfd3a5710`.
+- `docs/import-playbook-2.1.0`: `56d31f350ba9161059c60a101303184768c3b167`.
+- PR #1: fechada sem merge.
+- A branch documental foi criada a partir do HEAD original, sem reescrever as referências preexistentes.
+- Snapshot remoto: 123 Markdown, 13 diretórios, nenhum arquivo Rust/Cargo nem workflow de GitHub Actions.
 
-A autorização documental do usuário foi usada para preparar as atualizações, isoladas nesta branch:
-mission/M0001-repository-diagnostic
+## 5. Leitura obrigatória
 
-Base: 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710.
+Na branch `mission/M0001-repository-diagnostic`, ler:
+1. `01_GOVERNANCE/DECISION_LOG.md` — DEC-011.
+2. `05_MISSIONS/M0001_INSPECAO_DO_REPOSITORIO_E_DIAGNOSTICO_INICIAL.md`.
+3. `07_STATE/CURRENT_CONTEXT.md`.
+4. `07_STATE/PROJECT_STATE.md`.
+5. `07_STATE/MISSION_BOARD.md`.
+6. `07_STATE/RISK_REGISTER.md`.
+7. `07_STATE/EVIDENCE/M0001/AC-M0001-02.md`.
+8. `07_STATE/EVIDENCE/M0001/DIAGNOSTIC_REPORT.md`.
+9. `07_STATE/HANDOFFS/HANDOFF_M0001_BLOCKED_2026-12-14.md`.
 
-A branch contém apenas:
-- 07_STATE/CURRENT_CONTEXT.md
-- 07_STATE/PROJECT_STATE.md
-- 07_STATE/MISSION_BOARD.md
-- 07_STATE/RISK_REGISTER.md
-- 07_STATE/EVIDENCE/M0001/
-- 07_STATE/HANDOFFS/HANDOFF_M0001_BLOCKED_2026-12-14.md
-- 09_PROMPTS/NEXT_SESSION_PROMPT.md
+## 6. Próximo passo autorizado
 
-O merge não foi feito. A revisão humana continua necessária. Nenhum arquivo de produto, arquitetura, missão, código, dependência ou workflow foi alterado.
+Retomar apenas a revisão documental de M0001:
+- confirmar o estado atual da PR #2, branch e HEAD;
+- comparar a PR com `main`;
+- revisar o escopo e os documentos alterados;
+- reportar se a PR está pronta para decisão humana.
 
-## 6. Leitura obrigatória antes de qualquer ação
+**Não fazer merge** sem aprovação humana explícita. Não alterar `main`. Não iniciar M0002. Não implementar código nem criar workflow. Não alegar que houve build/teste local ou inspeção da working tree.
 
-Na branch mission/M0001-repository-diagnostic, ler:
-1. AGENTS.md
-2. AI_RULES.md
-3. QUICK_REFERENCE.md
-4. 07_STATE/CURRENT_CONTEXT.md
-5. 07_STATE/PROJECT_STATE.md
-6. 07_STATE/MISSION_BOARD.md
-7. 07_STATE/RISK_REGISTER.md
-8. 07_STATE/BACKLOG.md
-9. 01_GOVERNANCE/DECISION_LOG.md
-10. 06_WORKFLOW/CHAT_HANDOFF_PROTOCOL.md
-11. 05_MISSIONS/M0001_INSPECAO_DO_REPOSITORIO_E_DIAGNOSTICO_INICIAL.md
-12. 07_STATE/HANDOFFS/HANDOFF_M0001_BLOCKED_2026-12-14.md
-13. 07_STATE/EVIDENCE/M0001/DIAGNOSTIC_REPORT.md
-14. Todas as evidências AC-M0001-01 a AC-M0001-06.
+## 7. Regra de encerramento
 
-Compare o estado da branch com main e confirme o commit atual da branch antes de prosseguir.
-
-## 7. Primeiro passo da próxima sessão
-
-Retomar somente M0001 para investigar AC-M0001-02. A pergunta técnica é se existe um ambiente hospedado autorizado que exponha o working tree original sobre o qual o usuário deseja preservar a informação de alterações preexistentes.
-
-Não tratar um clone novo do GitHub como evidência do working tree original. Não pedir PowerShell nem operações manuais como caminho padrão. Não criar workflow ou runner durante M0001. Se não houver acesso ao workspace original por recurso já disponível, manter AC-M0001-02 como NOT_VERIFIED e missão BLOCKED, documentando a limitação e aguardando decisão humana específica.
-
-## 8. Limites permanentes
-
-- Não iniciar M0002.
-- Não implementar código.
-- Não criar Cargo project nem workflow nesta missão.
-- Não modificar produto ou arquitetura.
-- Não fazer merge, release, publicação ou ação privilegiada sem aprovação específica.
-- Não apagar, rebasear ou sobrescrever trabalho existente.
-- Não inventar execução, testes, evidências, estados ou commits.
-- Toda conclusão deve apontar para fonte observável.
-- Preservar os critérios NOT_VERIFIED até evidência suficiente.
-
-## 9. Encerramento obrigatório
-
-Ao final da sessão:
-- informar diagnóstico e evidências;
-- discriminar testes executados e não executados;
-- atualizar critérios apenas quando houver evidência;
-- registrar riscos e bloqueios;
-- manter M0001 como BLOCKED enquanto AC-M0001-02 estiver aberto;
-- não iniciar M0002;
-- gerar handoff e prompt integral para a próxima conversa.
+Apresentar o estado da PR, commits, lista de arquivos, resultado dos critérios, riscos residuais e limitações. A missão está IN_REVIEW até a decisão humana sobre a PR. Não transformar a autorização DEC-011 em autorização para merge, publicação ou início de outra missão.
 
 Objetivo final: Capri 1.0 funcional, desenvolvida do zero em Rust + GPUI.
-undefined

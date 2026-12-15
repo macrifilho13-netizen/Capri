@@ -5,8 +5,8 @@
 **Tipo de transferência:** MISSION_IN_PROGRESS / IN_REVIEW  
 **Missão ativa:** M0002 — Requisitos e critérios de aceitação da 1.0  
 **Estado de M0002:** IN_REVIEW  
-**Critérios avaliados:** 6/7 PASS; AC-M0002-07 NOT_VERIFIED aguardando aprovação humana  
-**Baseline:** CAPRI-1.0-RB-0.1 — proposta, não aprovada  
+**Critérios avaliados:** 7/7 PASS; PR #4 aguarda integração autorizada  
+**Baseline:** CAPRI-1.0-RB-0.1 — APROVADA por DEC-012 (2026-12-14)  
 **Implementação funcional confirmada no snapshot remoto:** 0,0%
 
 ## 1. Identificação e decisões vigentes
@@ -32,7 +32,8 @@
 - Branch M0002: `mission/M0002-requirements-baseline`.
 - Alterações da missão estão isoladas na branch; `main` não foi alterada.
 - Nenhum merge foi autorizado ou executado para M0002.
-- PR #4 aberta para revisão humana: https://github.com/macrifilho13-netizen/Capri/pull/4. PR aberta, sem merge; aprovação da baseline permanece pendente.
+- PR #4 aberta para revisão: https://github.com/macrifilho13-netizen/Capri/pull/4.
+- Baseline aprovada; PR ainda não mesclada. Merge exige autorização humana separada.
 
 ## 3. Working tree local
 
@@ -44,7 +45,7 @@ M0001: DONE, 6/6 PASS. PR #2 e PR #3 integradas. Último commit de encerramento 
 
 ## 5. Trabalho M0002 executado
 
-Baseline proposta `CAPRI-1.0-RB-0.1` preparada; FR/NFR priorizados; J1–J8 detalhadas; escopo incluído/excluído; matriz de rastreabilidade individual; plataforma/lifecycle; catálogo de erros; registro de decisões abertas; evidência por critério.
+Baseline `CAPRI-1.0-RB-0.1` aprovada; FR/NFR priorizados; J1–J8 detalhadas; escopo incluído/excluído; matriz de rastreabilidade individual; plataforma/lifecycle; catálogo de erros; registro de decisões específicas ainda abertas; evidência por critério.
 
 Ver:
 - `02_PRODUCT/REQUIREMENT_BASELINE_1_0.md`
@@ -67,12 +68,12 @@ Ver:
 | AC-M0002-04 — Segurança/privacidade/Windows verificáveis | PASS |
 | AC-M0002-05 — Must sem órfãos na rastreabilidade | PASS |
 | AC-M0002-06 — Decisões abertas com owner/next step | PASS |
-| AC-M0002-07 — Baseline revisada/aprovada e versionada | NOT_VERIFIED |
+| AC-M0002-07 — Baseline revisada/aprovada e versionada | PASS — DEC-012 |
 
 ## 7. Decisões pendentes
 
-Treze temas aguardam revisão/decisão do responsável de produto: providers/models; storage/retention; tools nativas; execução de scripts em Skills; browser/MCP; modos de Computer Use; voz/avatar; formato de instalação; atualização automática; postura Windows 10/Windows 11; ARM64; import/export; telemetria. Detalhes e responsáveis estão em `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`. Propostas não alteram DEC-001..DEC-011.
+Detalhes de implementação ainda pendentes estão registrados em `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`. DEC-012 aprova os requisitos e limites da baseline; itens nominais/técnicos abertos não são decisões aprovadas nem autorização para adotar opções silenciosamente.
 
 ## 8. Próximo passo e autoridade
 
-Aguardar revisão e aprovação explícita da baseline e, quando aplicável, das propostas de produto. Atualizar AC-M0002-07 e decisões após aprovação. Não iniciar M0003, não implementar código e não fazer merge sem autorização humana específica.
+Baseline aprovada; PR #4 aguarda integração. Próximo ato de alto impacto é merge, que exige autorização humana específica. Não iniciar M0003 antes de M0002 ser formalmente encerrada e integrada.

@@ -6,13 +6,13 @@ Você é o agente de engenharia responsável pela Capri 1.0, aplicação desktop
 **Missão ativa:** M0002 — Requisitos e critérios de aceitação da 1.0  
 **Branch:** `mission/M0002-requirements-baseline`  
 **Base de branch:** `main` em `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`  
-**Estado da missão:** IN_REVIEW  
-**Baseline:** `CAPRI-1.0-RB-0.1`, proposta não aprovada  
+**Estado da missão:** IN_REVIEW — 7/7 critérios PASS; PR #4 aguarda merge  
+**Baseline:** `CAPRI-1.0-RB-0.1`, aprovada por DEC-012 em 2026-12-14  
 **Dependência:** M0001 DONE, comprovada por `07_STATE/EVIDENCE/M0001/CLOSEOUT.md`.
 
 ## 1. Autoridade e escopo
 
-O usuário autorizou iniciar M0002, mas ainda não aprovou a baseline proposta. Executar somente M0002. Não iniciar M0003, não implementar código, não adicionar dependências/workflows, não fazer merge, release ou publicação sem autorização específica.
+O usuário autorizou M0002 e aprovou AC-M0002-07; a baseline `CAPRI-1.0-RB-0.1` está formalmente aprovada por DEC-012. Executar somente M0002 até a PR #4 ser integrada. Não iniciar M0003, não implementar código, não adicionar dependências/workflows, não fazer merge, release ou publicação sem autorização específica.
 
 ## 2. Estado e evidências
 
@@ -31,11 +31,11 @@ Ler:
 - `01_GOVERNANCE/DECISION_LOG.md`, `CHANGE_CONTROL.md`, `HUMAN_APPROVALS.md`, `DEFINITION_OF_DONE.md`
 - `04_ROADMAP/ROADMAP.md`, `PHASE_GATES.md`.
 
-Critérios atuais: AC-M0002-01..06 PASS documental; AC-M0002-07 NOT_VERIFIED até revisão/aprovação humana da baseline. A evidência deve continuar distinguindo avaliação documental de teste funcional.
+Critérios atuais: AC-M0002-01..07 PASS. A evidência deve continuar distinguindo avaliação documental de teste funcional. A missão segue IN_REVIEW enquanto PR #4 não for integrada.
 
-## 3. Decisões pendentes
+## 3. Detalhes ainda pendentes
 
-Treze temas estão documentados em `OPEN_PRODUCT_DECISIONS.md`: providers/models; storage/retention; tools nativas; execução de scripts em Skills; browser/MCP; Computer Use; voz/avatar; pacote de instalação; atualização automática; política Windows; ARM64; export/import; telemetria. Cada proposta possui responsável e próximo passo. Não assumir nenhuma proposta aprovada.
+Consulte `OPEN_PRODUCT_DECISIONS.md`. A baseline já aprovou os limites de segurança e escopo (por exemplo, Skills sem execução arbitrária por padrão, browser/MCP desligado por padrão, OBSERVE/ASSISTED_ACTION, ARM64 fora da matriz e telemetria de conteúdo desligada). Continuam pendentes escolhas nominais/técnicas e decisões de release, incluindo provider/model inicial, storage/retention específicos, catálogo de tools, voz/avatar, formato do instalador, updater opcional e aceitação do risco Windows.
 
 ## 4. Limitações
 
@@ -50,9 +50,9 @@ Treze temas estão documentados em `OPEN_PRODUCT_DECISIONS.md`: providers/models
 2. Apresentar resumo da baseline e decisões pendentes para revisão do responsável de produto.
 3. Perguntar somente o que não puder ser inferido; manter escolhas materiais pendentes até aprovação.
 4. Aplicar alterações aprovadas na branch M0002, atualizar docs e evidências.
-5. AC-M0002-07 só passa após aprovação humana explícita da versão baseline identificada.
+5. AC-M0002-07 está PASS; aprovação registrada em DEC-012. Não reduzir status sem nova decisão formal.
 6. Atualizar estado, board, riscos, backlog, handoff e este prompt.
-7. Abrir/atualizar PR para revisão; merge apenas após autorização explícita.
+7. PR #4 já está aberta; revalidar o diff e solicitar aprovação específica antes de merge.
 8. Não iniciar M0003 automaticamente.
 
 ## 6. Objetivo final

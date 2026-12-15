@@ -1,6 +1,6 @@
 # Jornadas do usuário — Capri 1.0
 
-**Baseline proposta:** `CAPRI-1.0-RB-0.1`.
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1` (2026-12-14).
 
 As oito jornadas são consideradas críticas para a definição da 1.0. Cada uma define sucesso, erro, cancelamento e autorização; cenários técnicos/integrações serão testados nas missões correspondentes. A aplicação não pode alegar comportamento funcional antes dos testes reais.
 

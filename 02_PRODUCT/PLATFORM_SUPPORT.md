@@ -1,6 +1,6 @@
 # Matriz de plataforma e suporte
 
-**Baseline proposta:** `CAPRI-1.0-RB-0.1`.  
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1`.  
 **Verificação de lifecycle:** 2026-12-14.
 
 ## 1. Alvos aprovados

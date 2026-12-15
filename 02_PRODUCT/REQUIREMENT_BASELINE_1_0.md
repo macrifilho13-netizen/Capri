@@ -1,13 +1,13 @@
 # Baseline de requisitos — Capri 1.0
 
 **ID:** CAPRI-1.0-RB-0.1  
-**Versão:** 0.1 — proposta para revisão humana  
-**Estado:** IN_REVIEW / NOT APPROVED  
+**Versão:** 0.1 — aprovada em 2026-12-14  
+**Estado:** APPROVED  
 **Missão de origem:** M0002 — Requisitos e critérios de aceitação da 1.0  
 **Data:** 2026-12-14  
 **Produto:** aplicativo desktop local Capri, Rust + GPUI (DEC-001/002).
 
-> Esta versão consolida uma proposta verificável. A autorização para iniciar M0002 não equivale à aprovação da baseline nem às decisões de produto listadas em `OPEN_PRODUCT_DECISIONS.md`.
+> Esta versão foi explicitamente aprovada pelo responsável de produto por meio da aprovação do AC-M0002-07 em 2026-12-14. A aprovação ratifica os requisitos, prioridades e limites descritos aqui; não encerra escolhas de implementação que permanecem listadas em `OPEN_PRODUCT_DECISIONS.md`.
 
 ## 1. Objetivo e fronteira do produto
 
@@ -113,7 +113,7 @@ Não se estabelecem números arbitrários para startup, memória, latência, FPS
 
 ## 8. Decisões pendentes
 
-Ver `OPEN_PRODUCT_DECISIONS.md`. As decisões pendentes não são tacitamente aprovadas por este documento. O responsável de produto deve aprovar a baseline e confirmar as escolhas que alteram escopo, segurança, privacidade, custo ou experiência.
+Ver `OPEN_PRODUCT_DECISIONS.md`. As decisões pendentes não são tacitamente aprovadas por este documento. A baseline está aprovada. Escolhas de implementação ainda pendentes, ou exceções que alterem escopo, segurança, privacidade, custo ou experiência, exigem decisão específica e Change Request quando aplicável.
 
 ## 9. Fontes e precedência
 
@@ -123,4 +123,4 @@ Ver `OPEN_PRODUCT_DECISIONS.md`. As decisões pendentes não são tacitamente ap
 - `03_ARCHITECTURE/` — documentos são direção de referência; decisões físicas pertencem à M0003.
 - `04_ROADMAP/PHASE_GATES.md`.
 
-Em conflito, prevalecem segurança/privacidade/autorização, decisões humanas aprovadas e contratos de governança. Esta versão 0.1 é proposta para revisão e não substitui DEC-001 a DEC-011.
+Em conflito, prevalecem segurança/privacidade/autorização, decisões humanas aprovadas e contratos de governança. Esta baseline 0.1 foi aprovada em 2026-12-14 e complementa, sem substituir, DEC-001 a DEC-012.

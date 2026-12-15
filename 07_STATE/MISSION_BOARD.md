@@ -4,12 +4,12 @@
 **Branch de trabalho:** mission/M0002-requirements-baseline  
 **Base:** 6ad03478ae23a64c860ed96446a3ef36ee9e7c99  
 **M0001:** DONE — 100% (6/6 PASS).  
-**M0002:** IN_REVIEW — 6/7 PASS; AC-M0002-07 aguarda aprovação humana.
+**M0002:** IN_REVIEW — 7/7 PASS; baseline aprovada; PR #4 aguarda merge autorizado.
 
 | ID | Fase | Estado | Progresso documental | Dependências | Observação |
 |---|---|---|---:|---|---|
 | M0001 | P00 | DONE | 100% | — | Diagnóstico concluído; PR #2/#3 integradas |
-| M0002 | P00 | IN_REVIEW | 6/7 PASS | M0001 DONE | Baseline v0.1 pronta para revisão; AC-07 depende de aprovação |
+| M0002 | P00 | IN_REVIEW | 7/7 PASS | M0001 DONE | Baseline aprovada por DEC-012; PR #4 aguarda merge autorizado |
 | M0003 | P00 | BLOCKED | 0% | M0002 | Arquitetura; não iniciar antes de M0002 DONE |
 | M0004 | P01 | BLOCKED | 0% | M0003 | Ambiente |
 | M0005 | P01 | BLOCKED | 0% | M0004 | Fundação GPUI |
@@ -33,5 +33,5 @@
 - DONE exige critérios e entregáveis concluídos; não significa que Capri 1.0 esteja implementada.
 - A porcentagem documental é separada da implementação funcional.
 - Propostas em OPEN_PRODUCT_DECISIONS.md não são decisões aprovadas.
-- M0002 não será DONE até aprovação humana explícita da baseline.
+- M0002 só passa a DONE após a integração autorizada da PR #4 e verificação do estado resultante em main.
 - Não iniciar automaticamente missão futura.

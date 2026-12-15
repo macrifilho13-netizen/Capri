@@ -1,7 +1,7 @@
 # Evidência consolidada — M0002 Acceptance Matrix
 
 - **Missão:** M0002 — Requisitos e critérios de aceitação da 1.0.
-- **Baseline proposta:** `CAPRI-1.0-RB-0.1`.
+- **Baseline aprovada:** `CAPRI-1.0-RB-0.1` (DEC-012, 2026-12-14).
 - **Data:** 2026-12-14 (America/Sao_Paulo).
 - **Repositório:** `macrifilho13-netizen/Capri`.
 - **Base remota:** `main` em `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`.
@@ -12,13 +12,13 @@
 
 | Critério | Estado | Evidência observável | Limite |
 |---|---|---|---|
-| AC-M0002-01 | PASS | `02_PRODUCT/REQUIREMENT_BASELINE_1_0.md` e `REQUIREMENTS.md`: IDs FR-001..FR-019 e NFR-001..NFR-010; requisitos Must individualizados e com critérios/missão. | Aprovação da baseline permanece pendente. |
-| AC-M0002-02 | PASS | `V1_SCOPE.md`: Must, Should, Could, exclusões e regras de CR. | Escopo proposto aguardando aprovação do responsável de produto. |
+| AC-M0002-01 | PASS | `02_PRODUCT/REQUIREMENT_BASELINE_1_0.md` e `REQUIREMENTS.md`: IDs FR-001..FR-019 e NFR-001..NFR-010; requisitos Must individualizados e com critérios/missão. | Os requisitos estão aprovados; implementação e testes permanecem atribuídos às missões futuras. |
+| AC-M0002-02 | PASS | `V1_SCOPE.md`: Must, Should, Could, exclusões e regras de CR. | Escopo aprovado; mudanças exigem CR. |
 | AC-M0002-03 | PASS | `USER_JOURNEYS.md`: J1–J8 documentam sucesso, erro, cancelamento e autorização. | São critérios documentais, não execução funcional. |
 | AC-M0002-04 | PASS | `REQUIREMENTS.md`, `PLATFORM_SUPPORT.md`, `ERROR_CATALOG_AND_MESSAGES.md`: controles verificáveis, lifecycle Windows e estados de erro explícitos. | Testes reais pertencem às missões de implementação/QA. |
 | AC-M0002-05 | PASS | `ACCEPTANCE_TRACEABILITY.md`: cada FR/NFR Must aponta missão, AC e teste/evidência futura. | Os ACs de implementação continuam NOT_VERIFIED até serem executados. |
 | AC-M0002-06 | PASS | `OPEN_PRODUCT_DECISIONS.md` e `DECISION_REGISTER.md`: 13 temas pendentes com dono e próximo passo. | Propostas não são decisões aprovadas. |
-| AC-M0002-07 | NOT_VERIFIED | Baseline versionada como `CAPRI-1.0-RB-0.1`, estado IN_REVIEW, submetida à revisão humana. | Requer aprovação explícita do usuário/responsável de produto e versionamento após aprovação. |
+| AC-M0002-07 | PASS | Aprovação explícita do usuário: “Aprovei AC-M0002-07”, recebida em 2026-12-14; DEC-012 registra a ratificação de `CAPRI-1.0-RB-0.1` como baseline aprovada. | PR #4 ainda aguarda merge autorizado; isso não invalida a aprovação da baseline nem autoriza integração automática. |
 
 ## Verificações documentais realizadas
 
@@ -40,4 +40,4 @@ Motivo: a M0002 é uma missão de requisitos/documentação; o snapshot remoto a
 
 ## Conclusão
 
-**6/7 critérios documentais avaliados como PASS; AC-M0002-07 permanece NOT_VERIFIED aguardando aprovação humana.** A missão está em `IN_REVIEW`, não `DONE`. Nenhuma autorização para M0003 é inferida.
+**7/7 critérios de aceitação estão PASS.** A baseline `CAPRI-1.0-RB-0.1` está aprovada. M0002 permanece `IN_REVIEW` até a integração da PR #4, que requer autorização de merge separada. Nenhuma autorização para M0003 é inferida.

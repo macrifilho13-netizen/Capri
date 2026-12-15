@@ -1,6 +1,6 @@
 # Requisitos de produto e sistema — Capri 1.0
 
-**Baseline:** `CAPRI-1.0-RB-0.1` — proposta em revisão; não aprovada ainda.  
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1` (ratificada em 2026-12-14 por aprovação do AC-M0002-07).  
 **Regra:** nenhum requisito descrito aqui conta como implementado apenas por estar documentado. O status de implementação permanece 0,0% no snapshot remoto auditado em M0001.
 
 ## 1. Requisitos funcionais

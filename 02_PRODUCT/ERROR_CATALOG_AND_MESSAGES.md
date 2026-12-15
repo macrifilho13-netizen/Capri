@@ -1,6 +1,6 @@
 # Catálogo de erros e mensagens de usuário
 
-**Baseline proposta:** `CAPRI-1.0-RB-0.1`.
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1`.
 
 ## Regras de comunicação
 

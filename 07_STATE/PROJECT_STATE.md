@@ -5,8 +5,8 @@
 **Fase atual:** P00 — Descoberta e controle  
 **Missão ativa:** M0002 — Requisitos e critérios de aceitação da 1.0 (IN_REVIEW)  
 **Última missão concluída:** M0001 — DONE  
-**Progresso documental M0002:** 6/7 critérios avaliados PASS; 1 NOT_VERIFIED  
-**Baseline proposta:** CAPRI-1.0-RB-0.1 — aguardando aprovação humana  
+**Progresso documental M0002:** 7/7 critérios PASS; PR #4 aguarda integração autorizada  
+**Baseline aprovada:** CAPRI-1.0-RB-0.1 — ratificada por DEC-012 (2026-12-14)  
 **Implementação funcional confirmada:** 0,0%  
 **Branch principal:** main  
 **HEAD de main usado como base M0002:** 6ad03478ae23a64c860ed96446a3ef36ee9e7c99  
@@ -23,7 +23,7 @@
 - Painel próprio de desenvolvimento/operação integrado.
 - Playbook exclusivamente Markdown.
 - DEC-011: AC-M0001-02 avalia preservação do estado remoto GitHub; working tree local segue NOT_VERIFIED.
-- Nenhuma proposta de produto da M0002 foi adicionada ao DECISION_LOG como decisão aprovada.
+- DEC-012 registra a aprovação da baseline; detalhes de implementação listados em `OPEN_PRODUCT_DECISIONS.md` continuam pendentes e não foram tacitamente escolhidos.
 
 ## Estado remoto do produto após M0001
 
@@ -43,7 +43,7 @@
 ## Estado das missões
 
 - M0001: DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas em main.
-- M0002: IN_REVIEW — baseline documental proposta; AC-M0002-01..06 PASS; AC-M0002-07 NOT_VERIFIED, aguardando revisão/aprovação humana.
+- M0002: IN_REVIEW — baseline aprovada; AC-M0002-01..07 PASS; PR #4 aguarda merge autorizado.
 - M0003–M0019: BLOCKED pelas dependências da DAG; nenhuma iniciada.
 
 ## Riscos e limitações
@@ -62,4 +62,5 @@
 | 2026-12-14 | M0001 diagnóstico remoto concluído | 07_STATE/EVIDENCE/M0001/DIAGNOSTIC_REPORT.md |
 | 2026-12-14 | DEC-011 aprovada e aplicada | 01_GOVERNANCE/DECISION_LOG.md |
 | 2026-12-14 | PR #2 e PR #3 mescladas; M0001 DONE | 6ad03478ae23a64c860ed96446a3ef36ee9e7c99 |
-| 2026-12-14 | M0002 iniciada; baseline v0.1 em revisão | 07_STATE/EVIDENCE/M0002/ACCEPTANCE_MATRIX.md |
+| 2026-12-14 | M0002 iniciada; baseline v0.1 preparada | 07_STATE/EVIDENCE/M0002/ACCEPTANCE_MATRIX.md |
+| 2026-12-14 | Usuário aprovou AC-M0002-07; baseline ratificada por DEC-012 | 01_GOVERNANCE/DECISION_LOG.md |

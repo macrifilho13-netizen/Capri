@@ -16,6 +16,7 @@ A fonte canônica de decisões aprovadas é `01_GOVERNANCE/DECISION_LOG.md`. Pro
 | ADR-CAPRI-008 | Natureza do playbook | Somente Markdown, sem gerenciador executável | APPROVED | DECISION_LOG / DEC-008 |
 | ADR-CAPRI-009 | GitHub | Integração direta quando conectada/autorizada | APPROVED WITH ACCESS CHECK | DECISION_LOG / DEC-010 |
 | DEC-011 | Escopo AC-M0001-02 | Preservação do estado remoto; local permanece NOT_VERIFIED | APPROVED | DECISION_LOG / DEC-011 |
+| DEC-012 | Baseline de requisitos Capri 1.0 | Aprovar `CAPRI-1.0-RB-0.1`; decisões de implementação específicas permanecem rastreadas separadamente | APPROVED | DECISION_LOG / DEC-012 |
 
 ## Propostas pendentes M0002
 
@@ -23,4 +24,4 @@ A fonte canônica de decisões aprovadas é `01_GOVERNANCE/DECISION_LOG.md`. Pro
 |---|---|---|---|
 | PD-M0002-01..13 | Providers, storage, tools, Skills, MCP/browser, Computer Use, voz/avatar, instalação/atualização, Windows, ARM64, export e telemetria | OPEN/PROPOSED; nenhuma convertida em aprovação | Usuário/produto; ver `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md` para responsável por decisão e missão de execução |
 
-Nenhuma proposta M0002 altera DEC-001 a DEC-011. Para aprovação, registrar nova DEC/ADR com alternativas, trade-offs, aprovador, data e impacto.
+DEC-012 ratifica a baseline e seus limites. Os detalhes em aberto permanecem conforme `OPEN_PRODUCT_DECISIONS.md`; não são convertidos em decisões específicas de implementação sem registro próprio.

@@ -7,7 +7,7 @@
 **Dependências:** M0001 — DONE, evidência em `07_STATE/EVIDENCE/M0001/CLOSEOUT.md`.  
 **Branch de missão:** `mission/M0002-requirements-baseline`  
 **Base remota:** `main` em `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`.  
-**Baseline produzida:** `CAPRI-1.0-RB-0.1` — proposta para revisão humana; ainda não aprovada.
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1` — aprovação explícita do usuário registrada em DEC-012 (2026-12-14).
 
 ## 1. Objetivo
 
@@ -63,9 +63,9 @@ Baseline de produto 1.0 com jornadas J1–J8, prioridades Must/Should/Could, inc
   - Evidência: cada FR/NFR Must mapeado em `ACCEPTANCE_TRACEABILITY.md`.
 - [x] **AC-M0002-06 — PASS:** Decisões pendentes têm responsável e próximo passo.
   - Evidência: `OPEN_PRODUCT_DECISIONS.md`.
-- [ ] **AC-M0002-07 — NOT_VERIFIED:** Baseline de requisitos foi revisada/aprovada pelo responsável de produto e versionada.
-  - Versão documental preparada: `CAPRI-1.0-RB-0.1`.
-  - Pendente: revisão e aprovação humana explícita do conteúdo proposto. Não inferir aprovação pela autorização de iniciar a missão.
+- [x] **AC-M0002-07 — PASS:** Baseline de requisitos revisada, aprovada e versionada.
+  - Versão aprovada: `CAPRI-1.0-RB-0.1`.
+  - Evidência de aprovação: mensagem explícita do usuário “Aprovei AC-M0002-07”, registrada em `01_GOVERNANCE/DECISION_LOG.md` como DEC-012 (2026-12-14).
 
 ## 7. Plano de validação
 
@@ -79,7 +79,7 @@ Baseline de produto 1.0 com jornadas J1–J8, prioridades Must/Should/Could, inc
 
 | ID | Risco | Impacto | Mitigação/evidência | Estado |
 |---|---|---|---|---|
-| M0002-R1 | Escolha de produto crítica confundida com recomendação técnica | Baseline aprovaria silenciosamente custo, privacidade ou suporte | Manter propostas em `OPEN_PRODUCT_DECISIONS.md`; aprovação do usuário obrigatória | OPEN |
+| M0002-R1 | Detalhes ainda pendentes podem ser confundidos com decisões de escopo aprovadas | Implementação pode adotar provider, storage ou integração não escolhidos | Baseline aprovada separa limites ratificados de decisões nominais/técnicas abertas em `OPEN_PRODUCT_DECISIONS.md` | MITIGATED — decisões específicas continuam abertas |
 | M0002-R2 | Rastreabilidade insuficiente entre Must e missão/teste | Requisito pode ficar sem implementação ou prova | Matriz individual para cada FR/NFR e AC exato | MITIGATED — revisão humana pendente |
 | M0002-R3 | Ciclo de vida do Windows 10 interpretado como suporte de segurança | Risco de release e comunicação enganosa | Matriz de SO e aviso de lifecycle com fontes oficiais Microsoft | MITIGATED — risco de produto permanece |
 
@@ -91,17 +91,17 @@ Baseline de produto 1.0 com jornadas J1–J8, prioridades Must/Should/Could, inc
 - **Branch:** `mission/M0002-requirements-baseline`.
 - **PR:** [#4 — M0002: baseline de requisitos da Capri 1.0](https://github.com/macrifilho13-netizen/Capri/pull/4), aberta para revisão; não mesclada.
 - **Resumo:** baseline de requisitos 1.0 elaborada; jornadas detalhadas; matriz FR/NFR individual; decisões materiais registradas como pendentes; lifecycle Windows atualizado com fonte oficial.
-- **Critérios aprovados documentalmente:** 6/7.
+- **Critérios aprovados documentalmente:** 7/7.
 - **Critérios reprovados:** 0.
-- **Critérios não verificados:** 1 — AC-M0002-07, aguarda aprovação humana.
+- **Critérios não verificados:** 0.
 - **Validações executadas:** leitura das entradas de produto/arquitetura/governança; inspeção dos ACs das missões relacionadas; conferência documental de IDs e relações; pesquisa da documentação oficial Microsoft para Windows 10 ESU.
 - **Não executados:** build, Cargo, lint, testes de aplicação, UI, runtime, integração de provider, testes Windows e testes de instalação — fora do escopo de requisitos e sem aplicação implementada no snapshot auditado.
 - **Working tree local:** `NOT_VERIFIED`.
-- **Estado proposto:** `IN_REVIEW`, não `DONE`.
+- **Estado atual:** `IN_REVIEW` até integração da PR #4; os 7 critérios estão PASS. Merge requer autorização humana separada.
 
 ## 10. Encerramento
 
-M0002 só poderá passar a `DONE` quando AC-M0002-07 receber aprovação humana explícita, as propostas que afetem a baseline estiverem resolvidas ou claramente aceitas como pendentes para suas missões, e o DoD documental estiver satisfeito. Não iniciar M0003 automaticamente neste chat.
+AC-M0002-07 foi aprovado pelo usuário e os 7 critérios estão PASS. M0002 permanece `IN_REVIEW` enquanto a PR #4 não for integrada. A aprovação do critério não autoriza merge: solicitar aprovação específica para essa ação. Não iniciar M0003 neste chat.
 
 ## 11. Prompt de retomada
 

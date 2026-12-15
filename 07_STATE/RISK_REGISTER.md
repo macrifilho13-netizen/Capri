@@ -14,10 +14,10 @@
 | R-010 | Distribuição/instalador não confiável ou bloqueado | Média | Alto | Provenance, hash/assinatura, instalação limpa e rollback | Release | OPEN |
 | R-011 | Integração documental da M0001 | Média | Médio | PR #2 e PR #3 integradas em main | Engenharia/usuário | CLOSED |
 | R-012 | Não há CI/workflows nem testes de aplicação no snapshot remoto | Alta | Médio | Definir CI e estratégia em missão autorizada; não antecipar implementação | Engenharia | OPEN |
-| M0002-R1 | Escolhas de produto críticas podem ser tratadas como aprovadas sem consentimento | Média | Alto | Propostas separadas de DECISION_LOG; revisão explícita de OPEN_PRODUCT_DECISIONS.md | Produto/usuário | OPEN |
+| M0002-R1 | Detalhes de implementação ainda pendentes podem ser confundidos com decisões aprovadas | Média | Alto | DEC-012 ratifica a baseline e distingue limites aprovados de detalhes abertos em OPEN_PRODUCT_DECISIONS.md | Produto/usuário | MITIGATED — escolhas específicas continuam abertas |
 | M0002-R2 | Requisitos Must podem perder rastreabilidade ou prova | Média | Alto | Matriz individual requisito→missão→AC→teste e verificação de órfãos | Engenharia | MITIGATED — AC-05 PASS documental |
 | M0002-R3 | Lifecycle Windows pode ser comunicado incorretamente | Média | Alto | PLATFORMS_SUPPORT com fonte oficial Microsoft, ESU diferenciado e aceitação de risco no release | Produto | MITIGATED — comunicação especificada; risco de suporte persiste |
 
 ## Avaliação M0002
 
-A baseline `CAPRI-1.0-RB-0.1` é uma proposta documental em revisão. Rastreabilidade e jornadas foram detalhadas; 13 decisões de produto permanecem abertas e não foram introduzidas como aprovações. AC-M0002-07 depende do usuário/responsável de produto. A working tree local continua NOT_VERIFIED. Nenhum risco de implementação é declarado mitigado por ausência de testes; riscos de produto permanecem abertos.
+A baseline `CAPRI-1.0-RB-0.1` foi aprovada pelo usuário e ratificada por DEC-012. Os limites aprovados estão separados dos detalhes nominais/técnicos ainda abertos. AC-M0002-01..07 estão PASS; PR #4 aguarda merge autorizado. A working tree local continua NOT_VERIFIED. Nenhum risco de implementação é declarado mitigado por ausência de testes; riscos de produto permanecem abertos.

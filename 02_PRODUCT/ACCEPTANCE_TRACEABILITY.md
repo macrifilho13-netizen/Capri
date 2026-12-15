@@ -1,7 +1,7 @@
 # Matriz de rastreabilidade — Capri 1.0
 
-**Baseline:** `CAPRI-1.0-RB-0.1` (proposta em revisão).  
-**Regra:** todo FR/NFR Must está mapeado individualmente para missão, AC exato e tipo de teste/evidência. Referência a AC futuro não significa que o requisito esteja implementado ou aprovado.
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1` (2026-12-14).  
+**Regra:** todo FR/NFR Must está mapeado individualmente para missão, AC exato e tipo de teste/evidência. Referência a AC futuro não significa que o requisito esteja implementado; os ACs de implementação permanecem NOT_VERIFIED até serem testados.
 
 ## Requisitos funcionais
 

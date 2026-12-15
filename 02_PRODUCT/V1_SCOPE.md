@@ -1,9 +1,9 @@
 # Escopo Capri 1.0
 
-**Baseline proposta:** `CAPRI-1.0-RB-0.1` (IN_REVIEW; não aprovada).  
+**Baseline aprovada:** `CAPRI-1.0-RB-0.1` (aprovada em 2026-12-14).  
 **Regra de priorização:** Must bloqueia release; Should exige aceitação explícita se omitido; Could não bloqueia.
 
-## Inclusões Must propostas
+## Inclusões Must aprovadas
 
 - Aplicação desktop local em Rust + GPUI, com ciclo de vida e shell/navegação.
 - Configuração de pelo menos um provider/model real, enumerado e testado em M0007; a lista nominal permanece pendente de decisão.
@@ -18,7 +18,7 @@
 - Instalação/desinstalação, documentação de usuário, artefatos identificáveis e integridade verificável.
 - Decisão formal de voz/avatar antes do release, podendo ser DEFER.
 
-## Inclusões Should propostas
+## Inclusões Should aprovadas
 
 - Exportação de diagnóstico com preview e sanitização, sem secrets por padrão.
 - Mensagens de erro acionáveis e documentação de recuperação completa.

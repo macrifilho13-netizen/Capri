@@ -4,8 +4,8 @@
 **Data da atualização:** 2026-12-14  
 **Fase ativa:** P00 — Descoberta e controle  
 **Missão ativa:** M0001 — Inspeção do repositório e diagnóstico inicial  
-**Estado:** BLOCKED  
-**Progresso local M0001:** 83,3% (5/6 critérios PASS)  
+**Estado:** IN_REVIEW  
+**Progresso local M0001:** 100% (6/6 critérios PASS)  
 **Implementação funcional confirmada:** 0,0%  
 **Branch de revisão documental:** mission/M0001-repository-diagnostic  
 **Base da revisão:** 87746ec1822ac9d6ae9d87d529ceab2cfd3a5710  
@@ -45,17 +45,17 @@
 ## Critérios de M0001
 
 - AC-M0001-01: PASS.
-- AC-M0001-02: NOT_VERIFIED — working tree local e mudanças preexistentes não são observáveis pela API do GitHub.
+- AC-M0001-02: PASS — estado remoto Git preservado conforme critério revisado e DEC-011; working tree local e mudanças não publicadas continuam NOT_VERIFIED e fora do escopo deste AC.
 - AC-M0001-03: PASS — inventário remoto de código, manifests, build/test, CI e documentação registrado.
 - AC-M0001-04: PASS — conclusões materiais ligadas a caminhos e observações reais.
 - AC-M0001-05: PASS — nenhuma alteração de produto/arquitetura; somente documentação de estado/evidência/handoff/prompt nesta branch.
 - AC-M0001-06: PASS — relatório e evidências salvos em 07_STATE/EVIDENCE/M0001/.
 
-A missão não está DONE, pois AC-M0001-02 continua NOT_VERIFIED.
+A missão está IN_REVIEW (6/6 critérios PASS no escopo aprovado). A conclusão final depende da revisão humana da PR #2; não houve merge. O estado local continua NOT_VERIFIED e não é declarado limpo.
 
 ## Bloqueios e riscos
 
-1. Confirmar alterações locais preexistentes é impossível com os dados remotos atualmente acessíveis.
+1. A working tree local e alterações não publicadas continuam desconhecidas; DEC-011 aceita essa limitação exclusivamente como exclusão de escopo de M0001. Uma nova baseline local será obrigatória antes de qualquer operação futura que possa modificar esse workspace.
 2. A branch main permanece no commit-base até que a revisão humana aprove o PR documental.
 3. Ausência de implementação, toolchain, manifests e testes no snapshot remoto.
 4. Windows 10 22H2 perdeu suporte geral regular para as edições abrangidas em 14/10/2025; ESU/LTSC exigem avaliação específica.
@@ -63,7 +63,7 @@ A missão não está DONE, pois AC-M0001-02 continua NOT_VERIFIED.
 
 ## Próxima ação
 
-Retomar M0001 para resolver ou formalmente manter o bloqueio do AC-M0001-02. A próxima conversa deve consultar a branch mission/M0001-repository-diagnostic e o handoff. Não iniciar M0002.
+Revisar a PR #2 e decidir humanamente sobre sua integração; a revisão formal do AC-M0001-02 já está registrada em DEC-011. Não fazer merge sem autorização explícita e não iniciar M0002.
 
 ## Histórico
 
@@ -79,4 +79,4 @@ A investigação remota confirmou preservação das refs publicadas anteriores: 
 
 Não existe ação Codespaces disponível na integração GitHub conectada, e a leitura de abas do navegador conectado não está acessível nesta sessão. Isso não demonstra que não exista workspace hospedado, mas impede acessá-lo por estas ferramentas.
 
-AC-M0001-02 continua NOT_VERIFIED: o estado remoto foi preservado, mas alterações locais não commitadas/não publicadas e o estado original do working tree não podem ser inventariados sem acesso àquele workspace. O estado da missão continua BLOCKED.
+AC-M0001-02 está PASS no escopo remoto revisado por DEC-011: as referências remotas preexistentes foram preservadas. A working tree e alterações locais não publicadas permanecem NOT_VERIFIED; essa limitação não é convertida em alegação de limpeza local. M0001 está IN_REVIEW, 6/6 critérios (100%), aguardando revisão humana da PR #2.

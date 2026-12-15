@@ -1,13 +1,13 @@
-# Contexto atual da Capri — M0002 em revisão
+# Contexto atual da Capri — M0002 concluída; M0003 pronta
 
 **Atualizado em:** 2026-12-14 (America/Sao_Paulo)  
 **Playbook:** 2.1.0  
-**Tipo de transferência:** MISSION_IN_PROGRESS / IN_REVIEW  
-**Missão ativa:** M0002 — Requisitos e critérios de aceitação da 1.0  
-**Estado de M0002:** IN_REVIEW  
-**Critérios avaliados:** 7/7 PASS; PR #4 aguarda integração autorizada  
+**Tipo de transferência:** MISSION_COMPLETE / WAITING_FOR_USER_AUTHORIZATION  
+**Missão ativa:** nenhuma; M0002 concluída; M0003 READY, não iniciada  
+**Estado de M0002:** DONE — PR #4 integrada e verificada  
+**Critérios avaliados:** 7/7 PASS; integração PR #4 confirmada  
 **Baseline:** CAPRI-1.0-RB-0.1 — APROVADA por DEC-012 (2026-12-14)  
-**Implementação funcional confirmada no snapshot remoto:** 0,0%
+**Implementação funcional confirmada no snapshot remoto:** 0,0% (M0002 documental; sem implementação de aplicação)
 
 ## 1. Identificação e decisões vigentes
 
@@ -28,12 +28,13 @@
 
 - Repositório: https://github.com/macrifilho13-netizen/Capri
 - Branch principal: `main`.
-- Base de M0002: `6ad03478ae23a64c860ed96446a3ef36ee9e7c99` (merge da PR #3).
-- Branch M0002: `mission/M0002-requirements-baseline`.
-- Alterações da missão estão isoladas na branch; `main` não foi alterada.
-- Nenhum merge foi autorizado ou executado para M0002.
-- PR #4 aberta para revisão: https://github.com/macrifilho13-netizen/Capri/pull/4.
-- Baseline aprovada; PR ainda não mesclada. Merge exige autorização humana separada.
+- Base inicial de M0002: `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`.
+- Branch da missão: `mission/M0002-requirements-baseline`, head aprovado `dcb9b19db821a0f43b901eb939c68c63ecfd8d51`.
+- PR #4: CLOSED / MERGED — https://github.com/macrifilho13-netizen/Capri/pull/4.
+- Commit de merge: `e401f4e46dfcb754f5b3b8429025d1525c8d2314`.
+- HEAD de `main` consultado após o merge: `e401f4e46dfcb754f5b3b8429025d1525c8d2314`.
+- Branch de sincronização documental do encerramento: `mission/M0002-closeout`; reconsultar sua ponta remota antes de novas escritas.
+- PR #4 integrou 20 arquivos documentais em 3 commits; nenhum código Rust/Cargo ou workflow foi alterado.
 
 ## 3. Working tree local
 
@@ -41,7 +42,9 @@
 
 ## 4. Estado de M0001
 
-M0001: DONE, 6/6 PASS. PR #2 e PR #3 integradas. Último commit de encerramento da M0001 em main: `6ad03478ae23a64c860ed96446a3ef36ee9e7c99`.
+M0001: DONE, 6/6 PASS. PR #2 e PR #3 integradas.
+
+M0002: DONE, 7/7 PASS. Baseline aprovada por DEC-012; PR #4 integrada e verificada em `main` no commit `e401f4e46dfcb754f5b3b8429025d1525c8d2314`.
 
 ## 5. Trabalho M0002 executado
 
@@ -76,4 +79,4 @@ Detalhes de implementação ainda pendentes estão registrados em `02_PRODUCT/OP
 
 ## 8. Próximo passo e autoridade
 
-Baseline aprovada; PR #4 aguarda integração. Próximo ato de alto impacto é merge, que exige autorização humana específica. Não iniciar M0003 antes de M0002 ser formalmente encerrada e integrada.
+M0002 está formalmente encerrada e integrada. M0003 é a próxima missão READY pela DAG, mas não foi iniciada neste chat e exige comando explícito do usuário. A atualização desta cápsula, do board e do registro de encerramento está em branch documental separada; não alterar `main` diretamente. Working tree local original permanece NOT_VERIFIED.

@@ -3,14 +3,15 @@
 **Versão do playbook:** 2.1.0  
 **Data da atualização:** 2026-12-14  
 **Fase atual:** P00 — Descoberta e controle  
-**Missão ativa:** M0002 — Requisitos e critérios de aceitação da 1.0 (IN_REVIEW)  
-**Última missão concluída:** M0001 — DONE  
-**Progresso documental M0002:** 7/7 critérios PASS; PR #4 aguarda integração autorizada  
+**Missão ativa:** nenhuma — M0002 concluída; M0003 READY, ainda não iniciada  
+**Última missão concluída:** M0002 — DONE (M0001 também DONE)  
+**M0002:** DONE — 7/7 critérios PASS; PR #4 integrada e verificada  
 **Baseline aprovada:** CAPRI-1.0-RB-0.1 — ratificada por DEC-012 (2026-12-14)  
 **Implementação funcional confirmada:** 0,0%  
 **Branch principal:** main  
-**HEAD de main usado como base M0002:** 6ad03478ae23a64c860ed96446a3ef36ee9e7c99  
-**Branch da missão:** mission/M0002-requirements-baseline
+**HEAD atual verificado de main após PR #4:** e401f4e46dfcb754f5b3b8429025d1525c8d2314  
+**Branch da missão concluída:** mission/M0002-requirements-baseline
+**Branch de sincronização documental do encerramento:** mission/M0002-closeout
 
 ## Decisões vigentes
 
@@ -43,8 +44,9 @@
 ## Estado das missões
 
 - M0001: DONE — 6/6 critérios PASS; PR #2 e PR #3 integradas em main.
-- M0002: IN_REVIEW — baseline aprovada; AC-M0002-01..07 PASS; PR #4 aguarda merge autorizado.
-- M0003–M0019: BLOCKED pelas dependências da DAG; nenhuma iniciada.
+- M0002: DONE — baseline aprovada; AC-M0002-01..07 PASS; PR #4 integrada em main (commit e401f4e46dfcb754f5b3b8429025d1525c8d2314).
+- M0003: READY — dependência M0002 concluída; missão ainda não iniciada, aguardando autorização explícita do usuário.
+- M0004–M0019: BLOCKED pelas dependências ainda não concluídas; nenhuma iniciada.
 
 ## Riscos e limitações
 
@@ -64,3 +66,4 @@
 | 2026-12-14 | PR #2 e PR #3 mescladas; M0001 DONE | 6ad03478ae23a64c860ed96446a3ef36ee9e7c99 |
 | 2026-12-14 | M0002 iniciada; baseline v0.1 preparada | 07_STATE/EVIDENCE/M0002/ACCEPTANCE_MATRIX.md |
 | 2026-12-14 | Usuário aprovou AC-M0002-07; baseline ratificada por DEC-012 | 01_GOVERNANCE/DECISION_LOG.md |
+| 2026-12-14 | PR #4 mesclada e main verificada; M0002 concluída (7/7 PASS) | e401f4e46dfcb754f5b3b8429025d1525c8d2314 |

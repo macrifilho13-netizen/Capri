@@ -2,42 +2,28 @@
 
 **Atualizado:** 2026-12-16  
 **Fase:** P02 — Shell e navegação.  
-**Main base:** `8727a235b442af404482c375938dcc27c04ea7e0`.  
+**Main:** `8727a235b442af404482c375938dcc27c04ea7e0`.  
 **M0005:** DONE — 6/6 PASS, PR #9 integrada.  
-**M0006:** IN_PROGRESS — 0/6 PASS, 6 NOT_VERIFIED.  
-**Branch:** `mission/M0006-shell-navigation-visual-structure`.  
-**HEAD candidato:** `24ec39b5d77101a2f23bc4890a6b428714439247`.  
-**PR #11:** OPEN/Draft, candidata final após consolidação.  
-**PR #10:** OPEN/Draft, concorrente não integrada.
+**M0006:** 6/6 AC PASS; gate final de CI e revisão da PR pendente.  
+**Branch:** `mission/M0006-shell-navigation-visual-structure`; **HEAD documental:** `655ab9d17a4b6c1dfac8ae2a1d00b43cc6c60b2f`.  
+**PR #11:** OPEN/Draft. **PR #10:** OPEN/Draft, substituída.
 
 ## Estado técnico
-
-| Área | Estado atual |
+| Área | Evidência |
 |---|---|
-| Workspace | Domain, Application, Infrastructure e Desktop |
-| GPUI | 0.3.0 fixado; Rust 1.100.1; Cargo.lock versionado |
-| Apresentação | Shell com oito rotas e quatro grupos |
-| Acessibilidade | Landmarks, roles, labels, FocusHandles e atalhos |
-| Teclado | Tab/Shift+Tab e ação Enter/Espaço; testes aguardando CI |
-| Estados | Empty/Loading/Error; teste de renderização adicionado |
-| Janela | Inicial 1200×800; mínimo 760×520 |
-| Reflow | Teste GPUI em mínimo, grande e escala simulada 1,5× |
-| Arquitetura | Script de fronteiras, cargo tree e forbid unsafe_code |
-| Contraste | Teste de pares WCAG e cálculo documental; inspeção visual pendente |
-| Smoke Windows | Capturas inicial, dois resizes, foco e seleção configuradas |
-| Screenshot | Aguardando artefato do run #140 e inspeção |
+| Shell | Oito rotas em quatro grupos; run #154 e capturas inspecionadas |
+| Arquitetura | Fronteiras verificadas; GPUI somente em Desktop; unsafe_code proibido |
+| Estados | Empty/Loading/Error testados |
+| Teclado | Testes GPUI e smoke Tab/Enter via mensagens Win32; sem prova de teclado físico |
+| Resize | 1040×759 inicial; 811×592 menor; 1019×744 maior |
+| DPI/escala | 96 DPI físico; 1,5× simulado nos testes |
+| Contraste | Testes automatizados WCAG AA, 4,5:1 |
+| Windows 11 | Enterprise ARM64 com app x64 emulado |
 | Windows 10 22H2 | Não executado |
-| Windows x64 nativo | Não comprovado; runner gráfico é ARM64 com app x64 emulado |
+| Windows x64 nativo | Não comprovado |
 
-## CI e histórico
+## CI
+Run #154: https://github.com/macrifilho13-netizen/Capri/actions/runs/49822717531 — SUCCESS nos dois jobs. As evidências foram atualizadas depois do run; portanto o HEAD documental final precisa de nova execução CI antes de merge.
 
-- Run #130: falhou em dois testes GPUI no código anterior; motivou correção da ativação e da verificação da árvore.
-- Runs #132–#138: falhas/cancelamentos intermediários de formatação ou substituição de HEAD.
-- HEAD candidato atual: `24ec39b5d77101a2f23bc4890a6b428714439247`.
-- Run #139 (push): https://github.com/macrifilho13-netizen/Capri/actions/runs/49802662894.
-- Run #140 (pull_request, inclui job Windows 11): https://github.com/macrifilho13-netizen/Capri/actions/runs/49802677238.
-- Último estado observado: os dois workflows ainda estavam em execução; nenhuma aprovação final atribuída.
-
-## Integração prevista
-
-Após 6/6 AC PASS, tornar PR #11 pronta, verificar o diff contra main, mesclar por merge commit, validar o CI pós-merge e encerrar PR #10 sem merge, conforme autorização do usuário.
+## Integração
+Após CI verde no HEAD documental e revisão do diff, tornar PR #11 pronta, mesclar conforme autorização prévia, verificar CI pós-merge e fechar PR #10 sem merge.

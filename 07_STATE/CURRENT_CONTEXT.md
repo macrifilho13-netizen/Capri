@@ -1,44 +1,26 @@
-# Contexto atual da Capri — M0006 em andamento
+# Contexto atual da Capri — M0006
 
 **Atualizado:** 2026-12-16 (America/Sao_Paulo)  
-**Main base:** `8727a235b442af404482c375938dcc27c04ea7e0`.  
-**Missão ativa:** M0006 — Shell, navegação e estrutura visual.  
-**Branch de consolidação:** `mission/M0006-shell-navigation-visual-structure`.  
-**HEAD candidato:** `24ec39b5d77101a2f23bc4890a6b428714439247`.  
-**PR definitiva proposta:** #11 OPEN/Draft.  
-**PR concorrente:** #10 OPEN/Draft, não mesclada.  
-**Estado:** 0/6 AC PASS; 6 NOT_VERIFIED.
+**Main:** `8727a235b442af404482c375938dcc27c04ea7e0`  
+**Branch:** `mission/M0006-shell-navigation-visual-structure`  
+**HEAD documental:** `655ab9d17a4b6c1dfac8ae2a1d00b43cc6c60b2f`  
+**PR #11:** OPEN/Draft, candidata definitiva. **PR #10:** OPEN/Draft, não mesclada.  
+**M0006:** 6/6 AC PASS com evidência versionada; CI precisa ser confirmado novamente no HEAD documental.
 
-## Consolidação efetuada
+## Evidência
+- Run #154: https://github.com/macrifilho13-netizen/Capri/actions/runs/49822717531 — SUCCESS nos dois jobs.
+- Artefato: `capri-windows11-desktop-49822717531`; cinco PNGs e `metrics.txt` baixados e inspecionados.
+- Bounds: 1040×759 inicial, 811×592 menor, 1019×744 maior; DPI 96→96.
+- Captura focus: foco visual em Painel operacional; captura selected: Painel operacional ativa após Enter.
+- Métricas: `ForegroundActivationGranted=False`; mensagens Win32 ao HWND, não teclado físico.
+- AC-01, AC-04 e AC-05 evidenciados no HEAD de código `a9ffd4f7d52ed1f1711e0bf23390d6910f1e1502`; AC-02/03/06 também passaram nos testes do workflow.
+- Commit documental `655ab9d17a4b6c1dfac8ae2a1d00b43cc6c60b2f` versiona as três evidências visuais.
 
-A branch #11 recebeu a implementação visual completa de oito áreas e navegação agrupada da #10, mantendo testes de estados, AccessKit, reflow, validação arquitetural e workflow Windows da #11. As duas PRs divergentes não serão integradas em sequência.
+## Limitações e riscos residuais
+Runner gráfico Windows 11 Enterprise ARM64 com binário x64 emulado; Windows x64 nativo e Windows 10 22H2 não comprovados. DPI físico 96 apenas; escala 1,5× simulada. Mensagens Win32 não equivalem a teclado físico/leitor de tela. Não iniciar missões futuras.
 
-## Implementação presente
-
-- Oito rotas: Visão geral, Conversas, Provedores, Ferramentas, Skills, Agentes, Computer Use e Painel operacional.
-- Quatro grupos: Workspace, Integrações, Capacidades e Sistema.
-- Roles/labels para aplicação, navegação, conteúdo e contexto.
-- FocusHandles, Tab/Shift+Tab e ação explícita Enter/Espaço.
-- Estados Empty/Loading/Error, com teste de renderização GPUI adicionado.
-- Janela inicial 1200×800 e mínimo 760×520.
-- Teste GPUI de reflow em janela mínima, grande e escala 1,5×.
-- Script de smoke nativo expandido para capturas de resize, foco e seleção, métricas DPI/bounds e fechamento da janela.
-- Tokens visuais e teste automatizado de contraste.
-
-## CI do HEAD candidato
-
-- Run #139 push: https://github.com/macrifilho13-netizen/Capri/actions/runs/49802662894 — em andamento na última consulta.
-- Run #140 pull_request: https://github.com/macrifilho13-netizen/Capri/actions/runs/49802677238 — em andamento na última consulta.
-- O job Windows 11 do #140 havia passado setup, checkout, Rust e configuração do cross-linker; etapa de build/teste ainda em andamento.
-- Nenhum resultado final, screenshot ou artefato foi confirmado nesta atualização.
-
-## Próximos passos obrigatórios
-
-1. Obter conclusão do run #140 e do job Windows x64.
-2. Corrigir falhas reais e executar novamente no HEAD definitivo.
-3. Revisar semântica AccessKit: o item ativo anuncia “página atual”; não usar aria-selected em Role Button.
-4. Baixar e inspecionar capturas e métricas reais do runner; registrar dimensões, DPI e limitações.
-5. Atualizar cada AC individualmente com evidência do mesmo HEAD.
-6. Com 6/6 PASS, tornar PR #11 Ready, mesclar em main, verificar CI pós-merge e fechar #10 sem merge.
-
-M0006 permanece a única missão ativa. Não iniciar M0007 ou backend futuro.
+## Próximos passos
+1. Confirmar CI pull_request verde no HEAD documental final.
+2. Revisar diff completo da PR #11 e sincronizar descrição.
+3. Se CI e revisão permanecerem aprovados, tornar #11 Ready e mesclar conforme autorização prévia.
+4. Confirmar CI pós-merge na main; só então encerrar #10 sem merge.

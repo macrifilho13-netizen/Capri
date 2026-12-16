@@ -1023,7 +1023,6 @@ mod tests {
         assert!(!error.2.is_empty());
     }
 
-    #[test]
     #[gpui::test]
     fn view_state_updates_render_empty_loading_and_error(cx: &mut TestAppContext) {
         let (view, cx) =

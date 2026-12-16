@@ -182,6 +182,87 @@ mod design_tokens {
                 );
             }
         }
+
+
+        #[test]
+        fn ui_design_system_documents_all_color_tokens_and_aliases() {
+            let document = include_str!("../../../docs/UI_DESIGN_SYSTEM.md");
+            let mut documented = std::collections::HashMap::new();
+
+            for line in document.lines().filter(|line| line.starts_with('|')) {
+                let cells: Vec<_> = line.split('|').map(str::trim).collect();
+                if cells.len() < 4 {
+                    continue;
+                }
+
+                let Some(hex) = cells[2].strip_prefix('#') else {
+                    continue;
+                };
+                let Ok(value) = u32::from_str_radix(hex, 16) else {
+                    continue;
+                };
+
+                for name in cells[1].split('/') {
+                    documented.insert(name.trim(), value);
+                }
+            }
+
+            let expected = [
+                ("ACCENT", 0x55C4B0),
+                ("BORDER", 0x263342),
+                ("CANVAS", 0x0C1118),
+                ("CARD_META", 0x8191A2),
+                ("CARD_TITLE", 0xE6EDF4),
+                ("EMPTY_ACCENT", 0x8EA5BC),
+                ("ENVIRONMENT_DESCRIPTION", 0x91A0B1),
+                ("ENVIRONMENT_TITLE", 0xDCE5ED),
+                ("ERROR", 0xD97777),
+                ("ERROR_SURFACE", 0x342326),
+                ("FEEDBACK_DESCRIPTION", 0xA7B4C1),
+                ("FEEDBACK_TITLE", 0xE8EEF4),
+                ("FOCUS_RING", 0x55C4B0),
+                ("GROUP_LABEL", 0x738397),
+                ("LOADING_ACCENT", 0x70BEB3),
+                ("LOADING_SURFACE", 0x1D2C36),
+                ("MUTED", 0x7F91A4),
+                ("NAV_BADGE_TEXT", 0xC4CFDA),
+                ("NAV_MARKER", 0x344252),
+                ("NAV_TEXT", 0xA9B5C3),
+                ("NEUTRAL_ACCENT", 0x8FA5C1),
+                ("OVERVIEW_ACCENT", 0x75CBBB),
+                ("OVERVIEW_SURFACE", 0x1A2B32),
+                ("OVERVIEW_TEXT", 0xA6B7C2),
+                ("PAGE_DESCRIPTION", 0xA0ADBB),
+                ("PAGE_EYEBROW", 0x70BEB3),
+                ("PLANNED_DESCRIPTION", 0xB3C1CD),
+                ("SECTION_DESCRIPTION", 0x8F9EAD),
+                ("SECTION_TITLE", 0xD7E0E9),
+                ("SIDEBAR", 0x121A24),
+                ("STATUS_SURFACE", 0x182A2E),
+                ("STATUS_TEXT", 0x79D5C3),
+                ("SURFACE", 0x182330),
+                ("SURFACE_ACTIVE", 0x25394A),
+                ("TEXT_PRIMARY", 0xEDF2F7),
+                ("TEXT_SECONDARY", 0x9BA8B8),
+                ("TOP_BAR_EYEBROW", 0x74869A),
+                ("TOP_BAR_SURFACE", 0x0F151E),
+                ("TOP_BAR_TEXT", 0xE8EEF4),
+                ("WARNING", 0xD9A85E),
+            ];
+
+            for (name, value) in expected {
+                assert_eq!(
+                    documented.get(name),
+                    Some(&value),
+                    "design-system token {name} is missing or differs from the Rust source"
+                );
+            }
+            assert_eq!(
+                documented.len(),
+                expected.len(),
+                "the design-system token table contains unexpected or duplicate names"
+            );
+        }
     }
 }
 
@@ -990,6 +1071,52 @@ mod tests {
     }
 
     #[test]
+    fn route_catalog_matches_product_area_and_mission_ownership() {
+        let expected = [
+            (AppRoute::Overview, "Visão geral", "navigation-overview", None),
+            (
+                AppRoute::Conversations,
+                "Conversas",
+                "navigation-conversations",
+                Some("M0008"),
+            ),
+            (
+                AppRoute::Providers,
+                "Provedores",
+                "navigation-providers",
+                Some("M0007"),
+            ),
+            (
+                AppRoute::Tools,
+                "Ferramentas",
+                "navigation-tools",
+                Some("M0009"),
+            ),
+            (AppRoute::Skills, "Skills", "navigation-skills", Some("M0010")),
+            (AppRoute::Agents, "Agentes", "navigation-agents", Some("M0011")),
+            (
+                AppRoute::ComputerUse,
+                "Computer Use",
+                "navigation-computer-use",
+                Some("M0013/M0014"),
+            ),
+            (
+                AppRoute::Operations,
+                "Painel operacional",
+                "navigation-operations",
+                Some("M0015"),
+            ),
+        ];
+
+        for (route, label, id, owner_mission) in expected {
+            assert_eq!(route.label(), label);
+            assert_eq!(route.id(), id);
+            assert_eq!(route.owner_mission(), owner_mission);
+            assert!(!route.description().is_empty());
+        }
+    }
+
+    #[test]
     fn future_routes_are_assigned_to_a_mission() {
         for route in AppRoute::ALL {
             if route != AppRoute::Overview {
@@ -1028,6 +1155,7 @@ mod tests {
         let (view, cx) =
             cx.add_window_view(|_, cx| CapriRootView::new(ApplicationRuntime::start(), cx));
 
+        cx.simulate_accessibility_activation();
         for state in [ViewState::Empty, ViewState::Loading, ViewState::Error] {
             view.update_in(cx, |view, window, _app| {
                 view.active_route = AppRoute::Conversations;
@@ -1035,7 +1163,17 @@ mod tests {
                 window.refresh();
             });
             cx.run_until_parked();
-            cx.update(|window, app| window.draw(app).clear(app));
+            let tree = cx
+                .update(|window, app| {
+                    window.draw(app).clear(app);
+                    window.debug_a11y_tree_json()
+                })
+                .expect("GPUI should expose each rendered view state in the accessibility tree");
+            assert!(
+                tree.contains(state.copy().1),
+                "the accessibility tree should announce the {:?} state title",
+                state
+            );
 
             assert_eq!(view.read_with(cx, |view, _| view.view_state), state);
             let bounds = cx
@@ -1067,10 +1205,16 @@ mod tests {
         assert!(tree.contains(r#""label": "Conteúdo principal""#));
         assert!(tree.contains(r#""label": "Contexto da tela""#));
         assert!(tree.contains(r#""label": "Visão geral — página atual""#));
+        assert!(tree.contains(r#""role": "Button""#));
         assert!(tree.contains(r#""keyboard_shortcut": "Enter Space""#));
+        assert!(
+            !tree.contains(r#""selected": true"#),
+            "navigation buttons must expose the current route through their accessible name, not aria-selected"
+        );
     }
 
     fn assert_shell_regions_do_not_overlap(cx: &mut VisualTestContext) {
+        let viewport = cx.update(|window, _| window.bounds().size);
         let navigation = cx
             .debug_bounds("primary-navigation")
             .expect("primary navigation bounds should be recorded");
@@ -1084,6 +1228,26 @@ mod tests {
         assert!(navigation.size.width > px(0.0));
         assert!(content.size.width > px(0.0));
         assert!(context.size.height > px(0.0));
+        assert!(
+            navigation.origin.x + navigation.size.width <= viewport.width + px(1.0),
+            "navigation extends beyond the viewport width"
+        );
+        assert!(
+            navigation.origin.y + navigation.size.height <= viewport.height + px(1.0),
+            "navigation extends beyond the viewport height"
+        );
+        assert!(
+            content.origin.x + content.size.width <= viewport.width + px(1.0),
+            "main content extends beyond the viewport width"
+        );
+        assert!(
+            content.origin.y + content.size.height <= viewport.height + px(1.0),
+            "main content extends beyond the viewport height"
+        );
+        assert!(
+            context.origin.x + context.size.width <= viewport.width + px(1.0),
+            "context panel extends beyond the viewport width"
+        );
         assert!(
             navigation.origin.x + navigation.size.width <= content.origin.x + px(1.0),
             "navigation overlaps main content"

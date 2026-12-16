@@ -40,8 +40,14 @@ try {
         if ($package -eq "capri-application" -and $treeText -notmatch '(?m)^capri-domain\s+v') {
             throw "Violação arquitetural: Application não referencia capri-domain."
         }
+        if ($package -eq "capri-application" -and $treeText -match '(?m)^capri-infrastructure\s+v') {
+            throw "Violação arquitetural: Application não pode depender de Infrastructure."
+        }
+        if ($package -eq "capri-infrastructure" -and $treeText -match '(?m)^capri-desktop\s+v') {
+            throw "Violação arquitetural: Infrastructure não pode depender de Desktop."
+        }
 
-        Write-Host ("PASS: {0} permanece independente de GPUI." -f $package)
+        Write-Host ("PASS: {0} respeita a direção arquitetural de dependências." -f $package)
     }
 
     $desktopTree = (Get-PackageTree -PackageName "capri-desktop") -join [Environment]::NewLine
@@ -51,6 +57,25 @@ try {
         }
     }
     Write-Host "PASS: GPUI e Application permanecem na composição Desktop."
+
+    $presentationPath = Join-Path $RepoRoot "apps\capri-desktop\src\lib.rs"
+    if (-not (Test-Path -LiteralPath $presentationPath -PathType Leaf)) {
+        throw "View raiz da apresentação ausente: $presentationPath"
+    }
+    $presentationSource = Get-Content -LiteralPath $presentationPath -Raw
+    $forbiddenViewReferences = @(
+        '(?m)\bcapri_domain::',
+        '(?m)\bcapri_infrastructure::',
+        '(?m)\bstd::(?:fs|io|net|process)::',
+        '(?m)\b(?:reqwest|ureq|hyper)::',
+        '(?m)\btokio::(?:fs|net|process)::'
+    )
+    foreach ($pattern in $forbiddenViewReferences) {
+        if ($presentationSource -match $pattern) {
+            throw ("Violação arquitetural: a view referencia diretamente Domain/Infrastructure ou executa I/O/rede/processos: {0}" -f $pattern)
+        }
+    }
+    Write-Host "PASS: a view não importa Domain/Infrastructure nem executa I/O/rede/processos diretamente."
 
     $unsafeRoots = @(
         "crates\capri-domain\src\lib.rs",

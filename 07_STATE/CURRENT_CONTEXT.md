@@ -4,7 +4,7 @@
 **Main:** `8727a235b442af404482c375938dcc27c04ea7e0` (M0005 integrada).  
 **Missão ativa:** M0006 — Shell, navegação e estrutura visual.  
 **Branch:** `mission/M0006-shell-navigation-visual-structure`.  
-**HEAD:** `f32e3d2d0ad5bc4671e1efa798396ba0c590943d`.  
+**HEAD:** `682384fa2f814fb310e426a6e564690d724d75ef`.  
 **PR #11:** https://github.com/macrifilho13-netizen/Capri/pull/11 (Draft).
 
 ## Dependência resolvida
@@ -23,17 +23,20 @@ M0005 foi integrada pela PR #9. Merge commit `8727a235b442af404482c375938dcc27c0
 
 ## CI atual
 
-Run #100: https://github.com/macrifilho13-netizen/Capri/actions/runs/49663159235  
-HEAD `f32e3d2d0ad5bc4671e1efa798396ba0c590943d`. No último estado observado, Windows x64 estava em progresso; o job Windows 11 desktop foi ignorado por ser evento push. A PR sincronizada precisa executar o smoke gráfico no mesmo HEAD. Nenhum resultado positivo deve ser presumido.
+- Run #126 (push/PR, HEAD `1cc6200`): FAILURE por `cargo fmt --check`, em linha em branco excedente antes da função `assert_shell_regions_do_not_overlap`.
+- Correção aplicada em commit `682384fa2f814fb310e426a6e564690d724d75ef`.
+- Run #127 push: https://github.com/macrifilho13-netizen/Capri/actions/runs/49685298439 — IN_PROGRESS na última observação.
+- Run PR: https://github.com/macrifilho13-netizen/Capri/actions/runs/49685306734 — IN_PROGRESS na última observação.
+- O job GUI Windows 11 ARM64 somente roda no evento pull_request; ainda não produziu captura nova.
 
 ## Próximos passos imediatos
 
-1. Aguardar ou diagnosticar run #100.
-2. Confirmar compilação GPUI, Clippy e testes; corrigir erros reais.
-3. Confirmar o teste de teclado.
-4. Sincronizar PR #11 com o HEAD validado para executar Windows 11 smoke.
-5. Implementar captura/resizing/DPI; registrar screenshots e métricas.
-6. Calcular razões de contraste e conferir tokens.
-7. Só então atualizar ACs para PASS com links de evidência.
+1. Acompanhar runs #127 e PR no commit `682384f`; localizar e corrigir falhas reais.
+2. Confirmar testes completos GPUI, Clippy, arquitetura e build Release; não limitar a validação ao smoke crate.
+3. Confirmar teste de navegação por teclado, ativação Enter/Space, estados e árvore AccessKit.
+4. Fazer a PR #11 completar o job Windows 11 GUI no mesmo HEAD validado.
+5. Inspecionar capturas inicial/resize e métricas DPI/bounds; obter evidência visual não uniforme e revisão manual.
+6. Auditar consistência dos tokens e contraste WCAG.
+7. Atualizar ACs individualmente somente com evidência vinculada ao mesmo commit.
 
 M0006 é a única missão ativa. Não iniciar M0007 ou qualquer funcionalidade de backend.

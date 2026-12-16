@@ -183,7 +183,6 @@ mod design_tokens {
             }
         }
 
-
         #[test]
         fn ui_design_system_documents_all_color_tokens_and_aliases() {
             let document = include_str!("../../../docs/UI_DESIGN_SYSTEM.md");
@@ -1073,7 +1072,12 @@ mod tests {
     #[test]
     fn route_catalog_matches_product_area_and_mission_ownership() {
         let expected = [
-            (AppRoute::Overview, "Visão geral", "navigation-overview", None),
+            (
+                AppRoute::Overview,
+                "Visão geral",
+                "navigation-overview",
+                None,
+            ),
             (
                 AppRoute::Conversations,
                 "Conversas",
@@ -1092,8 +1096,18 @@ mod tests {
                 "navigation-tools",
                 Some("M0009"),
             ),
-            (AppRoute::Skills, "Skills", "navigation-skills", Some("M0010")),
-            (AppRoute::Agents, "Agentes", "navigation-agents", Some("M0011")),
+            (
+                AppRoute::Skills,
+                "Skills",
+                "navigation-skills",
+                Some("M0010"),
+            ),
+            (
+                AppRoute::Agents,
+                "Agentes",
+                "navigation-agents",
+                Some("M0011"),
+            ),
             (
                 AppRoute::ComputerUse,
                 "Computer Use",

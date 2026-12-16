@@ -3,7 +3,7 @@
 **Status persistente:** IN_PROGRESS.  
 **Main:** `8727a235b442af404482c375938dcc27c04ea7e0`.  
 **Branch:** `mission/M0006-shell-navigation-visual-structure`.  
-**HEAD:** `f32e3d2d0ad5bc4671e1efa798396ba0c590943d`.  
+**HEAD:** `682384fa2f814fb310e426a6e564690d724d75ef`.  
 **PR #11:** Draft.
 
 ## ACs
@@ -31,9 +31,10 @@ Todos os critérios permanecem NOT_VERIFIED até CI e evidências de ambiente re
 ## CI
 
 - Runs #95–#97: falhas iniciais por rustfmt anterior à compilação.
-- Runs #98/#99: execução prolongada no commit f91b992; não produziram evidência válida de PASS.
-- Run #100, HEAD f32e3d2: em andamento na última consulta; job Windows 11 foi ignorado por ser push.
-- PR #11 deve disparar validação Windows 11 no mesmo HEAD.
+- Run #126 (push e PR, HEAD `1cc6200`): FAILURE em `cargo fmt --all -- --check`, devido a linha em branco excedente antes de `assert_shell_regions_do_not_overlap`; a execução GUI foi bloqueada pela etapa de qualidade.
+- Correção mínima aplicada em `682384fa2f814fb310e426a6e564690d724d75ef`, commit `M0006: fix rustfmt spacing in visual layout tests`.
+- Run #127 (push, ID `49685298439`) e execução PR (ID `49685306734`) estão em andamento no momento desta atualização. Resultados ainda NOT_VERIFIED.
+- O job Windows 11 desktop é PR-only e depende de todo o gate de build/testes.
 
 ## Bloqueios
 

@@ -24,3 +24,6 @@ Runner gráfico Windows 11 Enterprise ARM64 com binário x64 emulado; Windows x6
 2. Revisar diff completo da PR #11 e sincronizar descrição.
 3. Se CI e revisão permanecerem aprovados, tornar #11 Ready e mesclar conforme autorização prévia.
 4. Confirmar CI pós-merge na main; só então encerrar #10 sem merge.
+
+
+**CI final:** a documentação de estado e evidências foi sincronizada neste HEAD; o workflow pull_request deste commit deve ser confirmado antes da integração.

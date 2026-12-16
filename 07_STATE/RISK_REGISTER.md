@@ -19,3 +19,8 @@
 | M0006-R5 | Windows 10 22H2 sem execução nesta missão | Alta | Alto | Não declarar suporte Win10 sem evidência real | OPEN |
 
 M0005-R1/R4 fechados por Run #56 e PNG; M0005-R2 mitigado; M0005-R3 permanece como limitação de matriz. M0006 está IN_PROGRESS, 0/6 PASS; ACs não verificados não devem ser tratados como risco fechado.
+
+
+## Atualização M0006 — 2026-12-16
+
+A falha imediata de rustfmt no HEAD `1cc6200` foi corrigida por remoção de linha em branco excedente, commit `682384f`. Isso não fecha R-M0006-R1/R2: CI do novo HEAD ainda em andamento, build/tests GPUI e GUI smoke sem evidência final. Captura, resize/DPI e ativação por teclado ainda pendentes. Manter os riscos abertos até validação por logs e artefatos.

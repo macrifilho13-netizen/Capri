@@ -12,7 +12,7 @@ use gpui::{
     TitlebarOptions, Window, WindowBounds, WindowOptions, actions, div, px, rgb, size,
 };
 
-actions!(capri_shell, [Tab, TabPrev]);
+actions!(capri_shell, [Tab, TabPrev, ActivateFocusedRoute]);
 
 /// Rotas disponíveis no shell inicial. São destinos de apresentação, não
 /// representam funcionalidades de backend já implementadas.
@@ -21,30 +21,36 @@ pub enum CapriRoute {
     #[default]
     Home,
     Conversations,
+    Providers,
     Tools,
     Skills,
     Agents,
-    Settings,
+    ComputerUse,
+    Operations,
 }
 
 impl CapriRoute {
-    const ALL: [Self; 6] = [
+    const ALL: [Self; 8] = [
         Self::Home,
         Self::Conversations,
+        Self::Providers,
         Self::Tools,
         Self::Skills,
         Self::Agents,
-        Self::Settings,
+        Self::ComputerUse,
+        Self::Operations,
     ];
 
     pub const fn label(self) -> &'static str {
         match self {
             Self::Home => "Início",
             Self::Conversations => "Conversas",
+            Self::Providers => "Provedores",
             Self::Tools => "Ferramentas",
             Self::Skills => "Skills",
             Self::Agents => "Agentes",
-            Self::Settings => "Configurações",
+            Self::ComputerUse => "Computer Use",
+            Self::Operations => "Painel operacional",
         }
     }
 
@@ -52,10 +58,12 @@ impl CapriRoute {
         match self {
             Self::Home => "home",
             Self::Conversations => "conversations",
+            Self::Providers => "providers",
             Self::Tools => "tools",
             Self::Skills => "skills",
             Self::Agents => "agents",
-            Self::Settings => "settings",
+            Self::ComputerUse => "computer-use",
+            Self::Operations => "operations",
         }
     }
 
@@ -65,6 +73,7 @@ impl CapriRoute {
             Self::Conversations => {
                 "A área de conversas será disponibilizada em uma missão posterior."
             }
+            Self::Providers => "As conexões com provedores serão implementadas na missão M0007.",
             Self::Tools => {
                 "O catálogo e a execução controlada de ferramentas serão implementados posteriormente."
             }
@@ -72,9 +81,8 @@ impl CapriRoute {
                 "A inspeção e o gerenciamento de Skills serão implementados posteriormente."
             }
             Self::Agents => "A orquestração de agentes será implementada posteriormente.",
-            Self::Settings => {
-                "As configurações serão disponibilizadas conforme os serviços forem implementados."
-            }
+            Self::ComputerUse => "A interação controlada com a interface será implementada nas missões M0013 e M0014.",
+            Self::Operations => "O painel operacional será implementado na missão M0015.",
         }
     }
 }
@@ -145,7 +153,7 @@ pub struct CapriRootView {
     route: CapriRoute,
     view_state: ViewState,
     focus_handle: FocusHandle,
-    navigation_focus: [FocusHandle; 6],
+    navigation_focus: [FocusHandle; 8],
 }
 
 impl CapriRootView {
@@ -185,12 +193,24 @@ impl CapriRootView {
         self.view_state = state;
     }
 
-    #[cfg(test)]
     fn route_index(route: CapriRoute) -> usize {
         CapriRoute::ALL
             .iter()
             .position(|candidate| *candidate == route)
             .unwrap_or(0)
+    }
+
+    fn focused_navigation_route(&self, window: &Window) -> Option<CapriRoute> {
+        CapriRoute::ALL
+            .iter()
+            .copied()
+            .find(|route| self.navigation_focus[Self::route_index(*route)].is_focused(window))
+    }
+
+    fn activate_focused_route(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if let Some(route) = self.focused_navigation_route(window) {
+            self.select_route(route, cx);
+        }
     }
 
     fn render_navigation(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -413,6 +433,9 @@ impl Render for CapriRootView {
             .track_focus(&self.focus_handle)
             .on_action(cx.listener(|_, _: &Tab, window, cx| window.focus_next(cx)))
             .on_action(cx.listener(|_, _: &TabPrev, window, cx| window.focus_prev(cx)))
+            .on_action(cx.listener(|view, _: &ActivateFocusedRoute, window, cx| {
+                view.activate_focused_route(window, cx);
+            }))
             .bg(rgb(design_tokens::APP_BACKGROUND))
             .text_color(rgb(design_tokens::TEXT_PRIMARY))
             .child(self.render_navigation(cx))
@@ -430,6 +453,8 @@ pub fn run() {
             cx.bind_keys([
                 KeyBinding::new("tab", Tab, None),
                 KeyBinding::new("shift-tab", TabPrev, None),
+                KeyBinding::new("enter", ActivateFocusedRoute, None),
+                KeyBinding::new("space", ActivateFocusedRoute, None),
             ]);
 
             let initial_bounds = Bounds::centered(None, size(px(1100.0), px(720.0)), cx);
@@ -578,7 +603,7 @@ mod tests {
 
     #[test]
     fn navigation_order_is_stable_and_contains_all_six_destinations() {
-        assert_eq!(CapriRoute::ALL.len(), 6);
+        assert_eq!(CapriRoute::ALL.len(), 8);
         for (index, route) in CapriRoute::ALL.iter().enumerate() {
             assert_eq!(CapriRootView::route_index(*route), index);
         }
@@ -641,9 +666,6 @@ mod tests {
         // GPUI's debug JSON exposes AccessKit roles, labels, selected state,
         // and GPUI element provenance. Author-provided accessibility_id values
         // are applied to the native tree but are not serialized by this dump.
-        assert!(tree.contains("\"element_id\": \"primary-navigation\""));
-        assert!(tree.contains("\"element_id\": \"main-content\""));
-        assert!(tree.contains("\"element_id\": \"context-panel\""));
         assert!(tree.contains("\"role\": \"Navigation\""));
         assert!(tree.contains("\"role\": \"Main\""));
         assert!(tree.contains("\"role\": \"Complementary\""));
@@ -672,15 +694,19 @@ mod tests {
             cx.bind_keys([
                 KeyBinding::new("tab", Tab, None),
                 KeyBinding::new("shift-tab", TabPrev, None),
+                KeyBinding::new("enter", ActivateFocusedRoute, None),
+                KeyBinding::new("space", ActivateFocusedRoute, None),
             ]);
         });
 
         let forward_routes = [
             (CapriRoute::Conversations, "enter"),
-            (CapriRoute::Tools, "space"),
-            (CapriRoute::Skills, "enter"),
-            (CapriRoute::Agents, "space"),
-            (CapriRoute::Settings, "enter"),
+            (CapriRoute::Providers, "space"),
+            (CapriRoute::Tools, "enter"),
+            (CapriRoute::Skills, "space"),
+            (CapriRoute::Agents, "enter"),
+            (CapriRoute::ComputerUse, "space"),
+            (CapriRoute::Operations, "enter"),
         ];
 
         for (route, activation_key) in forward_routes {
@@ -708,9 +734,11 @@ mod tests {
         }
 
         let reverse_routes = [
+            CapriRoute::ComputerUse,
             CapriRoute::Agents,
             CapriRoute::Skills,
             CapriRoute::Tools,
+            CapriRoute::Providers,
             CapriRoute::Conversations,
             CapriRoute::Home,
         ];

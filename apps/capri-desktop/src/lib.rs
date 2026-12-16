@@ -383,6 +383,7 @@ impl CapriRootView {
         cx.notify();
     }
 
+    #[cfg(test)]
     fn set_view_state(&mut self, state: ViewState) {
         self.view_state = state;
     }

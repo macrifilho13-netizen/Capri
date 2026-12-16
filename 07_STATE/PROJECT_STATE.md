@@ -6,7 +6,7 @@
 **M0005:** DONE — seis ACs aprovados e integrados.  
 **M0006:** IN_PROGRESS — seis ACs ainda NOT_VERIFIED.  
 **Branch:** `mission/M0006-shell-navigation-visual-structure`.  
-**HEAD:** `f32e3d2d0ad5bc4671e1efa798396ba0c590943d`.  
+**HEAD:** `682384fa2f814fb310e426a6e564690d724d75ef`.  
 **PR:** #11 Draft.
 
 ## Estado das missões
@@ -31,7 +31,7 @@
 | Teclado | Tab/Shift+Tab e foco dedicado; novo teste automatizado ainda não aprovado |
 | Estados | Empty/Loading/Error definidos; Empty exibido nos placeholders |
 | Design | Tokens iniciais e documentação criada nesta revisão |
-| CI M0006 | Run #100 pendente no HEAD atual |
+| CI M0006 | Run #126 falhou em rustfmt; correção em `682384f`; runs #127 push/PR em andamento |
 | Screenshot M0006 | Ainda não capturado no HEAD atual |
 | Resize/DPI | Ainda não testado |
 
@@ -41,4 +41,5 @@ Windows 11 Enterprise ARM64 com binário x64 emulado não é hardware x64 nativo
 
 ## Histórico
 
-2026-12-15: PR #9 integrada (merge commit `8727a23`), liberando M0006. PR #11 Draft criada. Implementação inicial e teste teclado registrados em `f32e3d2d0ad5bc4671e1efa798396ba0c590943d`. Estado mantido IN_PROGRESS até 6/6 AC PASS.
+2026-12-15: PR #9 integrada (merge commit `8727a23`), liberando M0006. PR #11 Draft criada. Implementação inicial e teste teclado registrados na branch da missão.
+2026-12-16: Run #126 falhou em `cargo fmt --check` por espaçamento excedente antes de `assert_shell_regions_do_not_overlap`. Corrigido sem mudança funcional no commit `682384fa2f814fb310e426a6e564690d724d75ef`. Runs #127 push (#49685298439) e PR (#49685306734) estavam em andamento na última observação. Estado permanece IN_PROGRESS até 6/6 AC PASS.

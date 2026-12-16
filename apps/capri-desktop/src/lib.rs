@@ -448,7 +448,6 @@ impl CapriRootView {
                     .border_color(rgb(design_tokens::FOCUS_RING))
             })
             .aria_label(accessible_label)
-            .aria_selected(selected)
             .aria_keyshortcuts("Enter Space")
             .on_click(cx.listener(move |view, _event, _window, cx| {
                 view.select_route(route, cx);
@@ -1067,7 +1066,6 @@ mod tests {
         assert!(tree.contains(r#""label": "Conteúdo principal""#));
         assert!(tree.contains(r#""label": "Contexto da tela""#));
         assert!(tree.contains(r#""label": "Visão geral — página atual""#));
-        assert!(tree.contains(r#""selected": true"#));
         assert!(tree.contains(r#""keyboard_shortcut": "Enter Space""#));
     }
 

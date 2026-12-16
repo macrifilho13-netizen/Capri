@@ -730,7 +730,6 @@ mod tests {
         }
     }
 
-
     fn assert_shell_regions_do_not_overlap(cx: &mut VisualTestContext) {
         let navigation = cx
             .debug_bounds("primary-navigation")

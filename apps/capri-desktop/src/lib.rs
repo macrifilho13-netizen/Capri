@@ -434,7 +434,10 @@ impl CapriRootView {
         div()
             .id(route.id())
             .debug_selector(|| route.id().to_string())
-            .accessibility_id(SharedString::from(format!("capri.navigation.{}", route.id())))
+            .accessibility_id(SharedString::from(format!(
+                "capri.navigation.{}",
+                route.id()
+            )))
             .role(Role::Button)
             .track_focus(&self.navigation_focus[route.index()])
             .tab_stop(true)
@@ -943,8 +946,7 @@ pub fn run() {
             ]);
 
             let runtime = ApplicationRuntime::start();
-            let initial_bounds =
-                Bounds::centered(None, size(px(1200.0), px(800.0)), cx);
+            let initial_bounds = Bounds::centered(None, size(px(1200.0), px(800.0)), cx);
             let window_options = WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(initial_bounds)),
                 window_min_size: Some(size(
@@ -1024,9 +1026,8 @@ mod tests {
     #[test]
     #[gpui::test]
     fn view_state_updates_render_empty_loading_and_error(cx: &mut TestAppContext) {
-        let (view, cx) = cx.add_window_view(|_, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), cx)
-        });
+        let (view, cx) =
+            cx.add_window_view(|_, cx| CapriRootView::new(ApplicationRuntime::start(), cx));
 
         for state in [ViewState::Empty, ViewState::Loading, ViewState::Error] {
             view.update_in(cx, |view, window, _app| {
@@ -1047,12 +1048,9 @@ mod tests {
     }
 
     #[gpui::test]
-    fn accessibility_tree_exposes_shell_landmarks_and_selected_navigation(
-        cx: &mut TestAppContext,
-    ) {
-        let (_view, cx) = cx.add_window_view(|_, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), cx)
-        });
+    fn accessibility_tree_exposes_shell_landmarks_and_selected_navigation(cx: &mut TestAppContext) {
+        let (_view, cx) =
+            cx.add_window_view(|_, cx| CapriRootView::new(ApplicationRuntime::start(), cx));
 
         cx.simulate_accessibility_activation();
         cx.run_until_parked();
@@ -1100,9 +1098,8 @@ mod tests {
 
     #[gpui::test]
     fn shell_layout_reflows_at_minimum_large_and_scaled_sizes(cx: &mut TestAppContext) {
-        let (_view, cx) = cx.add_window_view(|_, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), cx)
-        });
+        let (_view, cx) =
+            cx.add_window_view(|_, cx| CapriRootView::new(ApplicationRuntime::start(), cx));
 
         cx.simulate_resize(size(
             px(design_tokens::WINDOW_MIN_WIDTH),
@@ -1111,8 +1108,14 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, app| window.draw(app).clear(app));
         let minimum_bounds = cx.update(|window, _| window.bounds());
-        assert_eq!(minimum_bounds.size.width, px(design_tokens::WINDOW_MIN_WIDTH));
-        assert_eq!(minimum_bounds.size.height, px(design_tokens::WINDOW_MIN_HEIGHT));
+        assert_eq!(
+            minimum_bounds.size.width,
+            px(design_tokens::WINDOW_MIN_WIDTH)
+        );
+        assert_eq!(
+            minimum_bounds.size.height,
+            px(design_tokens::WINDOW_MIN_HEIGHT)
+        );
         assert_shell_regions_do_not_overlap(cx);
 
         cx.simulate_scale_factor_change(1.5);

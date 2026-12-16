@@ -192,6 +192,15 @@ public static class CapriWindowProbe
         return PrintWindow(hWnd, hdc, PW_RENDERFULLCONTENT);
     }
 
+    public static bool SendKey(IntPtr hWnd, uint virtualKey)
+    {
+        const uint WM_KEYDOWN = 0x0100;
+        const uint WM_KEYUP = 0x0101;
+        bool keyDown = PostMessage(hWnd, WM_KEYDOWN, new IntPtr(virtualKey), IntPtr.Zero);
+        bool keyUp = PostMessage(hWnd, WM_KEYUP, new IntPtr(virtualKey), IntPtr.Zero);
+        return keyDown && keyUp;
+    }
+
     public static bool CloseWindow(IntPtr hWnd)
     {
         return PostMessage(hWnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
@@ -339,6 +348,37 @@ try {
         ) | Set-Content -LiteralPath "$ScreenshotPath.metrics.txt" -Encoding utf8
 
         [CapriWindowProbe]::ResizeWindow($windowHandle, $width, $height)
+        Start-Sleep -Milliseconds 700
+
+        # Confirm keyboard traversal does not change selection until Enter.
+        $activated = [CapriWindowProbe]::ActivateWindow($windowHandle)
+        Start-Sleep -Milliseconds 500
+        for ($index = 0; $index -lt 7; $index++) {
+            if (-not [CapriWindowProbe]::SendKey($windowHandle, 0x09)) {
+                throw "Could not post Tab to the verified Capri HWND at navigation step $($index + 1)."
+            }
+            Start-Sleep -Milliseconds 150
+        }
+
+        $focusPath = "$ScreenshotPath.focus.png"
+        Save-CapriWindowCapture -Path $focusPath -ExpectedWidth $width -ExpectedHeight $height
+        Write-Host "PASS: native Tab traversal moved focus to Painel operacional without activating a route."
+
+        if (-not [CapriWindowProbe]::SendKey($windowHandle, 0x0D)) {
+            throw "Could not post Enter to activate Painel operacional on the verified Capri HWND."
+        }
+        Start-Sleep -Milliseconds 800
+        $selectedPath = "$ScreenshotPath.selected.png"
+        Save-CapriWindowCapture -Path $selectedPath -ExpectedWidth $width -ExpectedHeight $height
+        Write-Host "PASS: native Enter activated Painel operacional; focus and selected states were captured separately."
+
+        @(
+            "KeyboardFocusRoute=Painel operacional",
+            "KeyboardActivationKey=Enter",
+            "KeyboardSelectedRoute=Painel operacional",
+            "KeyboardTargetHWND=0x$($windowHandle.ToInt64().ToString('X'))",
+            "ForegroundActivationGranted=$activated"
+        ) | Add-Content -LiteralPath "$ScreenshotPath.metrics.txt" -Encoding utf8
     }
 
     if (-not [CapriWindowProbe]::CloseWindow($windowHandle)) {

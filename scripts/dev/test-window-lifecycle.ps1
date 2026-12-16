@@ -321,8 +321,11 @@ try {
 
         $smallWidth = [Math]::Max(520, [int]($width * 0.78))
         $smallHeight = [Math]::Max(360, [int]($height * 0.78))
-        $largeWidth = [Math]::Max($smallWidth + 120, [Math]::Min(1400, [int]($width * 1.18)))
-        $largeHeight = [Math]::Max($smallHeight + 100, [Math]::Min(1000, [int]($height * 1.18)))
+        # Hosted Windows desktops may cap SetWindowPos at the available display size.
+        # Keep this pass larger than the reduced geometry while staying inside the
+        # initial measured bounds, so the smoke validates reflow instead of screen limits.
+        $largeWidth = [Math]::Max($smallWidth + 1, [Math]::Min(1400, [int]($width * 0.98)))
+        $largeHeight = [Math]::Max($smallHeight + 1, [Math]::Min(1000, [int]($height * 0.98)))
 
         [CapriWindowProbe]::ResizeWindow($windowHandle, $smallWidth, $smallHeight)
         Start-Sleep -Milliseconds 700

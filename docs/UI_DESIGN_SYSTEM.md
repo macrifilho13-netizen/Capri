@@ -1,98 +1,116 @@
 # Capri — UI Design System (M0006)
 
-**Status:** baseline visual inicial implementada na branch M0006; validação visual Windows pendente.  
-**Código de referência:** `apps/capri-desktop/src/lib.rs`.
+**Status:** tokens consolidados no código; consistência documental e inspeção gráfica ainda em validação.  
+**Fonte de verdade:** módulo `design_tokens` em `apps/capri-desktop/src/lib.rs`.
 
-## 1. Princípios
+## Princípios
 
-- GPUI é Presentation/Desktop Shell; Domain e Application não dependem de GPUI.
-- Interface comunica estado com texto e estrutura, não apenas cor.
-- Foco teclado é visível; controles interativos têm role e nome acessível.
-- Views não realizam I/O nem executam policy.
-- Áreas futuras são placeholders explicitamente identificados.
+- GPUI pertence à camada Desktop/Presentation.
+- Domain, Application e Infrastructure não devem depender de GPUI.
+- Estados comunicados por texto e semântica, não apenas por cor.
+- Foco visível, previsível e distinto da rota atual.
+- Rotas futuras identificadas como planejadas.
+- Views não executam I/O, autorização ou policy.
 
-## 2. Layout
+## Layout
 
-| Token | Valor | Uso |
-|---|---:|---|
-| `SIDEBAR_WIDTH` | 232 px | Navegação primária |
-| `CONTEXT_WIDTH` | 256 px | Região contextual |
-| `CONTENT_MAX_WIDTH` | 960 px | Limite de leitura |
-| `WINDOW_MIN_WIDTH` | 760 px | Referência; não é enforcement nativo |
-| `WINDOW_MIN_HEIGHT` | 520 px | Referência; não é enforcement nativo |
-| `CONTENT_GUTTER` | 24 px | Espaço do conteúdo |
-
-As constantes mínimas são referências de layout; não representam tamanho mínimo aplicado à janela GPUI. Resize e DPI reais ainda precisam ser validados.
-
-## 3. Espaçamento
-
-| Token | Valor |
+| Propriedade | Valor |
 |---|---:|
-| `SPACE_1` | 4 px |
-| `SPACE_2` | 8 px |
-| `SPACE_3` | 12 px |
-| `SPACE_4` | 16 px |
-| `SPACE_5` | 24 px |
-| `SPACE_6` | 32 px |
+| Largura da sidebar | 252 px |
+| Janela inicial | 1200 × 800 px |
+| Janela mínima | 760 × 520 px |
+| Escala de espaçamento | 4 / 8 / 12 / 16 / 24 / 32 px |
+| Largura mínima dos cartões Overview | 240 px |
 
-## 4. Tipografia
+A janela aplica `window_min_size` de 760×520 px. Sidebar e navegação usam flex/scroll; conteúdo principal tem rolagem independente. Os testes GPUI simulam janela mínima, grande e escala 1,5×. O resize físico e a resposta real de DPI ainda dependem do smoke no Windows.
 
-| Token | Valor | Uso |
-|---|---:|---|
-| `FONT_CAPTION` | 12 px | Contexto secundário |
-| `FONT_BODY` | 14 px | Corpo |
-| `FONT_SECTION` | 18 px | Seções |
-| `FONT_TITLE` | 24 px | Título |
+## Tokens de cor
 
-## 5. Cores semânticas
-
-| Token | HEX | Uso |
+| Token | HEX | Aplicação |
 |---|---|---|
-| `APP_BACKGROUND` | #10141B | Fundo do shell |
-| `SIDEBAR_BACKGROUND` | #171D27 | Sidebar/contexto |
-| `PANEL_BACKGROUND` | #1D2633 | Painéis |
-| `BORDER` | #425268 | Delimitação |
-| `TEXT_PRIMARY` | #F5F7FA | Texto primário |
-| `TEXT_SECONDARY` | #C3CCDA | Texto secundário |
-| `NAV_ACTIVE` | #243D5B | Rota selecionada |
-| `FOCUS_RING` | #4EA1FF | Foco |
-| `ERROR` | #FFB4AB | Erro |
-| `LOADING` | #A9C7FF | Carregamento |
-| `SUCCESS` | #A6D6B2 | Reserva sem uso |
+| CANVAS | #0C1118 | Fundo geral |
+| SIDEBAR | #121A24 | Sidebar |
+| SURFACE | #182330 | Cartões/painéis |
+| SURFACE_ACTIVE | #25394A | Item selecionado e foco |
+| ACCENT / FOCUS_RING | #55C4B0 | Destaque e contorno de foco |
+| TEXT_PRIMARY | #EDF2F7 | Texto principal |
+| TEXT_SECONDARY | #9BA8B8 | Texto secundário |
+| NAV_TEXT | #A9B5C3 | Texto de navegação |
+| MUTED | #7F91A4 | Metadados |
+| GROUP_LABEL | #738397 | Cabeçalho de grupo |
+| CARD_META | #8191A2 | Metadados de cartões |
+| BORDER | #263342 | Divisores/bordas |
+| WARNING | #D9A85E | Atenção |
+| ERROR | #D97777 | Erro |
+| ERROR_SURFACE | #342326 | Fundo de erro |
+| NAV_MARKER | #344252 | Marcador neutro |
+| NAV_BADGE_TEXT | #C4CFDA | Texto de marcador |
+| ENVIRONMENT_TITLE | #DCE5ED | Título Ambiente local |
+| ENVIRONMENT_DESCRIPTION | #91A0B1 | Descrição Ambiente local |
+| TOP_BAR_SURFACE | #0F151E | Fundo da barra contextual |
+| TOP_BAR_EYEBROW | #74869A | Rótulo contextual |
+| TOP_BAR_TEXT / FEEDBACK_TITLE | #E8EEF4 | Título contextual/feedback |
+| STATUS_SURFACE | #182A2E | Fundo de status/aviso |
+| STATUS_TEXT | #79D5C3 | Texto de status |
+| PAGE_EYEBROW / LOADING_ACCENT | #70BEB3 | Rótulo de página/loading |
+| PAGE_DESCRIPTION | #A0ADBB | Descrição de página |
+| CARD_TITLE | #E6EDF4 | Título de cartão |
+| EMPTY_ACCENT | #8EA5BC | Acento de estado vazio |
+| LOADING_SURFACE | #1D2C36 | Fundo loading |
+| FEEDBACK_DESCRIPTION | #A7B4C1 | Descrição de estado |
+| OVERVIEW_SURFACE | #1A2B32 | Destaque Overview |
+| OVERVIEW_ACCENT | #75CBBB | Acento Overview |
+| OVERVIEW_TEXT | #A6B7C2 | Texto Overview |
+| SECTION_TITLE | #D7E0E9 | Título de seção |
+| SECTION_DESCRIPTION | #8F9EAD | Descrição de seção |
+| PLANNED_DESCRIPTION | #B3C1CD | Descrição de rota planejada |
+| NEUTRAL_ACCENT | #8FA5C1 | Acento neutro |
 
-## 6. Estados e acessibilidade
+Não existe token SUCCESS nesta missão porque o shell não apresenta estado positivo de domínio.
 
-- Empty: informa ausência de conteúdo.
-- Loading: informa operação em andamento.
-- Error: informa falha.
-- Selected: rota atual identificada visualmente e por nome acessível.
-- Focused: contorno distinto da seleção.
+## Tipografia e densidade
 
-Regiões da aplicação, navegação, conteúdo principal e contexto recebem roles e labels. Os destinos são tab stops com FocusHandle. O teste GPUI dedicado a Tab/Shift+Tab está no código; ainda depende de CI para ser executado. A ativação Enter/Space continua pendente de validação.
+- 9–12 px: metadados, rótulos de grupo e estados.
+- 13–14 px: corpo e descrições.
+- 15–18 px: títulos de cartões e marca secundária.
+- 29 px: título principal.
+- Espaçamento base de 4 px, com escala 4/8/12/16/24/32 px.
+- Fonte padrão GPUI; nenhuma dependência tipográfica adicional nesta missão.
 
-## 7. Contraste WCAG 2.x
+## Estados e acessibilidade
 
-Cálculo independente por luminância relativa. Requisitos usados: 4,5:1 para texto normal; 3:1 para indicadores/componentes gráficos.
+- Empty, Loading e Error usam títulos, mensagens e tratamento visual distintos.
+- Navegação tem Role Navigation; conteúdo, Role Main; contexto, Role Complementary.
+- Itens de navegação são Role Button com FocusHandle, tab stop, rótulos e atalhos.
+- Rota atual anunciada no nome como “página atual”; não aplicar aria-selected a Role Button.
+- Tab/Shift+Tab altera foco; Enter/Espaço ativa; foco usa borda de 2 px e SURFACE_ACTIVE.
 
-| Par | Contraste calculado | Mínimo | Resultado |
-|---|---:|---:|---|
-| Texto primário #F5F7FA / APP_BACKGROUND #10141B | 17,20:1 | 4,5:1 | PASS matemático |
-| Texto secundário #C3CCDA / SIDEBAR_BACKGROUND #171D27 | 10,45:1 | 4,5:1 | PASS matemático |
-| Texto primário #F5F7FA / NAV_ACTIVE #243D5B | 10,33:1 | 4,5:1 | PASS matemático |
-| FOCUS_RING #4EA1FF / SIDEBAR_BACKGROUND #171D27 | 6,34:1 | 3,0:1 | PASS matemático |
-| ERROR #FFB4AB / PANEL_BACKGROUND #1D2633 | 8,98:1 | 4,5:1 | PASS matemático |
-| LOADING #A9C7FF / PANEL_BACKGROUND #1D2633 | 8,93:1 | 4,5:1 | PASS matemático |
-| Texto primário #F5F7FA / PANEL_BACKGROUND #1D2633 | 14,21:1 | 4,5:1 | PASS matemático |
+## Contraste WCAG 2.x
 
-Os valores comprovam apenas o contraste matemático dos pares hexadecimais informados. Não provam que o layout final os aplique corretamente, nem substituem inspeção visual, resize, escala ou DPI no Windows.
+Cálculo por luminância relativa WCAG. A suíte de contraste no código testa pares de texto/estado com limiar de 4,5:1. Valores representativos recalculados a partir dos HEX desta versão:
 
-## 8. Densidade e comportamento
+| Par | Razão | Referência |
+|---|---:|---:|
+| TEXT_PRIMARY / CANVAS | 16,81:1 | 4,5:1 |
+| TEXT_SECONDARY / CANVAS | 7,83:1 | 4,5:1 |
+| NAV_TEXT / SIDEBAR | 8,41:1 | 4,5:1 |
+| MUTED / SIDEBAR | 5,41:1 | 4,5:1 |
+| GROUP_LABEL / SIDEBAR | 4,52:1 | 4,5:1 |
+| NAV_BADGE_TEXT / NAV_MARKER | 6,49:1 | 4,5:1 |
+| TEXT_PRIMARY / SURFACE_ACTIVE | 10,58:1 | 4,5:1 |
+| FOCUS_RING / SIDEBAR | 8,26:1 | 4,5:1 |
+| FOCUS_RING / SURFACE_ACTIVE | 5,62:1 | 4,5:1 |
+| TOP_BAR_TEXT / TOP_BAR_SURFACE | 15,67:1 | 4,5:1 |
+| STATUS_TEXT / STATUS_SURFACE | 8,60:1 | 4,5:1 |
+| ERROR / ERROR_SURFACE | 4,85:1 | 4,5:1 |
+| WARNING / SURFACE | 7,35:1 | 4,5:1 |
 
-A densidade inicial privilegia leitura e regiões persistentes. Testar janela compacta, padrão e ampla; verificar clipping, overflow, foco, área acessível e legibilidade sob diferentes DPI.
+Os resultados são propriedades matemáticas dos pares HEX. Não comprovam que a interface final utiliza todos os pares conforme descrito e não substituem a inspeção das capturas de Windows.
 
-## 9. Evidência
+## Evidências e limites
 
-- Implementação: `apps/capri-desktop/src/lib.rs`.
-- Critério de documentação: `07_STATE/EVIDENCE/M0006/AC-M0006-06.md`.
-- Contraste matemático anexado a `AC-M0006-05.md`.
-- Resize/DPI e inspeção visual Windows continuam NOT_VERIFIED.
+- Código: `apps/capri-desktop/src/lib.rs`.
+- Navegação e layouts: `docs/M0006_SHELL_NAVIGATION.md`.
+- AC-05: `07_STATE/EVIDENCE/M0006/AC-M0006-05.md`.
+- Capturas inicial/resize/foco/seleção e métricas ainda precisam ser inspecionadas no artefato do job Windows 11.
+- Windows 11 ARM64 com app x64 emulado não é teste em hardware x64 nativo. Windows 10 22H2 permanece fora da matriz executada.

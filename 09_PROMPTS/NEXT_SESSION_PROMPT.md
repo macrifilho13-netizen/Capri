@@ -1,39 +1,37 @@
-# PROMPT DE CONTINUIDADE — CAPRI / M0006 IN_PROGRESS
+# PROMPT DE CONTINUIDADE — CAPRI / M0006
 
 Repo: https://github.com/macrifilho13-netizen/Capri  
-Main integrada: `8727a235b442af404482c375938dcc27c04ea7e0`  
-Branch ativa: `mission/M0006-shell-navigation-visual-structure`  
-HEAD remoto observado: `682384fa2f814fb310e426a6e564690d724d75ef`  
-PR #11: https://github.com/macrifilho13-netizen/Capri/pull/11 (OPEN, Draft, não mesclar).  
-Working tree local: NOT_VERIFIED; não há workspace local observado nesta sessão.
+Main base: `8727a235b442af404482c375938dcc27c04ea7e0`  
+Branch: `mission/M0006-shell-navigation-visual-structure`  
+HEAD candidato observado: `24ec39b5d77101a2f23bc4890a6b428714439247`  
+PR #11: https://github.com/macrifilho13-netizen/Capri/pull/11 (OPEN/Draft).  
+PR #10: https://github.com/macrifilho13-netizen/Capri/pull/10 (OPEN/Draft; branch concorrente a encerrar depois do merge da #11).  
+ACs: 0/6 PASS; 6 NOT_VERIFIED.  
+Working tree local: NOT_VERIFIED.
 
-## Estado confirmado
+## Contexto
 
-M0005 está DONE e integrada pela PR #9. M0006 continua IN_PROGRESS com 0/6 AC PASS e seis NOT_VERIFIED.
+A autorização explícita do usuário para consolidar #10/#11, mesclar a PR única após 6/6 AC PASS e encerrar a PR substituída sem merge foi concedida em 2026-12-16. Não pedir autorização novamente. Não mesclar enquanto qualquer AC estiver NOT_VERIFIED ou houver CI/artefato pendente.
 
-Commit mais recente desta sessão: `682384fa2f814fb310e426a6e564690d724d75ef`, mensagem `M0006: fix rustfmt spacing in visual layout tests`. Alteração de uma linha em `apps/capri-desktop/src/lib.rs`: remoção de linha em branco excedente antes de `assert_shell_regions_do_not_overlap`, causa identificada no log da CI.
+A branch #11 foi escolhida como candidata final porque agrega testes por AC, fronteiras arquiteturais, workflow Windows e evidência; o código visual de oito rotas e o documento de navegação da #10 foram incorporados.
 
-Run #126 (HEAD `1cc6200`) falhou em `cargo fmt --all -- --check`, logo testes GPUI e smoke GUI foram bloqueados. Nova execução push #127: https://github.com/macrifilho13-netizen/Capri/actions/runs/49685298439; execução de PR: https://github.com/macrifilho13-netizen/Capri/actions/runs/49685306734. Ambas estavam IN_PROGRESS na última observação. Não presumir resultado.
+## Primeira tarefa
 
-## Primeira tarefa deste novo chat
+1. Consultar os runs #139 e #140 para o HEAD `24ec39b5d77101a2f23bc4890a6b428714439247` e verificar o estado real de cada job.
+2. Abrir logs completos; confirmar rustfmt, Clippy, architecture boundary script, testes GPUI, build Release, lifecycle e execução GUI Windows 11.
+3. Corrigir falhas reais na branch, sem contornar gates. Depois de cada alteração de código, reexecutar CI no novo HEAD.
+4. Baixar o artefato do run de pull_request; inspecionar cada PNG e o arquivo `metrics.txt`. Confirmar bounds inicial/pequeno/grande, DPI e capturas focus/selected. Não marcar AC05 PASS sem inspeção visual.
+5. Revisar semântica AccessKit: rota atual no nome acessível “página atual”; não aplicar aria-selected a Role Button. Verificar role, labels e shortcut no dump.
+6. Validar os seis ACs individualmente e anexar evidência ao mesmo commit.
+7. Revisar diff completo, changelog/estado e riscos. Se 6/6 PASS, tornar PR #11 Ready, mesclar na main, confirmar CI pós-merge e fechar PR #10 sem merge.
+8. Atualizar o estado persistente após a integração.
 
-1. Reconciliar HEAD da branch, PR #11 e estado dos runs #127 / PR no GitHub.
-2. Abrir jobs e logs de ambos. Registrar resultados reais de fmt, Clippy, arquitetura, testes GPUI, build Release, lifecycle e GUI Windows 11.
-3. Corrigir falhas reais dentro do escopo M0006, em commits pequenos. Nunca contornar gates ou marcar PASS por inferência.
-4. Completar GUI smoke Windows 11; inspecionar artefatos de screenshot e métricas. Capturar inicial + geometrias redimensionadas; confirmar DPI e bounds. Se houver impedimento na inspeção do PNG via conector, documentar explicitamente e não atribuir aprovação visual.
-5. Confirmar ACs 01–06 individualmente, com evidência vinculada ao mesmo HEAD. AC-05 permanece NOT_VERIFIED até screenshot(s), resize, DPI e revisão visual; AC-04 exige navegação e ativação teclado; AC-06 exige consistência entre tokens e documentação.
-6. Atualizar arquivos persistentes, report e NEXT_SESSION_PROMPT seguindo o protocolo.
+## Escopo
 
-## Escopo e regras
+Executar somente M0006. Não iniciar M0007 nem implementar serviços de providers, conversas, ferramentas, Skills, agentes, Browser/MCP, Computer Use ou painel operacional. Preservar Domain/Application sem GPUI, sem I/O no render path e sem policy em presentation.
 
-- Executar somente M0006. Não iniciar M0007 nem implementar providers, conversas funcionais, tools, Skills, agents, Browser/MCP ou Computer Use.
-- Preservar Domain/Application sem GPUI e sem lógica/policy/I/O nas views.
-- Rust 1.100.1, GPUI/gpui_platform 0.3.0 fixados; Cargo.lock obrigatório.
-- PR #11 continua Draft. Não fazer merge, release, alteração na main, force-push ou reescrita de histórico. Merge depende de aprovação humana explícita.
-- Windows 11 ARM64 com app x64 emulado não prova Windows x64 nativo. Windows 10 22H2 ainda não foi exercitado.
-- Working tree local permanece NOT_VERIFIED. Não declarar limpa.
-- Diferenciar FEITO, TENTADO, FALHOU, NÃO EXECUTADO e BLOQUEADO. Não usar resultados de runs antigos como prova do HEAD atual.
+Rust 1.100.1, GPUI/gpui_platform 0.3.0 fixados; Cargo.lock obrigatório. Windows 11 ARM64 com aplicação x64 emulada não comprova hardware x64 nativo. Windows 10 22H2 não foi exercitado. Mensagens Win32 ao HWND não são equivalentes a teclado físico nem a teste completo com leitor de tela.
 
 ## Critério terminal
 
-Somente concluir M0006 com 6/6 AC PASS e evidências reproduzíveis no mesmo commit: CI verde, testes GPUI, limites arquiteturais, acessibilidade/teclado, renderização dos estados, capturas gráficas reais inspecionadas, resize/DPI/bounds e consistência de tokens/contraste. Caso contrário manter IN_PROGRESS e documentar os bloqueios.
+Concluir somente com 6/6 AC PASS e evidência reproduzível no HEAD final: CI verde, fronteiras arquiteturais, navegação e ativação, renderização de estados, imagens reais inspecionadas, resize/DPI/bounds e tokens/documentação consistentes. Caso contrário, manter IN_PROGRESS/BLOCKED e registrar o próximo passo concreto.

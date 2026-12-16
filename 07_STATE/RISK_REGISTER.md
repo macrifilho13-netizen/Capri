@@ -15,6 +15,6 @@
 | M0006-R1 | Compatibilidade fora do runner gráfico não comprovada | Média | Alto | Limitar conclusão ao Windows 11 ARM64 com app x64 emulado; Win10/x64 nativo pendentes | OPEN |
 | M0006-R2 | Evidência de foco não equivale a teclado físico | Média | Médio | Documentar Win32 PostMessage e `ForegroundActivationGranted=False`; validação manual futura | OPEN |
 | M0006-R3 | DPI físico limitado ao runner de 96 DPI | Média | Médio | Escala 1,5× coberta apenas por teste simulado | OPEN |
-| M0006-R4 | CI após atualização documental ainda precisa ser confirmado | Média | Alto | Executar workflow no HEAD documental antes de merge | OPEN |
+| M0006-R4 | CI pós-merge ainda precisa ser confirmado | Média | Alto | Confirmar workflow na main depois da integração | OPEN |
 
 M0006: seis critérios de aceitação possuem evidência PASS versionada. Riscos residuais de plataforma e método permanecem explicitamente abertos e não são mascarados.

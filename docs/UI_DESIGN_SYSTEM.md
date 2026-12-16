@@ -1,19 +1,17 @@
 # Capri — UI Design System (M0006)
 
-**Status:** tokens consolidados no código; consistência documental e inspeção gráfica ainda em validação.  
+**Status:** tokens consolidados, consistência documental testada e evidência gráfica inspecionada; AC-06 PASS.  
 **Fonte de verdade:** módulo `design_tokens` em `apps/capri-desktop/src/lib.rs`.
 
 ## Princípios
-
 - GPUI pertence à camada Desktop/Presentation.
-- Domain, Application e Infrastructure não devem depender de GPUI.
+- Domain, Application e Infrastructure não dependem de GPUI.
 - Estados comunicados por texto e semântica, não apenas por cor.
 - Foco visível, previsível e distinto da rota atual.
 - Rotas futuras identificadas como planejadas.
 - Views não executam I/O, autorização ou policy.
 
 ## Layout
-
 | Propriedade | Valor |
 |---|---:|
 | Largura da sidebar | 252 px |
@@ -22,10 +20,9 @@
 | Escala de espaçamento | 4 / 8 / 12 / 16 / 24 / 32 px |
 | Largura mínima dos cartões Overview | 240 px |
 
-A janela aplica `window_min_size` de 760×520 px. Sidebar e navegação usam flex/scroll; conteúdo principal tem rolagem independente. Os testes GPUI simulam janela mínima, grande e escala 1,5×. O resize físico e a resposta real de DPI ainda dependem do smoke no Windows.
+A janela aplica `window_min_size` de 760×520 px. Sidebar e navegação usam flex/scroll; conteúdo principal tem rolagem independente. Os testes GPUI simulam janela mínima, grande e escala 1,5×. O smoke físico observou resize e DPI no runner identificado.
 
 ## Tokens de cor
-
 | Token | HEX | Aplicação |
 |---|---|---|
 | CANVAS | #0C1118 | Fundo geral |
@@ -69,26 +66,22 @@ A janela aplica `window_min_size` de 760×520 px. Sidebar e navegação usam fle
 Não existe token SUCCESS nesta missão porque o shell não apresenta estado positivo de domínio.
 
 ## Tipografia e densidade
-
 - 9–12 px: metadados, rótulos de grupo e estados.
 - 13–14 px: corpo e descrições.
 - 15–18 px: títulos de cartões e marca secundária.
 - 29 px: título principal.
-- Espaçamento base de 4 px, com escala 4/8/12/16/24/32 px.
+- Espaçamento base de 4 px, escala 4/8/12/16/24/32 px.
 - Fonte padrão GPUI; nenhuma dependência tipográfica adicional nesta missão.
 
 ## Estados e acessibilidade
-
 - Empty, Loading e Error usam títulos, mensagens e tratamento visual distintos.
 - Navegação tem Role Navigation; conteúdo, Role Main; contexto, Role Complementary.
-- Itens de navegação são Role Button com FocusHandle, tab stop, rótulos e atalhos.
+- Itens são Role Button com FocusHandle, tab stop, rótulos e atalhos.
 - Rota atual anunciada no nome como “página atual”; não aplicar aria-selected a Role Button.
 - Tab/Shift+Tab altera foco; Enter/Espaço ativa; foco usa borda de 2 px e SURFACE_ACTIVE.
 
 ## Contraste WCAG 2.x
-
-Cálculo por luminância relativa WCAG. A suíte de contraste no código testa pares de texto/estado com limiar de 4,5:1. Valores representativos recalculados a partir dos HEX desta versão:
-
+Cálculo por luminância relativa WCAG. A suíte de contraste no código testa pares de texto/estado com limiar de 4,5:1. Razões representativas:
 | Par | Razão | Referência |
 |---|---:|---:|
 | TEXT_PRIMARY / CANVAS | 16,81:1 | 4,5:1 |
@@ -105,12 +98,11 @@ Cálculo por luminância relativa WCAG. A suíte de contraste no código testa p
 | ERROR / ERROR_SURFACE | 4,85:1 | 4,5:1 |
 | WARNING / SURFACE | 7,35:1 | 4,5:1 |
 
-Os resultados são propriedades matemáticas dos pares HEX. Não comprovam que a interface final utiliza todos os pares conforme descrito e não substituem a inspeção das capturas de Windows.
+Os resultados são propriedades matemáticas dos pares HEX. Não comprovam que todos os pares são usados em cada contexto final; a inspeção visual e os testes da interface complementam o cálculo.
 
 ## Evidências e limites
-
 - Código: `apps/capri-desktop/src/lib.rs`.
-- Navegação e layouts: `docs/M0006_SHELL_NAVIGATION.md`.
-- AC-05: `07_STATE/EVIDENCE/M0006/AC-M0006-05.md`.
-- Capturas inicial/resize/foco/seleção e métricas ainda precisam ser inspecionadas no artefato do job Windows 11.
-- Windows 11 ARM64 com app x64 emulado não é teste em hardware x64 nativo. Windows 10 22H2 permanece fora da matriz executada.
+- Navegação/layout: `docs/M0006_SHELL_NAVIGATION.md`.
+- Evidência: `07_STATE/EVIDENCE/M0006/AC-M0006-06.md`.
+- Artefato Windows: `capri-windows11-desktop-49822717531`; capturas de resize/foco/seleção inspecionadas.
+- Windows 11 ARM64 com app x64 emulado não comprova hardware x64 nativo. Windows 10 22H2 permanece fora da matriz executada. DPI físico medido: 96; escala 1,5× simulada.

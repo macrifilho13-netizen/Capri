@@ -508,7 +508,7 @@ impl CapriRootView {
             .child(title)
     }
 
-    fn sidebar(&self, cx: &mut Context<Self>) -> Div {
+    fn sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .id("sidebar")
             .debug_selector(|| "sidebar".to_string())
@@ -616,7 +616,7 @@ impl CapriRootView {
             )
     }
 
-    fn top_bar(&self) -> Div {
+    fn top_bar(&self) -> impl IntoElement {
         div()
             .id("context-panel")
             .debug_selector(|| "context-panel".to_string())
@@ -721,7 +721,7 @@ impl CapriRootView {
             )
     }
 
-    fn render_feedback(state: ViewState) -> Div {
+    fn render_feedback(state: ViewState) -> impl IntoElement {
         let (label, title, description) = state.copy();
         let (background, accent) = match state {
             ViewState::Empty => (design_tokens::SURFACE, design_tokens::EMPTY_ACCENT),
@@ -975,7 +975,7 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{TestApp, TestAppContext, VisualContext, VisualTestContext};
+    use gpui::{TestApp, TestAppContext, VisualTestContext};
     use std::collections::HashSet;
 
     #[test]

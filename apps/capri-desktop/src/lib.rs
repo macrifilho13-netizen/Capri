@@ -1,25 +1,193 @@
-//! Shell principal da aplicação desktop Capri.
+//! Shell da aplicação desktop Capri.
 //!
-//! A camada de apresentação projeta estado explícito e emite intents locais.
-//! Nenhuma view implementa regras de domínio, policy ou acesso à infraestrutura.
+//! Esta camada compõe navegação e apresenta estado de interface. Não executa
+//! I/O, não chama adapters e não concede permissões de domínio.
 
 #![forbid(unsafe_code)]
 
 use capri_application::ApplicationRuntime;
 use gpui::prelude::*;
 use gpui::{
-    App, Bounds, Context, FocusHandle, Focusable, KeyBinding, QuitMode, Render, Role, SharedString,
-    TitlebarOptions, Window, WindowBounds, WindowOptions, actions, div, px, rgb, size,
+    App, Bounds, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, Role, ScrollHandle,
+    SharedString, TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, rgb, size,
 };
 
-actions!(capri_shell, [Tab, TabPrev, ActivateFocusedRoute]);
+gpui::actions!(
+    capri_shell,
+    [FocusNext, FocusPrevious, ActivateFocusedRoute]
+);
 
-/// Rotas disponíveis no shell inicial. São destinos de apresentação, não
-/// representam funcionalidades de backend já implementadas.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum CapriRoute {
-    #[default]
-    Home,
+/// Tokens visuais usados pela apresentação. Os valores correspondem a
+/// docs/M0006_SHELL_NAVIGATION.md e são protegidos por testes WCAG AA.
+mod design_tokens {
+    pub const SIDEBAR_WIDTH: f32 = 252.0;
+    pub const WINDOW_MIN_WIDTH: f32 = 760.0;
+    pub const WINDOW_MIN_HEIGHT: f32 = 520.0;
+
+    pub const CANVAS: u32 = 0x0C1118;
+    pub const SIDEBAR: u32 = 0x121A24;
+    pub const SURFACE: u32 = 0x182330;
+    pub const SURFACE_ACTIVE: u32 = 0x25394A;
+    pub const ACCENT: u32 = 0x55C4B0;
+    pub const TEXT_PRIMARY: u32 = 0xEDF2F7;
+    pub const TEXT_SECONDARY: u32 = 0x9BA8B8;
+    pub const NAV_TEXT: u32 = 0xA9B5C3;
+    pub const MUTED: u32 = 0x7F91A4;
+    pub const GROUP_LABEL: u32 = 0x738397;
+    pub const CARD_META: u32 = 0x8191A2;
+    pub const BORDER: u32 = 0x263342;
+    pub const WARNING: u32 = 0xD9A85E;
+    pub const ERROR: u32 = 0xD97777;
+    pub const ERROR_SURFACE: u32 = 0x342326;
+    pub const FOCUS_RING: u32 = ACCENT;
+    pub const NAV_MARKER: u32 = 0x344252;
+    pub const NAV_BADGE_TEXT: u32 = 0xC4CFDA;
+    pub const ENVIRONMENT_TITLE: u32 = 0xDCE5ED;
+    pub const ENVIRONMENT_DESCRIPTION: u32 = 0x91A0B1;
+    pub const TOP_BAR_SURFACE: u32 = 0x0F151E;
+    pub const TOP_BAR_EYEBROW: u32 = 0x74869A;
+    pub const TOP_BAR_TEXT: u32 = 0xE8EEF4;
+    pub const STATUS_SURFACE: u32 = 0x182A2E;
+    pub const STATUS_TEXT: u32 = 0x79D5C3;
+    pub const PAGE_EYEBROW: u32 = 0x70BEB3;
+    pub const PAGE_DESCRIPTION: u32 = 0xA0ADBB;
+    pub const CARD_TITLE: u32 = 0xE6EDF4;
+    pub const EMPTY_ACCENT: u32 = 0x8EA5BC;
+    pub const LOADING_SURFACE: u32 = 0x1D2C36;
+    pub const LOADING_ACCENT: u32 = PAGE_EYEBROW;
+    pub const FEEDBACK_TITLE: u32 = TOP_BAR_TEXT;
+    pub const FEEDBACK_DESCRIPTION: u32 = 0xA7B4C1;
+    pub const OVERVIEW_SURFACE: u32 = 0x1A2B32;
+    pub const OVERVIEW_ACCENT: u32 = 0x75CBBB;
+    pub const OVERVIEW_TEXT: u32 = 0xA6B7C2;
+    pub const SECTION_TITLE: u32 = 0xD7E0E9;
+    pub const SECTION_DESCRIPTION: u32 = 0x8F9EAD;
+    pub const PLANNED_DESCRIPTION: u32 = 0xB3C1CD;
+    pub const NEUTRAL_ACCENT: u32 = 0x8FA5C1;
+
+    #[cfg(test)]
+    mod tests {
+        fn relative_luminance(color: u32) -> f64 {
+            let channels = [
+                ((color >> 16) & 0xFF) as f64 / 255.0,
+                ((color >> 8) & 0xFF) as f64 / 255.0,
+                (color & 0xFF) as f64 / 255.0,
+            ];
+            let linear = channels.map(|channel| {
+                if channel <= 0.04045 {
+                    channel / 12.92
+                } else {
+                    ((channel + 0.055) / 1.055).powf(2.4)
+                }
+            });
+            0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+
+        fn contrast_ratio(foreground: u32, background: u32) -> f64 {
+            let foreground = relative_luminance(foreground);
+            let background = relative_luminance(background);
+            (foreground.max(background) + 0.05) / (foreground.min(background) + 0.05)
+        }
+
+        #[test]
+        fn documented_text_and_status_pairs_meet_wcag_aa() {
+            use super::*;
+
+            let pairs = [
+                ("primary text / canvas", TEXT_PRIMARY, CANVAS),
+                ("secondary text / canvas", TEXT_SECONDARY, CANVAS),
+                ("navigation text / sidebar", NAV_TEXT, SIDEBAR),
+                (
+                    "navigation badge / neutral marker",
+                    NAV_BADGE_TEXT,
+                    NAV_MARKER,
+                ),
+                ("muted navigation / sidebar", MUTED, SIDEBAR),
+                ("group label / sidebar", GROUP_LABEL, SIDEBAR),
+                ("footer text / sidebar", TEXT_SECONDARY, SIDEBAR),
+                ("navigation text / focused item", NAV_TEXT, SURFACE_ACTIVE),
+                (
+                    "navigation detail / focused item",
+                    TEXT_SECONDARY,
+                    SURFACE_ACTIVE,
+                ),
+                ("focus ring / sidebar", FOCUS_RING, SIDEBAR),
+                ("focus ring / selected item", FOCUS_RING, SURFACE_ACTIVE),
+                ("environment title / surface", ENVIRONMENT_TITLE, SURFACE),
+                (
+                    "environment description / surface",
+                    ENVIRONMENT_DESCRIPTION,
+                    SURFACE,
+                ),
+                (
+                    "top bar eyebrow / top bar",
+                    TOP_BAR_EYEBROW,
+                    TOP_BAR_SURFACE,
+                ),
+                ("top bar title / top bar", TOP_BAR_TEXT, TOP_BAR_SURFACE),
+                (
+                    "connection status / status surface",
+                    STATUS_TEXT,
+                    STATUS_SURFACE,
+                ),
+                ("page eyebrow / canvas", PAGE_EYEBROW, CANVAS),
+                ("page description / canvas", PAGE_DESCRIPTION, CANVAS),
+                ("card metadata / surface", CARD_META, SURFACE),
+                ("card title / surface", CARD_TITLE, SURFACE),
+                ("card description / surface", TEXT_SECONDARY, SURFACE),
+                ("empty state / surface", EMPTY_ACCENT, SURFACE),
+                (
+                    "loading state / loading surface",
+                    LOADING_ACCENT,
+                    LOADING_SURFACE,
+                ),
+                ("error state / error surface", ERROR, ERROR_SURFACE),
+                (
+                    "error description / error surface",
+                    FEEDBACK_DESCRIPTION,
+                    ERROR_SURFACE,
+                ),
+                (
+                    "overview accent / overview surface",
+                    OVERVIEW_ACCENT,
+                    OVERVIEW_SURFACE,
+                ),
+                (
+                    "overview description / overview surface",
+                    OVERVIEW_TEXT,
+                    OVERVIEW_SURFACE,
+                ),
+                ("section title / canvas", SECTION_TITLE, CANVAS),
+                ("section description / canvas", SECTION_DESCRIPTION, CANVAS),
+                (
+                    "planned route description / status surface",
+                    PLANNED_DESCRIPTION,
+                    STATUS_SURFACE,
+                ),
+                ("warning / surface", WARNING, SURFACE),
+                ("error / error surface", ERROR, ERROR_SURFACE),
+                ("accent / canvas", ACCENT, CANVAS),
+                (
+                    "selected text / active surface",
+                    TEXT_PRIMARY,
+                    SURFACE_ACTIVE,
+                ),
+            ];
+
+            for (name, foreground, background) in pairs {
+                let ratio = contrast_ratio(foreground, background);
+                assert!(
+                    ratio >= 4.5,
+                    "{name} contrast ratio {ratio:.2}:1 is below WCAG AA 4.5:1"
+                );
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum AppRoute {
+    Overview,
     Conversations,
     Providers,
     Tools,
@@ -29,9 +197,9 @@ pub enum CapriRoute {
     Operations,
 }
 
-impl CapriRoute {
+impl AppRoute {
     const ALL: [Self; 8] = [
-        Self::Home,
+        Self::Overview,
         Self::Conversations,
         Self::Providers,
         Self::Tools,
@@ -41,9 +209,62 @@ impl CapriRoute {
         Self::Operations,
     ];
 
-    pub const fn label(self) -> &'static str {
+    const fn index(self) -> usize {
         match self {
-            Self::Home => "Início",
+            Self::Overview => 0,
+            Self::Conversations => 1,
+            Self::Providers => 2,
+            Self::Tools => 3,
+            Self::Skills => 4,
+            Self::Agents => 5,
+            Self::ComputerUse => 6,
+            Self::Operations => 7,
+        }
+    }
+
+    /// Child index inside the flat scrollable navigation column.
+    const fn navigation_item_index(self) -> usize {
+        match self {
+            Self::Overview => 1,
+            Self::Conversations => 2,
+            Self::Providers => 4,
+            Self::Tools => 6,
+            Self::Skills => 7,
+            Self::Agents => 8,
+            Self::ComputerUse => 9,
+            Self::Operations => 11,
+        }
+    }
+
+    const fn id(self) -> &'static str {
+        match self {
+            Self::Overview => "navigation-overview",
+            Self::Conversations => "navigation-conversations",
+            Self::Providers => "navigation-providers",
+            Self::Tools => "navigation-tools",
+            Self::Skills => "navigation-skills",
+            Self::Agents => "navigation-agents",
+            Self::ComputerUse => "navigation-computer-use",
+            Self::Operations => "navigation-operations",
+        }
+    }
+
+    const fn code(self) -> &'static str {
+        match self {
+            Self::Overview => "OV",
+            Self::Conversations => "CV",
+            Self::Providers => "PV",
+            Self::Tools => "TL",
+            Self::Skills => "SK",
+            Self::Agents => "AG",
+            Self::ComputerUse => "CU",
+            Self::Operations => "OP",
+        }
+    }
+
+    const fn label(self) -> &'static str {
+        match self {
+            Self::Overview => "Visão geral",
             Self::Conversations => "Conversas",
             Self::Providers => "Provedores",
             Self::Tools => "Ferramentas",
@@ -54,125 +275,95 @@ impl CapriRoute {
         }
     }
 
-    pub const fn accessibility_id(self) -> &'static str {
+    const fn owner_mission(self) -> Option<&'static str> {
         match self {
-            Self::Home => "home",
-            Self::Conversations => "conversations",
-            Self::Providers => "providers",
-            Self::Tools => "tools",
-            Self::Skills => "skills",
-            Self::Agents => "agents",
-            Self::ComputerUse => "computer-use",
-            Self::Operations => "operations",
+            Self::Overview => None,
+            Self::Conversations => Some("M0008"),
+            Self::Providers => Some("M0007"),
+            Self::Tools => Some("M0009"),
+            Self::Skills => Some("M0010"),
+            Self::Agents => Some("M0011"),
+            Self::ComputerUse => Some("M0013/M0014"),
+            Self::Operations => Some("M0015"),
         }
     }
 
     const fn description(self) -> &'static str {
         match self {
-            Self::Home => "Visão geral da aplicação.",
-            Self::Conversations => {
-                "A área de conversas será disponibilizada em uma missão posterior."
-            }
-            Self::Providers => "As conexões com provedores serão implementadas na missão M0007.",
+            Self::Overview => "Um ponto de partida claro para trabalhar com a Capri.",
+            Self::Conversations => "Conversas, contexto e histórico local em um único espaço.",
+            Self::Providers => "Configure e acompanhe os provedores de modelos suportados.",
             Self::Tools => {
-                "O catálogo e a execução controlada de ferramentas serão implementados posteriormente."
+                "Inspecione ferramentas, contratos e permissões antes de qualquer execução."
             }
-            Self::Skills => {
-                "A inspeção e o gerenciamento de Skills serão implementados posteriormente."
+            Self::Skills => "Organize Skills com origem, manifesto e capacidades explícitas.",
+            Self::Agents => "Acompanhe tarefas e delegações com limites definidos.",
+            Self::ComputerUse => {
+                "Observe e, quando autorizado, interaja com o desktop de forma controlada."
             }
-            Self::Agents => "A orquestração de agentes será implementada posteriormente.",
-            Self::ComputerUse => "A interação controlada com a interface será implementada nas missões M0013 e M0014.",
-            Self::Operations => "O painel operacional será implementado na missão M0015.",
+            Self::Operations => "Acompanhe o estado operacional e os diagnósticos da aplicação.",
         }
     }
 }
 
-/// Estado de apresentação distinto para telas sem backend nesta missão.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ViewState {
+// The Loading/Error variants remain available for real operations in later missions.
+// This shell intentionally does not simulate service activity.
+#[allow(dead_code)]
+enum ViewState {
     Empty,
     Loading,
     Error,
 }
 
 impl ViewState {
-    pub const fn title(self) -> &'static str {
+    const fn copy(self) -> (&'static str, &'static str, &'static str) {
         match self {
-            Self::Empty => "Ainda não há conteúdo",
-            Self::Loading => "Carregando",
-            Self::Error => "Não foi possível carregar",
-        }
-    }
-
-    pub const fn message(self) -> &'static str {
-        match self {
-            Self::Empty => "Quando esta área estiver disponível, o conteúdo aparecerá aqui.",
-            Self::Loading => "Aguarde enquanto a operação é concluída.",
-            Self::Error => "O conteúdo não está disponível. Tente novamente mais tarde.",
+            Self::Empty => (
+                "AINDA SEM CONTEÚDO",
+                "Esta área ainda não possui informações.",
+                "A capacidade será habilitada na missão correspondente. Nenhum serviço foi conectado nesta etapa.",
+            ),
+            Self::Loading => (
+                "CARREGANDO",
+                "Estamos buscando as informações.",
+                "O estado de carregamento só deve aparecer enquanto uma consulta real estiver em andamento.",
+            ),
+            Self::Error => (
+                "NÃO FOI POSSÍVEL CARREGAR",
+                "Esta área não pôde ser atualizada.",
+                "Verifique a operação e tente novamente somente quando houver uma ação segura de recuperação disponível.",
+            ),
         }
     }
 }
 
-/// Tokens visuais semânticos usados pelo shell M0006.
-pub mod design_tokens {
-    pub const SPACE_1: f32 = 4.0;
-    pub const SPACE_2: f32 = 8.0;
-    pub const SPACE_3: f32 = 12.0;
-    pub const SPACE_4: f32 = 16.0;
-    pub const SPACE_5: f32 = 24.0;
-    pub const SPACE_6: f32 = 32.0;
-
-    pub const SIDEBAR_WIDTH: f32 = 232.0;
-    pub const CONTEXT_WIDTH: f32 = 256.0;
-    pub const CONTENT_MAX_WIDTH: f32 = 960.0;
-    pub const WINDOW_MIN_WIDTH: f32 = 760.0;
-    pub const WINDOW_MIN_HEIGHT: f32 = 520.0;
-    pub const CONTENT_GUTTER: f32 = 24.0;
-
-    pub const FONT_CAPTION: f32 = 12.0;
-    pub const FONT_BODY: f32 = 14.0;
-    pub const FONT_SECTION: f32 = 18.0;
-    pub const FONT_TITLE: f32 = 24.0;
-
-    pub const APP_BACKGROUND: u32 = 0x10141b;
-    pub const SIDEBAR_BACKGROUND: u32 = 0x171d27;
-    pub const PANEL_BACKGROUND: u32 = 0x1d2633;
-    pub const BORDER: u32 = 0x425268;
-    pub const TEXT_PRIMARY: u32 = 0xf5f7fa;
-    pub const TEXT_SECONDARY: u32 = 0xc3ccda;
-    pub const NAV_ACTIVE: u32 = 0x243d5b;
-    pub const FOCUS_RING: u32 = 0x4ea1ff;
-    pub const ERROR: u32 = 0xffb4ab;
-    pub const LOADING: u32 = 0xa9c7ff;
-    pub const SUCCESS: u32 = 0xa6d6b2;
-}
-
-/// Shell GPUI com navegação, conteúdo principal e contexto lateral.
+/// View raiz que mantém apenas o estado de navegação da apresentação.
 pub struct CapriRootView {
     runtime: ApplicationRuntime,
-    route: CapriRoute,
+    active_route: AppRoute,
     view_state: ViewState,
-    focus_handle: FocusHandle,
     navigation_focus: [FocusHandle; 8],
+    navigation_scroll: ScrollHandle,
+    content_scroll: ScrollHandle,
+    focused_route: Option<AppRoute>,
 }
 
 impl CapriRootView {
-    /// Recebe o runtime já composto pela camada de aplicação.
-    pub fn new(runtime: ApplicationRuntime, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let focus_handle = cx.focus_handle();
-        let navigation_focus = std::array::from_fn(|index| {
-            cx.focus_handle()
-                .tab_index(index as isize + 1)
-                .tab_stop(true)
-        });
-        window.focus(&navigation_focus[0], cx);
-
+    /// Cria a view e prepara a ordem de foco dos itens de navegação.
+    pub fn new(runtime: ApplicationRuntime, cx: &mut Context<Self>) -> Self {
         Self {
             runtime,
-            route: CapriRoute::Home,
+            active_route: AppRoute::Overview,
             view_state: ViewState::Empty,
-            focus_handle,
-            navigation_focus,
+            navigation_focus: std::array::from_fn(|index| {
+                cx.focus_handle()
+                    .tab_index(index as isize + 1)
+                    .tab_stop(true)
+            }),
+            navigation_scroll: ScrollHandle::new(),
+            content_scroll: ScrollHandle::new(),
+            focused_route: Some(AppRoute::Overview),
         }
     }
 
@@ -180,31 +371,35 @@ impl CapriRootView {
         self.runtime.identity().name()
     }
 
-    fn select_route(&mut self, route: CapriRoute, cx: &mut Context<Self>) {
-        self.route = route;
+    fn product_version(&self) -> &'static str {
+        self.runtime.identity().version()
+    }
+
+    fn select_route(&mut self, route: AppRoute, cx: &mut Context<Self>) {
+        self.active_route = route;
         self.view_state = ViewState::Empty;
+        self.navigation_scroll
+            .scroll_to_item(route.navigation_item_index());
         cx.notify();
     }
 
-    /// Atualiza o estado visual projetado para a rota atual.
-    ///
-    /// O dono da entidade deve notificar a view depois de aplicar o evento.
-    pub fn set_view_state(&mut self, state: ViewState) {
+    fn set_view_state(&mut self, state: ViewState) {
         self.view_state = state;
     }
 
-    fn route_index(route: CapriRoute) -> usize {
-        CapriRoute::ALL
-            .iter()
-            .position(|candidate| *candidate == route)
-            .unwrap_or(0)
-    }
-
-    fn focused_navigation_route(&self, window: &Window) -> Option<CapriRoute> {
-        CapriRoute::ALL
+    fn focused_navigation_route(&self, window: &Window) -> Option<AppRoute> {
+        AppRoute::ALL
             .iter()
             .copied()
-            .find(|route| self.navigation_focus[Self::route_index(*route)].is_focused(window))
+            .find(|route| self.navigation_focus[route.index()].is_focused(window))
+    }
+
+    fn reveal_focused_route(&mut self, window: &Window) {
+        self.focused_route = self.focused_navigation_route(window);
+        if let Some(route) = self.focused_route {
+            self.navigation_scroll
+                .scroll_to_item(route.navigation_item_index());
+        }
     }
 
     fn activate_focused_route(&mut self, window: &Window, cx: &mut Context<Self>) {
@@ -213,88 +408,326 @@ impl CapriRootView {
         }
     }
 
-    fn render_navigation(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let selected = self.route;
+    fn nav_item(&self, route: AppRoute, cx: &mut Context<Self>) -> impl IntoElement {
+        let selected = self.active_route == route;
+        let background = if selected {
+            design_tokens::SURFACE_ACTIVE
+        } else {
+            design_tokens::SIDEBAR
+        };
+        let foreground = if selected {
+            design_tokens::TEXT_PRIMARY
+        } else {
+            design_tokens::NAV_TEXT
+        };
+        let marker = if selected {
+            design_tokens::ACCENT
+        } else {
+            design_tokens::NAV_MARKER
+        };
+        let accessible_label = if selected {
+            format!("{} — página atual", route.label())
+        } else {
+            route.label().to_owned()
+        };
+
         div()
-            .id("primary-navigation")
-            .debug_selector(|| "primary-navigation".to_string())
-            .role(Role::Navigation)
-            .accessibility_id("capri.navigation")
-            .aria_label("Navegação principal")
+            .id(route.id())
+            .debug_selector(|| route.id().to_string())
+            .accessibility_id(SharedString::from(format!("capri.navigation.{}", route.id())))
+            .role(Role::Button)
+            .track_focus(&self.navigation_focus[route.index()])
+            .tab_stop(true)
+            .focus_visible(|style| {
+                style
+                    .bg(rgb(design_tokens::SURFACE_ACTIVE))
+                    .border_2()
+                    .border_color(rgb(design_tokens::FOCUS_RING))
+            })
+            .aria_label(accessible_label)
+            .aria_selected(selected)
+            .aria_keyshortcuts("Enter Space")
+            .on_click(cx.listener(move |view, _event, _window, cx| {
+                view.select_route(route, cx);
+            }))
+            .flex()
+            .items_center()
+            .gap_3()
+            .w_full()
+            .px_3()
+            .py_2()
+            .rounded_lg()
+            .bg(rgb(background))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(30.))
+                    .h(px(28.))
+                    .rounded_md()
+                    .bg(rgb(marker))
+                    .text_size(px(10.))
+                    .text_color(rgb(if selected {
+                        design_tokens::CANVAS
+                    } else {
+                        design_tokens::NAV_BADGE_TEXT
+                    }))
+                    .child(route.code()),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .flex_1()
+                    .child(
+                        div()
+                            .text_size(px(13.))
+                            .text_color(rgb(foreground))
+                            .child(route.label()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(10.))
+                            .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                            .child(route.owner_mission().unwrap_or("Área principal")),
+                    ),
+            )
+    }
+
+    fn nav_group_label(title: &'static str) -> Div {
+        div()
+            .px_3()
+            .pt_3()
+            .pb_2()
+            .text_size(px(10.))
+            .text_color(rgb(design_tokens::GROUP_LABEL))
+            .child(title)
+    }
+
+    fn sidebar(&self, cx: &mut Context<Self>) -> Div {
+        div()
+            .id("sidebar")
+            .debug_selector(|| "sidebar".to_string())
             .flex()
             .flex_col()
             .w(px(design_tokens::SIDEBAR_WIDTH))
             .h_full()
-            .gap(px(design_tokens::SPACE_2))
-            .p(px(design_tokens::SPACE_4))
-            .bg(rgb(design_tokens::SIDEBAR_BACKGROUND))
-            .border_r_1()
-            .border_color(rgb(design_tokens::BORDER))
+            .p_4()
+            .gap_4()
+            .bg(rgb(design_tokens::SIDEBAR))
             .child(
                 div()
-                    .id("brand")
-                    .role(Role::Heading)
-                    .aria_level(1)
-                    .text_size(px(design_tokens::FONT_TITLE))
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .pb(px(design_tokens::SPACE_4))
-                    .text_color(rgb(design_tokens::TEXT_PRIMARY))
-                    .child(self.product_name()),
-            )
-            .children(
-                CapriRoute::ALL
-                    .into_iter()
-                    .enumerate()
-                    .map(|(index, route)| {
-                        let active = route == selected;
-                        let focus = self.navigation_focus[index].clone();
-                        let accessible_name = if active {
-                            format!("{} — selecionado", route.label())
-                        } else {
-                            route.label().to_string()
-                        };
-
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .px_2()
+                    .py_3()
+                    .child(
                         div()
-                            .id(("navigation-item", index))
-                            .debug_selector(|| format!("navigation-item-{index}"))
-                            .accessibility_id(SharedString::from(format!(
-                                "capri.navigation.{}",
-                                route.accessibility_id()
-                            )))
-                            .track_focus(&focus)
-                            .role(Role::Button)
-                            .aria_label(SharedString::from(accessible_name))
-                            .aria_selected(active)
-                            .aria_keyshortcuts("Enter Space")
-                            .w_full()
-                            .px(px(design_tokens::SPACE_3))
-                            .py(px(design_tokens::SPACE_2))
-                            .rounded_md()
-                            .cursor_pointer()
-                            .when(active, |this| this.bg(rgb(design_tokens::NAV_ACTIVE)))
-                            .border_1()
-                            .border_color(rgb(design_tokens::SIDEBAR_BACKGROUND))
-                            .focus_visible(|style| {
-                                style.border_color(rgb(design_tokens::FOCUS_RING))
-                            })
-                            .text_color(rgb(if active {
-                                design_tokens::TEXT_PRIMARY
-                            } else {
-                                design_tokens::TEXT_SECONDARY
-                            }))
-                            .child(route.label())
-                            .on_click(cx.listener(move |this, _event, _window, cx| {
-                                this.select_route(route, cx);
-                            }))
-                    }),
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .w(px(38.))
+                            .h(px(38.))
+                            .rounded_lg()
+                            .bg(rgb(design_tokens::ACCENT))
+                            .text_size(px(19.))
+                            .text_color(rgb(design_tokens::CANVAS))
+                            .child("C"),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_1()
+                            .child(
+                                div()
+                                    .text_size(px(18.))
+                                    .text_color(rgb(design_tokens::TEXT_PRIMARY))
+                                    .child(self.product_name()),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(9.))
+                                    .text_color(rgb(design_tokens::MUTED))
+                                    .child("DESKTOP WORKSPACE"),
+                            ),
+                    ),
+            )
+            .child(div().h(px(1.)).w_full().bg(rgb(design_tokens::BORDER)))
+            .child(
+                div()
+                    .id("primary-navigation")
+                    .debug_selector(|| "primary-navigation".to_string())
+                    .role(Role::Navigation)
+                    .accessibility_id("capri.navigation")
+                    .aria_label("Navegação principal")
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .overflow_y_scroll()
+                    .track_scroll(&self.navigation_scroll)
+                    .w_full()
+                    .gap_1()
+                    .child(Self::nav_group_label("WORKSPACE"))
+                    .child(self.nav_item(AppRoute::Overview, cx))
+                    .child(self.nav_item(AppRoute::Conversations, cx))
+                    .child(Self::nav_group_label("INTEGRAÇÕES"))
+                    .child(self.nav_item(AppRoute::Providers, cx))
+                    .child(Self::nav_group_label("CAPACIDADES"))
+                    .child(self.nav_item(AppRoute::Tools, cx))
+                    .child(self.nav_item(AppRoute::Skills, cx))
+                    .child(self.nav_item(AppRoute::Agents, cx))
+                    .child(self.nav_item(AppRoute::ComputerUse, cx))
+                    .child(Self::nav_group_label("SISTEMA"))
+                    .child(self.nav_item(AppRoute::Operations, cx)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .p_3()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::SURFACE))
+                    .child(
+                        div()
+                            .text_size(px(11.))
+                            .text_color(rgb(design_tokens::ENVIRONMENT_TITLE))
+                            .child("AMBIENTE LOCAL"),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(10.))
+                            .text_color(rgb(design_tokens::ENVIRONMENT_DESCRIPTION))
+                            .child("Integrações externas permanecem desligadas."),
+                    ),
+            )
+            .child(
+                div()
+                    .px_2()
+                    .text_size(px(10.))
+                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                    .child(format!("Capri {} · Preview", self.product_version())),
             )
     }
 
-    fn render_state_panel(&self, state: ViewState) -> impl IntoElement {
-        let (accent, symbol) = match state {
-            ViewState::Empty => (design_tokens::TEXT_SECONDARY, "○"),
-            ViewState::Loading => (design_tokens::LOADING, "…"),
-            ViewState::Error => (design_tokens::ERROR, "!"),
+    fn top_bar(&self) -> Div {
+        div()
+            .id("context-panel")
+            .debug_selector(|| "context-panel".to_string())
+            .role(Role::Complementary)
+            .accessibility_id("capri.context")
+            .aria_label("Contexto da tela")
+            .flex()
+            .items_center()
+            .justify_between()
+            .w_full()
+            .px_8()
+            .py_4()
+            .bg(rgb(design_tokens::TOP_BAR_SURFACE))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(
+                        div()
+                            .text_size(px(10.))
+                            .text_color(rgb(design_tokens::TOP_BAR_EYEBROW))
+                            .child("CAPRI  /  WORKSPACE"),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(14.))
+                            .text_color(rgb(design_tokens::TOP_BAR_TEXT))
+                            .child(self.active_route.label()),
+                    ),
+            )
+            .child(
+                div()
+                    .px_3()
+                    .py_2()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::STATUS_SURFACE))
+                    .text_size(px(10.))
+                    .text_color(rgb(design_tokens::STATUS_TEXT))
+                    .child("LOCAL · SEM CONEXÕES"),
+            )
+    }
+
+    fn page_heading(eyebrow: &'static str, title: &'static str, description: &'static str) -> Div {
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                div()
+                    .text_size(px(10.))
+                    .text_color(rgb(design_tokens::PAGE_EYEBROW))
+                    .child(eyebrow),
+            )
+            .child(
+                div()
+                    .text_size(px(29.))
+                    .text_color(rgb(design_tokens::TEXT_PRIMARY))
+                    .child(title),
+            )
+            .child(
+                div()
+                    .text_size(px(14.))
+                    .text_color(rgb(design_tokens::PAGE_DESCRIPTION))
+                    .child(description),
+            )
+    }
+
+    fn info_card(
+        eyebrow: &'static str,
+        title: &'static str,
+        description: &'static str,
+        accent: u32,
+    ) -> Div {
+        div()
+            .flex_1()
+            .min_w(px(240.))
+            .flex()
+            .flex_col()
+            .gap_3()
+            .p_5()
+            .rounded_lg()
+            .bg(rgb(design_tokens::SURFACE))
+            .child(div().w(px(28.)).h(px(3.)).rounded_lg().bg(rgb(accent)))
+            .child(
+                div()
+                    .text_size(px(10.))
+                    .text_color(rgb(design_tokens::CARD_META))
+                    .child(eyebrow),
+            )
+            .child(
+                div()
+                    .text_size(px(16.))
+                    .text_color(rgb(design_tokens::CARD_TITLE))
+                    .child(title),
+            )
+            .child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                    .child(description),
+            )
+    }
+
+    fn render_feedback(state: ViewState) -> Div {
+        let (label, title, description) = state.copy();
+        let (background, accent) = match state {
+            ViewState::Empty => (design_tokens::SURFACE, design_tokens::EMPTY_ACCENT),
+            ViewState::Loading => (
+                design_tokens::LOADING_SURFACE,
+                design_tokens::LOADING_ACCENT,
+            ),
+            ViewState::Error => (design_tokens::ERROR_SURFACE, design_tokens::ERROR),
         };
 
         div()
@@ -302,122 +735,147 @@ impl CapriRootView {
             .debug_selector(|| "view-state-panel".to_string())
             .role(Role::Group)
             .accessibility_id("capri.view-state")
-            .aria_label(SharedString::from(state.title()))
-            .aria_description(SharedString::from(state.message()))
-            .w_full()
-            .mt(px(design_tokens::SPACE_4))
-            .p(px(design_tokens::SPACE_4))
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(design_tokens::BORDER))
-            .bg(rgb(design_tokens::PANEL_BACKGROUND))
+            .aria_label(SharedString::from(title))
+            .aria_description(SharedString::from(description))
             .flex()
             .flex_col()
-            .gap(px(design_tokens::SPACE_2))
+            .gap_3()
+            .p_6()
+            .rounded_lg()
+            .bg(rgb(background))
             .child(
                 div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(design_tokens::SPACE_2))
-                    .child(div().text_color(rgb(accent)).child(symbol))
-                    .child(
-                        div()
-                            .font_weight(gpui::FontWeight::BOLD)
-                            .text_color(rgb(design_tokens::TEXT_PRIMARY))
-                            .child(state.title()),
-                    ),
+                    .text_size(px(10.))
+                    .text_color(rgb(accent))
+                    .child(label),
             )
             .child(
                 div()
-                    .text_size(px(design_tokens::FONT_BODY))
-                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
-                    .child(state.message()),
+                    .text_size(px(17.))
+                    .text_color(rgb(design_tokens::FEEDBACK_TITLE))
+                    .child(title),
             )
-    }
-
-    fn render_content(&self) -> impl IntoElement {
-        let route = self.route;
-        div()
-            .id("main-content")
-            .debug_selector(|| "main-content".to_string())
-            .role(Role::Main)
-            .accessibility_id("capri.main")
-            .aria_label("Conteúdo principal")
-            .flex_1()
-            .h_full()
-            .p(px(design_tokens::CONTENT_GUTTER))
             .child(
                 div()
-                    .max_w(px(design_tokens::CONTENT_MAX_WIDTH))
-                    .flex()
-                    .flex_col()
-                    .gap(px(design_tokens::SPACE_4))
-                    .child(
-                        div()
-                            .id("page-heading")
-                            .role(Role::Heading)
-                            .aria_level(2)
-                            .text_size(px(design_tokens::FONT_TITLE))
-                            .font_weight(gpui::FontWeight::BOLD)
-                            .text_color(rgb(design_tokens::TEXT_PRIMARY))
-                            .child(route.label()),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(design_tokens::FONT_BODY))
-                            .text_color(rgb(design_tokens::TEXT_SECONDARY))
-                            .child(route.description()),
-                    )
-                    .when(route != CapriRoute::Home, |this| {
-                        this.child(self.render_state_panel(self.view_state))
-                    }),
+                    .text_size(px(13.))
+                    .text_color(rgb(design_tokens::FEEDBACK_DESCRIPTION))
+                    .child(description),
             )
     }
 
-    fn render_context(&self) -> impl IntoElement {
-        div()
-            .id("context-panel")
-            .debug_selector(|| "context-panel".to_string())
-            .role(Role::Complementary)
-            .accessibility_id("capri.context")
-            .aria_label("Contexto da tela")
-            .w(px(design_tokens::CONTEXT_WIDTH))
-            .h_full()
-            .p(px(design_tokens::SPACE_4))
-            .bg(rgb(design_tokens::SIDEBAR_BACKGROUND))
-            .border_l_1()
-            .border_color(rgb(design_tokens::BORDER))
-            .flex()
-            .flex_col()
-            .gap(px(design_tokens::SPACE_3))
-            .child(
-                div()
-                    .id("context-heading")
-                    .role(Role::Heading)
-                    .aria_level(2)
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .text_color(rgb(design_tokens::TEXT_PRIMARY))
-                    .child("Contexto"),
-            )
-            .child(
-                div()
-                    .text_size(px(design_tokens::FONT_BODY))
-                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
-                    .child(self.route.label()),
-            )
-            .child(
-                div()
-                    .text_size(px(design_tokens::FONT_CAPTION))
-                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
-                    .child("A estrutura contextual será preenchida pelas próximas missões."),
-            )
-    }
-}
+    fn render_content(&self) -> Div {
+        let mut page = div().flex().flex_col().gap_6().w_full();
 
-impl Focusable for CapriRootView {
-    fn focus_handle(&self, _: &App) -> FocusHandle {
-        self.focus_handle.clone()
+        if self.active_route == AppRoute::Overview {
+            page = page
+                .child(Self::page_heading(
+                    "SEU ESPAÇO DE TRABALHO",
+                    "IA com clareza e controle.",
+                    "Uma interface local para organizar capacidades, acompanhar operações e manter você no comando.",
+                ))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_2()
+                        .p_5()
+                        .rounded_lg()
+                        .bg(rgb(design_tokens::OVERVIEW_SURFACE))
+                        .child(
+                            div()
+                                .text_size(px(10.))
+                                .text_color(rgb(design_tokens::OVERVIEW_ACCENT))
+                                .child("FUNDAÇÃO DO DESKTOP"),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(15.))
+                                .text_color(rgb(design_tokens::TEXT_PRIMARY))
+                                .child("A estrutura principal da Capri está sendo construída."),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(design_tokens::OVERVIEW_TEXT))
+                                .child("As áreas futuras aparecem na navegação, mas continuam indisponíveis até suas missões implementarem e validarem cada capacidade."),
+                        ),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .w_full()
+                        .gap_4()
+                        .child(Self::info_card(
+                            "APLICAÇÃO",
+                            "Shell desktop",
+                            "Navegação e composição visual em desenvolvimento na M0006.",
+                            design_tokens::ACCENT,
+                        ))
+                        .child(Self::info_card(
+                            "INTEGRAÇÕES",
+                            "Desligadas",
+                            "Nenhum provedor ou serviço externo foi conectado.",
+                            design_tokens::WARNING,
+                        ))
+                        .child(Self::info_card(
+                            "AUTORIZAÇÕES",
+                            "Sem ações",
+                            "Nenhuma ferramenta ou ação externa está habilitada nesta etapa.",
+                            design_tokens::NEUTRAL_ACCENT,
+                        )),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_2()
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(design_tokens::SECTION_TITLE))
+                                .child("PRÓXIMAS ÁREAS"),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(design_tokens::SECTION_DESCRIPTION))
+                                .child("Provedores, conversas, ferramentas e automações serão liberados por missões independentes, com validações próprias."),
+                        ),
+                );
+        } else {
+            let mission = self.active_route.owner_mission().unwrap_or("M0006");
+            page = page
+                .child(Self::page_heading(
+                    "ÁREA PLANEJADA",
+                    self.active_route.label(),
+                    self.active_route.description(),
+                ))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_2()
+                        .p_4()
+                        .rounded_lg()
+                        .bg(rgb(design_tokens::STATUS_SURFACE))
+                        .child(
+                            div()
+                                .text_size(px(10.))
+                                .text_color(rgb(design_tokens::OVERVIEW_ACCENT))
+                                .child(format!("RESPONSABILIDADE: {mission}")),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(design_tokens::PLANNED_DESCRIPTION))
+                                .child("Esta rota faz parte da estrutura de navegação, mas ainda não representa uma funcionalidade disponível."),
+                        ),
+                )
+                .child(Self::render_feedback(self.view_state));
+        }
+
+        page
     }
 }
 
@@ -426,21 +884,49 @@ impl Render for CapriRootView {
         div()
             .id("capri-root")
             .role(Role::Application)
+            .accessibility_id("capri.application")
             .aria_label("Capri")
             .size_full()
             .flex()
-            .flex_row()
-            .track_focus(&self.focus_handle)
-            .on_action(cx.listener(|_, _: &Tab, window, cx| window.focus_next(cx)))
-            .on_action(cx.listener(|_, _: &TabPrev, window, cx| window.focus_prev(cx)))
+            .bg(rgb(design_tokens::CANVAS))
+            .on_action(cx.listener(|view, _: &FocusNext, window, cx| {
+                window.focus_next(cx);
+                view.reveal_focused_route(window);
+                cx.notify();
+            }))
+            .on_action(cx.listener(|view, _: &FocusPrevious, window, cx| {
+                window.focus_prev(cx);
+                view.reveal_focused_route(window);
+                cx.notify();
+            }))
             .on_action(cx.listener(|view, _: &ActivateFocusedRoute, window, cx| {
                 view.activate_focused_route(window, cx);
             }))
-            .bg(rgb(design_tokens::APP_BACKGROUND))
-            .text_color(rgb(design_tokens::TEXT_PRIMARY))
-            .child(self.render_navigation(cx))
-            .child(self.render_content())
-            .child(self.render_context())
+            .child(self.sidebar(cx))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .child(self.top_bar())
+                    .child(
+                        div()
+                            .id("main-content")
+                            .debug_selector(|| "main-content".to_string())
+                            .role(Role::Main)
+                            .accessibility_id("capri.main")
+                            .aria_label("Conteúdo principal")
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.content_scroll)
+                            .p_8()
+                            .child(self.render_content()),
+                    ),
+            )
     }
 }
 
@@ -449,15 +935,16 @@ pub fn run() {
     gpui_platform::application()
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
-            let runtime = ApplicationRuntime::start();
             cx.bind_keys([
-                KeyBinding::new("tab", Tab, None),
-                KeyBinding::new("shift-tab", TabPrev, None),
+                KeyBinding::new("tab", FocusNext, None),
+                KeyBinding::new("shift-tab", FocusPrevious, None),
                 KeyBinding::new("enter", ActivateFocusedRoute, None),
                 KeyBinding::new("space", ActivateFocusedRoute, None),
             ]);
 
-            let initial_bounds = Bounds::centered(None, size(px(1100.0), px(720.0)), cx);
+            let runtime = ApplicationRuntime::start();
+            let initial_bounds =
+                Bounds::centered(None, size(px(1200.0), px(800.0)), cx);
             let window_options = WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(initial_bounds)),
                 window_min_size: Some(size(
@@ -472,7 +959,11 @@ pub fn run() {
             };
 
             cx.open_window(window_options, move |window, cx| {
-                cx.new(|cx| CapriRootView::new(runtime, window, cx))
+                cx.new(|cx| {
+                    let view = CapriRootView::new(runtime, cx);
+                    window.focus(&view.navigation_focus[0], cx);
+                    view
+                })
             })
             .detach_and_log_err(cx);
 
@@ -483,154 +974,63 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{Keystroke, TestApp, TestAppContext, VisualContext, VisualTestContext};
-
-    const _: () = {
-        assert!(design_tokens::SIDEBAR_WIDTH >= 200.0);
-        assert!(design_tokens::CONTEXT_WIDTH >= 220.0);
-        assert!(design_tokens::WINDOW_MIN_WIDTH >= 720.0);
-        assert!(design_tokens::WINDOW_MIN_HEIGHT >= 480.0);
-    };
+    use gpui::{TestApp, TestAppContext, VisualContext, VisualTestContext};
+    use std::collections::HashSet;
 
     #[test]
-    fn gpui_can_create_the_capri_root_view() {
-        let mut app = TestApp::new();
-        let runtime = ApplicationRuntime::start();
-        let window = app.open_window(move |window, cx| CapriRootView::new(runtime, window, cx));
-
-        assert_eq!(window.read(|view, _| view.product_name()), "Capri");
-        assert_eq!(window.read(|view, _| view.route), CapriRoute::Home);
-    }
-
-    fn linear_channel(channel: u32) -> f64 {
-        let channel = f64::from(channel) / 255.0;
-        if channel <= 0.04045 {
-            channel / 12.92
-        } else {
-            ((channel + 0.055) / 1.055).powf(2.4)
+    fn route_catalog_has_unique_stable_ids() {
+        let mut ids = HashSet::new();
+        for route in AppRoute::ALL {
+            assert!(ids.insert(route.id()));
+            assert!(!route.label().is_empty());
         }
-    }
-
-    fn relative_luminance(color: u32) -> f64 {
-        let red = linear_channel((color >> 16) & 0xff);
-        let green = linear_channel((color >> 8) & 0xff);
-        let blue = linear_channel(color & 0xff);
-        0.2126 * red + 0.7152 * green + 0.0722 * blue
-    }
-
-    fn contrast_ratio(foreground: u32, background: u32) -> f64 {
-        let foreground = relative_luminance(foreground);
-        let background = relative_luminance(background);
-        (foreground.max(background) + 0.05) / (foreground.min(background) + 0.05)
+        assert_eq!(AppRoute::ALL.len(), 8);
     }
 
     #[test]
-    fn semantic_color_tokens_meet_wcag_contrast_thresholds() {
-        let pairs = [
-            (
-                "primary text on app background",
-                design_tokens::TEXT_PRIMARY,
-                design_tokens::APP_BACKGROUND,
-                4.5,
-            ),
-            (
-                "secondary text on sidebar",
-                design_tokens::TEXT_SECONDARY,
-                design_tokens::SIDEBAR_BACKGROUND,
-                4.5,
-            ),
-            (
-                "secondary text on panel",
-                design_tokens::TEXT_SECONDARY,
-                design_tokens::PANEL_BACKGROUND,
-                4.5,
-            ),
-            (
-                "primary text on selected navigation",
-                design_tokens::TEXT_PRIMARY,
-                design_tokens::NAV_ACTIVE,
-                4.5,
-            ),
-            (
-                "focus ring on sidebar",
-                design_tokens::FOCUS_RING,
-                design_tokens::SIDEBAR_BACKGROUND,
-                3.0,
-            ),
-            (
-                "focus ring on selected navigation",
-                design_tokens::FOCUS_RING,
-                design_tokens::NAV_ACTIVE,
-                3.0,
-            ),
-            (
-                "error on panel",
-                design_tokens::ERROR,
-                design_tokens::PANEL_BACKGROUND,
-                4.5,
-            ),
-            (
-                "loading on panel",
-                design_tokens::LOADING,
-                design_tokens::PANEL_BACKGROUND,
-                4.5,
-            ),
-            (
-                "primary text on panel",
-                design_tokens::TEXT_PRIMARY,
-                design_tokens::PANEL_BACKGROUND,
-                4.5,
-            ),
-        ];
-
-        for (label, foreground, background, minimum) in pairs {
-            let ratio = contrast_ratio(foreground, background);
-            assert!(
-                ratio >= minimum,
-                "{label}: contrast {ratio:.2}:1 is below {minimum:.1}:1"
-            );
-        }
-    }
-
-    #[test]
-    fn all_navigation_routes_have_distinct_labels() {
-        let labels = CapriRoute::ALL.map(CapriRoute::label);
-        for (index, label) in labels.iter().enumerate() {
-            assert!(!label.is_empty());
-            assert!(!labels[..index].contains(label));
-        }
-    }
-
-    #[test]
-    fn navigation_order_is_stable_and_contains_all_six_destinations() {
-        assert_eq!(CapriRoute::ALL.len(), 8);
-        for (index, route) in CapriRoute::ALL.iter().enumerate() {
-            assert_eq!(CapriRootView::route_index(*route), index);
-        }
-    }
-
-    #[test]
-    fn empty_loading_and_error_states_are_distinct() {
-        let states = [ViewState::Empty, ViewState::Loading, ViewState::Error];
-        for (index, state) in states.iter().enumerate() {
-            assert!(!state.title().is_empty());
-            assert!(!state.message().is_empty());
-            for other in &states[index + 1..] {
-                assert_ne!(state.title(), other.title());
-                assert_ne!(state.message(), other.message());
+    fn future_routes_are_assigned_to_a_mission() {
+        for route in AppRoute::ALL {
+            if route != AppRoute::Overview {
+                assert!(route.owner_mission().is_some());
             }
         }
     }
 
+    #[test]
+    fn navigation_item_indices_match_the_flat_scroll_content() {
+        let expected = [1, 2, 4, 6, 7, 8, 9, 11];
+        let mut indices = HashSet::new();
+
+        for (route, expected_index) in AppRoute::ALL.into_iter().zip(expected) {
+            assert_eq!(route.navigation_item_index(), expected_index);
+            assert!(indices.insert(route.navigation_item_index()));
+        }
+    }
+
+    #[test]
+    fn page_states_have_distinct_user_guidance() {
+        let empty = ViewState::Empty.copy();
+        let loading = ViewState::Loading.copy();
+        let error = ViewState::Error.copy();
+
+        assert_ne!(empty.0, loading.0);
+        assert_ne!(loading.0, error.0);
+        assert_ne!(empty.1, error.1);
+        assert!(!empty.2.is_empty());
+        assert!(!loading.2.is_empty());
+        assert!(!error.2.is_empty());
+    }
+
+    #[test]
     #[gpui::test]
     fn view_state_updates_render_empty_loading_and_error(cx: &mut TestAppContext) {
-        let (view, cx) = cx.add_window_view(|window, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), window, cx)
+        let (view, cx) = cx.add_window_view(|_, cx| {
+            CapriRootView::new(ApplicationRuntime::start(), cx)
         });
 
         for state in [ViewState::Empty, ViewState::Loading, ViewState::Error] {
             view.update_in(cx, |view, window, _app| {
-                view.route = CapriRoute::Conversations;
+                view.active_route = AppRoute::Conversations;
                 view.set_view_state(state);
                 window.refresh();
             });
@@ -647,11 +1047,11 @@ mod tests {
     }
 
     #[gpui::test]
-    fn accessibility_tree_exposes_stable_landmarks_and_selected_navigation(
+    fn accessibility_tree_exposes_shell_landmarks_and_selected_navigation(
         cx: &mut TestAppContext,
     ) {
-        let (_view, cx) = cx.add_window_view(|window, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), window, cx)
+        let (_view, cx) = cx.add_window_view(|_, cx| {
+            CapriRootView::new(ApplicationRuntime::start(), cx)
         });
 
         cx.simulate_accessibility_activation();
@@ -663,99 +1063,15 @@ mod tests {
             })
             .expect("GPUI should expose an accessibility tree");
 
-        // GPUI's debug JSON exposes AccessKit roles, labels, selected state,
-        // and GPUI element provenance. Author-provided accessibility_id values
-        // are applied to the native tree but are not serialized by this dump.
-        assert!(tree.contains("\"role\": \"Navigation\""));
-        assert!(tree.contains("\"role\": \"Main\""));
-        assert!(tree.contains("\"role\": \"Complementary\""));
-        assert!(tree.contains("\"label\": \"Navegação principal\""));
-        assert!(tree.contains("\"label\": \"Conteúdo principal\""));
-        assert!(tree.contains("\"label\": \"Contexto da tela\""));
-        assert!(tree.contains("\"label\": \"Início — selecionado\""));
-        assert!(tree.contains("\"selected\": true"));
-        assert!(tree.contains("\"keyboard_shortcut\": \"Enter Space\""));
-    }
-
-    #[gpui::test]
-    fn keyboard_navigation_visits_all_routes_and_activates_with_enter_or_space(
-        cx: &mut TestAppContext,
-    ) {
-        let (view, cx) = cx.add_window_view(|window, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), window, cx)
-        });
-        let window_handle = cx.window_handle();
-        let first_focus = view.read_with(cx, |view, _| view.navigation_focus[0].clone());
-        view.update_in(cx, |_, window, _| {
-            assert!(first_focus.is_focused(window));
-        });
-
-        cx.update(|_, cx| {
-            cx.bind_keys([
-                KeyBinding::new("tab", Tab, None),
-                KeyBinding::new("shift-tab", TabPrev, None),
-                KeyBinding::new("enter", ActivateFocusedRoute, None),
-                KeyBinding::new("space", ActivateFocusedRoute, None),
-            ]);
-        });
-
-        let forward_routes = [
-            (CapriRoute::Conversations, "enter"),
-            (CapriRoute::Providers, "space"),
-            (CapriRoute::Tools, "enter"),
-            (CapriRoute::Skills, "space"),
-            (CapriRoute::Agents, "enter"),
-            (CapriRoute::ComputerUse, "space"),
-            (CapriRoute::Operations, "enter"),
-        ];
-
-        for (route, activation_key) in forward_routes {
-            cx.dispatch_keystroke(window_handle, Keystroke::parse("tab").unwrap());
-            cx.run_until_parked();
-
-            let index = CapriRootView::route_index(route);
-            let expected_focus = view.read_with(cx, |view, _| view.navigation_focus[index].clone());
-            view.update_in(cx, |_, window, _| {
-                assert!(
-                    expected_focus.is_focused(window),
-                    "Tab should focus the {} navigation item",
-                    route.label()
-                );
-            });
-
-            cx.dispatch_keystroke(window_handle, Keystroke::parse(activation_key).unwrap());
-            cx.run_until_parked();
-            assert_eq!(
-                view.read_with(cx, |view, _| view.route),
-                route,
-                "keyboard activation should select {}",
-                route.label()
-            );
-        }
-
-        let reverse_routes = [
-            CapriRoute::ComputerUse,
-            CapriRoute::Agents,
-            CapriRoute::Skills,
-            CapriRoute::Tools,
-            CapriRoute::Providers,
-            CapriRoute::Conversations,
-            CapriRoute::Home,
-        ];
-        for route in reverse_routes {
-            cx.dispatch_keystroke(window_handle, Keystroke::parse("shift-tab").unwrap());
-            cx.run_until_parked();
-
-            let index = CapriRootView::route_index(route);
-            let expected_focus = view.read_with(cx, |view, _| view.navigation_focus[index].clone());
-            view.update_in(cx, |_, window, _| {
-                assert!(
-                    expected_focus.is_focused(window),
-                    "Shift+Tab should focus the {} navigation item",
-                    route.label()
-                );
-            });
-        }
+        assert!(tree.contains(r#""role": "Navigation""#));
+        assert!(tree.contains(r#""role": "Main""#));
+        assert!(tree.contains(r#""role": "Complementary""#));
+        assert!(tree.contains(r#""label": "Navegação principal""#));
+        assert!(tree.contains(r#""label": "Conteúdo principal""#));
+        assert!(tree.contains(r#""label": "Contexto da tela""#));
+        assert!(tree.contains(r#""label": "Visão geral — página atual""#));
+        assert!(tree.contains(r#""selected": true"#));
+        assert!(tree.contains(r#""keyboard_shortcut": "Enter Space""#));
     }
 
     fn assert_shell_regions_do_not_overlap(cx: &mut VisualTestContext) {
@@ -767,25 +1083,25 @@ mod tests {
             .expect("main content bounds should be recorded");
         let context = cx
             .debug_bounds("context-panel")
-            .expect("context panel bounds should be recorded");
+            .expect("context header bounds should be recorded");
 
         assert!(navigation.size.width > px(0.0));
         assert!(content.size.width > px(0.0));
-        assert!(context.size.width > px(0.0));
+        assert!(context.size.height > px(0.0));
         assert!(
             navigation.origin.x + navigation.size.width <= content.origin.x + px(1.0),
             "navigation overlaps main content"
         );
         assert!(
-            content.origin.x + content.size.width <= context.origin.x + px(1.0),
-            "main content overlaps context panel"
+            context.origin.y + context.size.height <= content.origin.y + px(1.0),
+            "context header overlaps main content"
         );
     }
 
     #[gpui::test]
     fn shell_layout_reflows_at_minimum_large_and_scaled_sizes(cx: &mut TestAppContext) {
-        let (_view, cx) = cx.add_window_view(|window, cx| {
-            CapriRootView::new(ApplicationRuntime::start(), window, cx)
+        let (_view, cx) = cx.add_window_view(|_, cx| {
+            CapriRootView::new(ApplicationRuntime::start(), cx)
         });
 
         cx.simulate_resize(size(
@@ -795,14 +1111,8 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, app| window.draw(app).clear(app));
         let minimum_bounds = cx.update(|window, _| window.bounds());
-        assert_eq!(
-            minimum_bounds.size.width,
-            px(design_tokens::WINDOW_MIN_WIDTH)
-        );
-        assert_eq!(
-            minimum_bounds.size.height,
-            px(design_tokens::WINDOW_MIN_HEIGHT)
-        );
+        assert_eq!(minimum_bounds.size.width, px(design_tokens::WINDOW_MIN_WIDTH));
+        assert_eq!(minimum_bounds.size.height, px(design_tokens::WINDOW_MIN_HEIGHT));
         assert_shell_regions_do_not_overlap(cx);
 
         cx.simulate_scale_factor_change(1.5);
@@ -822,5 +1132,92 @@ mod tests {
         assert_eq!(large_bounds.size.width, px(1440.0));
         assert_eq!(large_bounds.size.height, px(900.0));
         assert_shell_regions_do_not_overlap(cx);
+    }
+
+    #[test]
+    fn gpui_can_create_the_capri_shell_root_view() {
+        let mut app = TestApp::new();
+        let window = app.open_window(|_, cx| CapriRootView::new(ApplicationRuntime::start(), cx));
+
+        assert_eq!(window.read(|view, _| view.product_name()), "Capri");
+        assert_eq!(window.read(|view, _| view.product_version()), "0.1.0");
+    }
+
+    #[test]
+    fn keyboard_focus_traversal_does_not_activate_routes() {
+        let mut app = TestApp::new();
+        app.update(|cx| {
+            cx.bind_keys([
+                KeyBinding::new("tab", FocusNext, None),
+                KeyBinding::new("shift-tab", FocusPrevious, None),
+            ]);
+        });
+
+        let mut window = app.open_window(|window, cx| {
+            let view = CapriRootView::new(ApplicationRuntime::start(), cx);
+            window.focus(&view.navigation_focus[0], cx);
+            view
+        });
+
+        for expected_route in [
+            AppRoute::Conversations,
+            AppRoute::Providers,
+            AppRoute::Tools,
+            AppRoute::Skills,
+            AppRoute::Agents,
+            AppRoute::ComputerUse,
+            AppRoute::Operations,
+        ] {
+            window.simulate_keystrokes("tab");
+            let (focused_route, active_route) =
+                window.read(|view, _| (view.focused_route, view.active_route));
+            assert_eq!(focused_route, Some(expected_route));
+            assert_eq!(active_route, AppRoute::Overview);
+        }
+    }
+
+    #[test]
+    fn keyboard_navigation_moves_focus_and_activates_routes() {
+        let mut app = TestApp::new();
+        app.update(|cx| {
+            cx.bind_keys([
+                KeyBinding::new("tab", FocusNext, None),
+                KeyBinding::new("shift-tab", FocusPrevious, None),
+                KeyBinding::new("enter", ActivateFocusedRoute, None),
+                KeyBinding::new("space", ActivateFocusedRoute, None),
+            ]);
+        });
+
+        let mut window = app.open_window(|window, cx| {
+            let view = CapriRootView::new(ApplicationRuntime::start(), cx);
+            window.focus(&view.navigation_focus[0], cx);
+            view
+        });
+
+        for expected_route in [
+            AppRoute::Conversations,
+            AppRoute::Providers,
+            AppRoute::Tools,
+            AppRoute::Skills,
+            AppRoute::Agents,
+            AppRoute::ComputerUse,
+            AppRoute::Operations,
+        ] {
+            window.simulate_keystrokes("tab enter");
+            assert_eq!(window.read(|view, _| view.active_route), expected_route);
+        }
+
+        for expected_route in [
+            AppRoute::ComputerUse,
+            AppRoute::Agents,
+            AppRoute::Skills,
+            AppRoute::Tools,
+            AppRoute::Providers,
+            AppRoute::Conversations,
+            AppRoute::Overview,
+        ] {
+            window.simulate_keystrokes("shift-tab space");
+            assert_eq!(window.read(|view, _| view.active_route), expected_route);
+        }
     }
 }

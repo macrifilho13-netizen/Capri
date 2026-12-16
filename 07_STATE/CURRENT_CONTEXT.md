@@ -26,4 +26,4 @@ Runner gráfico Windows 11 Enterprise ARM64 com binário x64 emulado; Windows x6
 4. Confirmar CI pós-merge na main; só então encerrar #10 sem merge.
 
 
-**CI final:** a documentação de estado e evidências foi sincronizada neste HEAD; o workflow pull_request deste commit deve ser confirmado antes da integração.
+**CI final:** a documentação de estado e evidências foi sincronizada neste HEAD; o workflow pull_request do HEAD final deve ser confirmado antes da integração. As evidências AC-01/04/05 foram preservadas no tree final.

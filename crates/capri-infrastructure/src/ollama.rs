@@ -72,7 +72,7 @@ impl OllamaProviderAdapter {
             return Err(classify_http_status(status));
         }
 
-        let mut body = response.into_body();
+        let body = response.into_body();
         let mut bytes = Vec::new();
         body.take(MAX_RESPONSE_BYTES + 1)
             .read_to_end(&mut bytes)
@@ -118,7 +118,7 @@ impl OllamaProviderAdapter {
             return Err(classify_http_status(status));
         }
 
-        let mut body = response.into_body();
+        let body = response.into_body();
         let mut bytes = Vec::new();
         body.take(MAX_RESPONSE_BYTES + 1)
             .read_to_end(&mut bytes)

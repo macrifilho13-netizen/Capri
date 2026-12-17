@@ -14,7 +14,8 @@ use capri_application::{
 use gpui::prelude::*;
 use gpui::{
     App, Bounds, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, Role, ScrollHandle,
-    SharedString, TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, rgb, size,
+    SharedString, StatefulInteractiveElement, TitlebarOptions, Window, WindowBounds,
+    WindowOptions, div, px, rgb, size,
 };
 
 gpui::actions!(
@@ -1029,7 +1030,9 @@ impl CapriRootView {
         );
 
         let refresh = div()
+            .id("capri.providers.refresh")
             .role(Role::Button)
+            .focusable()
             .tab_stop(true)
             .aria_label("Atualizar catálogo de modelos instalados")
             .on_click(cx.listener(|view, _, _, cx| {
@@ -1044,7 +1047,9 @@ impl CapriRootView {
             .child("Atualizar catálogo");
 
         let activate = div()
+            .id("capri.providers.activate")
             .role(Role::Button)
+            .focusable()
             .tab_stop(true)
             .aria_label("Ativar o modelo selecionado para novas requisições")
             .on_click(cx.listener(|view, _, _, cx| {
@@ -1142,8 +1147,10 @@ impl CapriRootView {
         }
 
         let mut model_list = div().flex().flex_col().gap_2().w_full();
-        for (index, profile) in self.provider_models.iter().enumerate() {
+        for profile in self.provider_models.iter() {
             let model_id = profile.model_id().to_owned();
+            let stable_model_element_id =
+                SharedString::from(format!("capri.providers.model.{model_id}"));
             let selected = self.selected_model_id.as_ref() == Some(&model_id);
             let installed = profile.is_installed();
             let active = self
@@ -1179,8 +1186,10 @@ impl CapriRootView {
             };
 
             let mut row = div()
-                .accessibility_id(SharedString::from(format!("capri.providers.model.{index}")))
+                .id(stable_model_element_id.clone())
+                .accessibility_id(stable_model_element_id)
                 .role(Role::Button)
+                .focusable()
                 .tab_stop(true)
                 .aria_label(SharedString::from(format!("{} — {}", display_name, status)))
                 .px_4()

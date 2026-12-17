@@ -4,7 +4,7 @@ Este arquivo recebe melhorias descobertas fora da missão ativa. Não é autoriz
 
 | ID | Item | Origem | Valor | Risco/dependência | Prioridade | Estado |
 |---|---|---|---|---|---|---|
-| B-001 | Escolher provider/model nominal e capabilities da 1.0 | M0002 / PD-M0002-01 | Alto | API/custo/segredo/termos; M0007 | Must decision | OPEN — aguardando decisão |
+| B-001 | Implementar e validar o par inicial Ollama/Qwen3.5:2b e o catálogo/troca posterior de modelos | M0002 / PD-M0002-01 / DEC-013 | Alto | Compatibilidade do provider, capabilities por modelo e política de egress; M0007 | Must implementation | DECISÃO APROVADA; implementação e validação OPEN |
 | B-002 | Fixar wrapper/versão SQLite e decidir criptografia adicional, retenção, backup e exclusão | M0002 / PD-M0002-02; ADR-CAPRI-012 | Alto | privacidade/perda de dados; M0004/M0008 | Must decision | SQLite selecionado; wrapper/version pin em M0004; políticas de retenção/criptografia/backup aguardam decisão do responsável de produto |
 | B-003 | Escolher catálogo inicial de tools nativas e side effects | M0002 / PD-M0002-03 | Alto | permissões/risco; M0009 | Must decision | OPEN — catálogo pendente |
 | B-004 | Decidir execução de scripts em Skills | M0002 / PD-M0002-04 | Alto | sandbox/supply chain; M0010 | Must decision | OPEN — proposta restritiva aguardando aprovação |

@@ -1,43 +1,44 @@
 # PROMPT DE CONTINUIDADE — CAPRI / M0007 EM ANDAMENTO
 
 Repositório: https://github.com/macrifilho13-netizen/Capri  
-Main observada no kickoff: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`  
-Branch ativa: `mission/M0007-provider-lifecycle`  
+Branch ativa: mission/M0007-provider-lifecycle  
+PR da missão: #15 (Draft; não mesclar sem autorização e sem DoD).  
 M0007: **IN_PROGRESS** — 0/6 AC PASS, todos NOT_VERIFIED.  
 M0006: DONE, integrada.
 
+## Decisões aprovadas e pendências
+
+- DEC-013 aprovou **Ollama local + Qwen3.5:2b como primeiro par provider/model**.
+- Essa aprovação não fixa o Qwen como modelo único. A Capri deve enumerar modelos disponíveis no provider e permitir trocar o modelo ativo sem recompilar nem hardcode de ID.
+- Validar destino e capabilities antes de ativar; em caso de falha, preservar modelo anterior. A troca vale para novas requisições; requisições em curso preservam snapshot original.
+- Não baixar/instalar modelos implicitamente. Não há aprovação para providers remotos, endpoint LAN/custom ou egress cloud.
+- ADR-CAPRI-013: CREDENTIALW.Persist permanece OPEN. Não adotar default silencioso do wrapper.
+
 ## Regras obrigatórias
 
-1. Confirmar o HEAD atual de main/branch, PRs abertas e working tree disponível (ou NOT_VERIFIED) antes de editar.
-2. Ler AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md e todo o conjunto de entradas obrigatório na missão M0007.
-3. Executar uma missão por vez; trabalhar exclusivamente M0007.
+1. Confirmar HEAD atual de main/branch, PRs abertas e working tree disponível (ou NOT_VERIFIED) antes de editar.
+2. Ler AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md e todas as entradas obrigatórias na missão M0007.
+3. Executar exclusivamente M0007; não iniciar M0008.
 4. Não pedir, receber ou expor segredo no chat. Credenciais só entram por fluxo seguro da aplicação.
-5. Não declarar provider/model ou capability como suportado sem seleção, versão e teste.
+5. Não declarar provider/model ou capability como suportado sem versão, descoberta e testes.
 6. Não fazer merge, publicação ou operação sensível sem a aprovação exigida.
-
-## Estado conhecido
-
-- Branch criada a partir da main SHA `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
-- M0003 e M0005 são DONE; M0006 está DONE e integrada.
-- PR #12 foi observada OPEN no kickoff, mas pertence à correção da M0006 e não é a base da M0007.
-- Working tree local do usuário: NOT_VERIFIED.
-- Nenhum código executável foi alterado no kickoff.
-
-## Decisões pendentes obrigatórias
-
-- PD-M0002-01: escolha nominal do provider/model de entrada.
-- ADR-CAPRI-013: `CREDENTIALW.Persist` segue OPEN.
-- Pesquisa e recomendação estão em `07_STATE/EVIDENCE/M0007/PROVIDER_SELECTION_RESEARCH.md`: Ollama local + Qwen3.5:2b como opção inicial; `CRED_PERSIST_LOCAL_MACHINE` como proposta para segredos externos futuros. Nada disso foi aprovado ainda.
 
 ## Escopo/ACs M0007
 
-- AC-M0007-01: provider/model enumerado e versionado.
-- AC-M0007-02: configuração inválida não é salva/ativada.
+- AC-M0007-01: par inicial enumerado/versionado; adapter não é fixo a um modelo; troca validada para novas requisições sem redirecionar as em curso.
+- AC-M0007-02: config inválida não é salva/ativada; troca inválida mantém seleção anterior.
 - AC-M0007-03: segredo ausente de logs, export e config plaintext.
 - AC-M0007-04: erros comuns classificados e acionáveis.
 - AC-M0007-05: capabilities comprovadas por par/model/endpoint.
 - AC-M0007-06: contratos cobrem sucesso, erro, timeout e cancelamento quando suportado.
 
-## Primeiro passo
+## Próximos passos
 
-Obter aprovação do responsável para o par provider/model e para a política Credential Manager Persist. Em seguida, registrar DEC/ADR e iniciar implementação de tipos/ports no Application e adapters na Infrastructure, preservando quatro crates e UI sem I/O. Se a escolha não for aprovada, manter decisão OPEN e continuar apenas tarefas independentes e reversíveis.
+1. Resolver explicitamente CREDENTIALW.Persist em ADR-CAPRI-013.
+2. Revisar dependências Rust, licenças e APIs; não usar wrapper/default sem passar a persistência explicitamente.
+3. Definir DTOs/ports no Application e adapter Ollama na Infrastructure, mantendo direção de dependências e UI sem I/O.
+4. Implementar listagem de modelos disponíveis, configuração de perfil, seleção e troca com ativação atômica e snapshot por request.
+5. Criar testes fake/contratuais, negativos, timeout/cancelamento e integração real opt-in.
+6. Atualizar evidência por AC, relatório, estado, riscos, board, decisões e handoff.
+
+Nenhum AC passa apenas por decisão/documentação. Manter todos NOT_VERIFIED até evidência de implementação e validação.

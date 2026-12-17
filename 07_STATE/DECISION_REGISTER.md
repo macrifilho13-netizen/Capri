@@ -16,7 +16,7 @@ A fonte canônica de decisões aprovadas é 01_GOVERNANCE/DECISION_LOG.md. Propo
 | ADR-CAPRI-008 | Natureza do playbook | Somente Markdown, sem gerenciador executável | APPROVED | DECISION_LOG / DEC-008 |
 | ADR-CAPRI-009 | GitHub | Integração direta quando conectada/autorizada | APPROVED WITH ACCESS CHECK | DECISION_LOG / DEC-010 |
 | DEC-011 | Escopo AC-M0001-02 | Preservação do estado remoto; local permanece NOT_VERIFIED | APPROVED | DECISION_LOG / DEC-011 |
-| DEC-012 | Baseline de requisitos Capri 1.0 | Aprovar CAPRI-1.0-RB-0.1; decisões de implementação específicas permanecem rastreadas separadamente | APPROVED | DECISION_LOG / DEC-012 |
+| DEC-012 | Baseline de requisitos Capri 1.0 | Aprovar CAPRI-1.0-RB-0.1; decisões de implementação específicas permanecem rastreadas separadamente | APPROVED | DECISION_LOG / DEC-012 |\n| DEC-013 | Provider/model inicial e seleção substituível | Ollama local + Qwen3.5:2b como primeiro par; catálogo e troca posterior de modelos são requisitos, sem fixar Qwen no adapter | APPROVED | DECISION_LOG / DEC-013 |
 | ADR-CAPRI-010 | Modular monolith | Workspace de quatro crates no mesmo processo; Domain sem dependência interna; ports em Application | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-010-MODULAR-MONOLITH.md |
 | ADR-CAPRI-011 | Policy e efeitos externos | Policy central no Application Core e único Effect Dispatcher, com revalidação backend | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-011-CENTRAL-POLICY-DISPATCHER.md |
 | ADR-CAPRI-012 | Persistência | SQLite local; versão mínima 3.51.3; M0004 selecionou rusqlite 0.44.0 bundled / SQLite 3.55.0; lockfile app em M0005/M0008 | APPROVED | 03_ARCHITECTURE/ADRS/ADR-CAPRI-012-SQLITE-LOCAL.md |
@@ -29,6 +29,6 @@ A fonte canônica de decisões aprovadas é 01_GOVERNANCE/DECISION_LOG.md. Propo
 
 | ID | Tema | Estado | Responsável/next step |
 |---|---|---|---|
-| PD-M0002-01..13 | Providers, storage, tools, Skills, MCP/browser, Computer Use, voz/avatar, instalação/atualização, Windows, ARM64, export e telemetria | OPEN/PROPOSED; nenhuma convertida em aprovação | Usuário/produto; ver OPEN_PRODUCT_DECISIONS.md para responsável por decisão e missão de execução |
+| PD-M0002-01 | Provider/model da 1.0 | Par inicial Ollama + Qwen3.5:2b selecionado por DEC-013; implementação, catálogo de modelos e capabilities ainda precisam de verificação | M0007 |\n| PD-M0002-02..13 | Storage, tools, Skills, MCP/browser, Computer Use, voz/avatar, instalação/atualização, Windows, ARM64, export e telemetria | OPEN/PROPOSED | Ver OPEN_PRODUCT_DECISIONS.md |
 
-DEC-012 ratifica a baseline e seus limites. Os detalhes em aberto permanecem conforme OPEN_PRODUCT_DECISIONS.md; não são convertidos em decisões específicas de implementação sem registro próprio. A subdecisão técnica de CREDENTIALW.Persist é rastreada separadamente em ADR-CAPRI-013 e não altera a baseline de produto.
+DEC-012 ratifica a baseline e seus limites. DEC-013 seleciona o par inicial e torna a substituição posterior de modelo um requisito arquitetural, sem aprovar providers remotos nem download automático. Implementação e capabilities ainda precisam de evidência. A subdecisão técnica de CREDENTIALW.Persist é rastreada separadamente em ADR-CAPRI-013 e permanece OPEN.

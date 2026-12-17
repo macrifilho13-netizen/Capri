@@ -2,7 +2,7 @@
 
 **Fase:** P02  
 **Ordem:** 06  
-**Estado:** `IN_PROGRESS` — kickoff concluído; decisões nominais e de persistência em preparação.  
+**Estado:** `IN_PROGRESS` — kickoff concluído; par inicial aprovado por DEC-013; persistência do Credential Manager permanece em decisão.  
 **Dependências:** M0005 (`DONE`), M0003 (`DONE`); M0006 (`DONE`) confirmada como contexto de shell.  
 **Branch:** `mission/M0007-provider-lifecycle`.  
 **Base inicial da branch:** `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.  
@@ -10,11 +10,11 @@
 
 ## 1. Objetivo
 
-Permitir configurar provedores/modelos com credenciais protegidas e contratos estáveis.
+Permitir configurar provedores/modelos com credenciais protegidas e contratos estáveis, incluindo selecionar e trocar o modelo ativo sem acoplamento a um modelo nominal.
 
 ## 2. Resultado esperado
 
-Provider gateway com cadastro, validação, conectividade, erros e gerenciamento seguro de credenciais.
+Provider gateway com cadastro, validação, conectividade, erros, gerenciamento seguro de credenciais e catálogo/seleção/troca validada de modelos.
 
 ## 3. Por que esta missão existe
 
@@ -34,7 +34,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 ## 5. Tarefas detalhadas
 
-1. Definir primeiro conjunto explícito de providers/models da 1.0, após resolver PD-M0002-01 com o responsável de produto.
+1. Implementar e verificar o primeiro par aprovado (Ollama local + Qwen3.5:2b), sem codificar o ID do modelo no adapter; enumerar os modelos disponíveis e permitir trocar o modelo selecionado após validação.
 2. Implementar configuração tipada e validação antes de persistir.
 3. Integrar SecretStore Windows Credential Manager conforme ADR-CAPRI-013; resolver a subdecisão `CREDENTIALW.Persist` antes de fixar comportamento de gravação.
 4. Implementar provider adapter/gateway e capabilities efetivamente declaradas e verificadas.
@@ -67,10 +67,10 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 ## 8. Critérios de aceitação
 
-- [ ] **AC-M0007-01:** Provider/model suportado está enumerado e versionado.
+- [ ] **AC-M0007-01:** O par inicial está enumerado/versionado e o adapter não é fixado a um único modelo; a seleção de outro modelo disponível pode ser validada e ativada para novas requisições sem redirecionar requisições em andamento.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-01.md`.
   - Estado: `NOT_VERIFIED`.
-- [ ] **AC-M0007-02:** Configuração inválida não é salva/ativada silenciosamente.
+- [ ] **AC-M0007-02:** Configuração inválida não é salva/ativada silenciosamente; uma troca inválida não substitui o modelo ativo anterior.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-02.md`.
   - Estado: `NOT_VERIFIED`.
 - [ ] **AC-M0007-03:** Credencial não aparece em logs, export ou config texto puro.
@@ -100,7 +100,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 | ID | Risco | Impacto | Mitigação/evidência | Estado |
 |---|---|---|---|---|
-| M0007-R1 | Provider/model nominal ainda não aprovado (PD-M0002-01) | Pode resultar em integração que não atende expectativa/custo/privacidade | Comparar opções e obter decisão explícita antes de fixar suporte | OPEN |
+| M0007-R1 | Adapter ou fluxo de seleção pode ficar acoplado ao Qwen3.5:2b e impedir troca futura | O produto ficaria limitado ao primeiro modelo aprovado | Adapter genérico por provider; model ID como configuração; catálogo, validação e troca com preservação da seleção anterior; testes com pelo menos dois modelos de fixture quando viável | OPEN |
 | M0007-R2 | CREDENTIALW.Persist permanece OPEN | Persistência de segredo pode divergir da expectativa do usuário | Propor SESSION/LOCAL_MACHINE/ENTERPRISE com trade-offs; não codificar default sem aprovação | OPEN |
 | M0007-R3 | Endpoint não confiável ou egress fora do escopo selecionado | Exposição de contexto a host indevido | Loopback para provider local; HTTPS/origem verificados para remoto; sem endpoint custom permissivo | OPEN |
 | M0007-R4 | Capabilities, rate limit e cancelamento diferem por modelo/versão | Falsa promessa ou estado inconsistente | Descobrir/testar por provider/model/endpoint e registrar data; desconhecido = unsupported | OPEN |
@@ -118,7 +118,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 - Critérios aprovados: 0/6.
 - Critérios reprovados: 0.
 - Critérios não verificados: 6.
-- Gate imediato: decisão nominal PD-M0002-01 e subdecisão CREDENTIALW.Persist antes de fixar provider/model e política de escrita de segredos.
+- Decisão de produto: par inicial Ollama local + Qwen3.5:2b aprovado em DEC-013; catálogo e troca posterior de modelo são requisitos, mas ainda não implementados/validados.\n- Gate restante: decidir CREDENTIALW.Persist antes de fixar comportamento de gravação de segredos.
 - Estado: `IN_PROGRESS`.
 
 ## 12. Encerramento
@@ -131,4 +131,4 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 >
 > Você é o agente de desenvolvimento da Capri. Leia as entradas obrigatórias listadas nesta missão integralmente. Confirme o HEAD atual da `main`, PRs abertas, branch, SHA e working tree disponível (ou `NOT_VERIFIED`). Execute exclusivamente M0007.
 >
-> Primeiro, resolva PD-M0002-01 e CREDENTIALW.Persist com propostas claras e aprovação do responsável antes de fixar um provider/model nominal ou comportamento persistente de credenciais. Não peça nem grave segredo real no chat. Em seguida, implemente configuração tipada, SecretStore, provider adapter/gateway, capacidades verificadas, classificação de erros e testes de contrato. Siga limites da baseline, ADR-CAPRI-013, PROVIDER_CONTRACT e SECURITY_RULES. Não enviar dados para serviços externos sem aprovação específica. Não fazer merge/publicação sem autorização. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha o relatório e prepare handoff/prompt completo. Se bloqueado, mantenha critérios NOT_VERIFIED e registre a decisão exata necessária.
+> DEC-013 já aprovou Ollama local + Qwen3.5:2b como primeiro par, com requisito obrigatório de catálogo e troca posterior de modelo sem hardcode. Não tratar Qwen como modelo único. Resolver separadamente CREDENTIALW.Persist antes de fixar comportamento persistente de credenciais. Não peça nem grave segredo real no chat. Em seguida, implemente configuração tipada, SecretStore, provider adapter/gateway, capacidades verificadas, classificação de erros e testes de contrato, incluindo troca validada e snapshot de modelo por requisição. Siga limites da baseline, ADR-CAPRI-013, PROVIDER_CONTRACT e SECURITY_RULES. Não enviar dados para serviços externos sem aprovação específica. Não fazer merge/publicação sem autorização. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha o relatório e prepare handoff/prompt completo. Se bloqueado, mantenha critérios NOT_VERIFIED e registre a decisão exata necessária.

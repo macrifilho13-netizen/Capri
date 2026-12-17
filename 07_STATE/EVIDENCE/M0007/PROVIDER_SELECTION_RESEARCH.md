@@ -1,7 +1,7 @@
 # M0007 — Pesquisa preliminar de seleção de provider/model
 
 **Data de consulta:** 2026-12-17.  
-**Estado:** pesquisa técnica; nenhuma opção foi aprovada.  
+**Estado:** pesquisa técnica; Ollama local + Qwen3.5:2b aprovado como primeiro par por DEC-013 em 2026-12-17.  
 **Decisão de produto relacionada:** PD-M0002-01.
 
 ## Candidato local — Ollama + Qwen3.5:2b
@@ -43,6 +43,17 @@ Fonte oficial: https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wi
 
 Um wrapper Rust consultado, `windows-native-keyring-store 1.1.0`, declara suporte explícito aos três modos, mas seu default é ENTERPRISE e a documentação alerta sobre concorrência entre operações de um mesmo item. Não usar seu default. Fazer review de versão/licença/API, passar persistência explicitamente e serializar acesso por referência se essa dependência for aprovada. Fonte: https://docs.rs/windows-native-keyring-store/latest/windows_native_keyring_store/.
 
-## Recomendação ainda não aprovada
+## Decisão aprovada e implicações para a arquitetura
 
-Para a menor primeira integração local, a recomendação técnica preliminar é **Ollama + Qwen3.5:2b**, desde que o responsável confirme que deseja o provider local como par mínimo da 1.0. Separadamente, propor `CRED_PERSIST_LOCAL_MACHINE` para segredos externos futuros. Essas duas decisões continuam pendentes; este documento não as transforma em aprovação.
+DEC-013 registra a aprovação explícita do usuário para **Ollama local + Qwen3.5:2b como primeiro par provider/model da Capri 1.0**. A aprovação não fixa o Qwen como único modelo. A Capri deve:
+- enumerar modelos disponíveis no Ollama e permitir selecionar outro modelo instalado;
+- manter o adapter genérico, passando o model ID/tag como dado de perfil, sem ramificações específicas do Qwen;
+- validar configuração/disponibilidade/capabilities antes de ativar uma nova seleção;
+- preservar o modelo anteriormente ativo se a troca falhar;
+- aplicar a nova seleção às próximas requisições, mantendo as requisições em andamento vinculadas ao seu snapshot original;
+- não iniciar download/instalação de modelo implicitamente;
+- verificar capabilities por modelo/revisão/endpoint, sem inferir capacidades pelo nome.
+
+A aprovação atual não seleciona provider remoto, endpoint LAN/custom, política de egress cloud ou download automático. A política de persistência de credenciais continua pendente em ADR-CAPRI-013; a proposta LOCAL_MACHINE ainda não foi aprovada.
+
+A documentação de pesquisa não é evidência de integração funcional. O par só será declarado suportado após implementação e testes reais/contratuais definidos pelos ACs.

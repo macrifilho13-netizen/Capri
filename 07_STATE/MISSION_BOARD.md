@@ -1,9 +1,9 @@
 # Quadro de missões — Capri
 
 **Atualizado:** 2026-12-17  
-**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
+**Commit de integração do código M0006:** f1e99da59acdb3cb46e9afe0501bc54f61968aa8  
 **M0006:** DONE — 6/6 AC PASS, PR #11 integrada.  
-**Próxima missão ativa:** M0007 — IN_PROGRESS.
+**Missão ativa:** M0007 — IN_PROGRESS.
 
 | ID | Fase | Estado | Progresso | Dependência | Observação |
 |---|---|---|---:|---|---|
@@ -13,15 +13,16 @@
 | M0004 | P01 | DONE | 100% (6/6) | M0003 | PR #8 |
 | M0005 | P01 | DONE | 100% (6/6 PASS) | M0004 | PR #9 |
 | M0006 | P02 | DONE | 100% (6/6 AC PASS) | M0005 | PR #11 merged |
-| **M0007** | P02 | **IN_PROGRESS** | **0% AC PASS (6 NOT_VERIFIED)** | M0005, M0003 | Branch própria criada; decisões de provider/model e CredentialManager Persist abertas |
+| **M0007** | P02 | **IN_PROGRESS** | **0% AC PASS (6 NOT_VERIFIED)** | M0005, M0003 | DEC-013 aprova Ollama/Qwen3.5:2b como par inicial; catálogo/troca de modelos e Persist ainda pendentes |
 | M0008 | P02 | BLOCKED | 0% | M0006, M0007 | Aguarda M0007 |
 | M0009–M0019 | P03–P06 | BLOCKED | 0% | Conforme missão | Não iniciar |
 
-## Estado inicial da M0007
+## Estado da M0007
 
-- Branch: `mission/M0007-provider-lifecycle`.
-- Base: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
-- Kickoff/documentação de início em `07_STATE/EVIDENCE/M0007/START.md`.
-- Pesquisa de seleção em `07_STATE/EVIDENCE/M0007/PROVIDER_SELECTION_RESEARCH.md`.
+- Branch: mission/M0007-provider-lifecycle.
+- Base no kickoff: 0b805d71ac73e3bd6a1b22853a8bda08132be8f1.
+- PR #15: Draft, aberta; documentação de kickoff e decisão em andamento.
+- Par inicial aprovado em DEC-013: Ollama local + Qwen3.5:2b.
+- Requisito adicional explícito: permitir enumerar e trocar modelos disponíveis sem hardcode do Qwen; validar a troca, preservar seleção anterior se falhar e não redirecionar requisições em curso.
 - ACs: 0 PASS, 0 FAIL, 6 NOT_VERIFIED.
-- Decisões necessárias antes de fixar implementação: PD-M0002-01 e ADR-CAPRI-013 / CREDENTIALW.Persist.
+- Decisão pendente: ADR-CAPRI-013 / CREDENTIALW.Persist.

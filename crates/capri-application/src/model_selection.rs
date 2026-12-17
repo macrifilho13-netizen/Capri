@@ -498,7 +498,9 @@ mod tests {
         block_on(service.switch_model(&provider_id, &model_a)).unwrap();
         assert_eq!(
             block_on(service.switch_model(&provider_id, &model_b)),
-            Err(ModelSelectionError::Provider(ProviderOperationError::Timeout))
+            Err(ModelSelectionError::Provider(
+                ProviderOperationError::Timeout
+            ))
         );
         assert_eq!(
             service.snapshot_for_request().unwrap().profile().model_id(),

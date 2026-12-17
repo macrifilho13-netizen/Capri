@@ -13,10 +13,8 @@ use blocking::unblock;
 use futures::{future::BoxFuture, io::AsyncReadExt};
 use http_client::{AsyncBody, HttpClient, Request, RequestTimeout, Response, StatusCode};
 
-const OLLAMA_ADDRESS: SocketAddr = SocketAddr::new(
-    std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
-    11_434,
-);
+const OLLAMA_ADDRESS: SocketAddr =
+    SocketAddr::new(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), 11_434);
 const OLLAMA_HOST: &str = "127.0.0.1:11434";
 const MAX_REQUEST_BODY_BYTES: u64 = 1024 * 1024;
 const MAX_RESPONSE_BODY_BYTES: usize = 1024 * 1024;
@@ -113,7 +111,6 @@ fn validate_destination(method: &http::Method, uri: &http::Uri) -> io::Result<&'
         || uri.host() != Some("127.0.0.1")
         || uri.port_u16() != Some(11_434)
         || uri.query().is_some()
-       
     {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
@@ -184,10 +181,7 @@ fn perform_request(
     read_http_response(&mut reader)
 }
 
-fn read_limited_line<R: BufRead>(
-    reader: &mut R,
-    consumed: &mut usize,
-) -> io::Result<String> {
+fn read_limited_line<R: BufRead>(reader: &mut R, consumed: &mut usize) -> io::Result<String> {
     let mut bytes = Vec::with_capacity(128);
     loop {
         let available = reader.fill_buf()?;
@@ -398,7 +392,8 @@ mod tests {
 
     #[test]
     fn reads_content_length_response() {
-        let response = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}";
+        let response =
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}";
         let mut reader = BufReader::new(Cursor::new(response));
         let (status, body) = read_http_response(&mut reader).unwrap();
         assert_eq!(status, 200);

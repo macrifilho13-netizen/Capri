@@ -12,10 +12,7 @@ use capri_application::{
     model_selection::{ModelRequestSnapshot, ModelSelectionService},
 };
 use capri_domain::providers::{ModelAvailability, ModelId, ModelProfile, ProviderId};
-use capri_infrastructure::{
-    local_ollama_http_client::LocalOllamaHttpClient,
-    ollama::OllamaProviderAdapter,
-};
+use capri_infrastructure::{local_ollama_http_client::LocalOllamaHttpClient, ollama::OllamaProviderAdapter};
 use gpui::prelude::*;
 use gpui::{
     App, Bounds, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, Role, ScrollHandle,
@@ -508,9 +505,8 @@ impl CapriRootView {
 
     fn refresh_provider_models(&mut self, cx: &mut Context<Self>) {
         let Some(service) = self.provider_service.clone() else {
-            self.provider_error = Some(
-                "O serviço local de modelos não foi inicializado nesta execução.".to_owned(),
-            );
+            self.provider_error =
+                Some("O serviço local de modelos não foi inicializado nesta execução.".to_owned());
             cx.notify();
             return;
         };
@@ -525,9 +521,10 @@ impl CapriRootView {
                 view.provider_loading = false;
                 match result {
                     Ok(models) => {
-                        let selected_is_available = view.selected_model_id.as_ref().is_some_and(
-                            |selected| models.iter().any(|profile| profile.model_id() == selected),
-                        );
+                        let selected_is_available =
+                            view.selected_model_id.as_ref().is_some_and(|selected| {
+                                models.iter().any(|profile| profile.model_id() == selected)
+                            });
                         if !selected_is_available {
                             let active_id = view
                                 .active_model_snapshot
@@ -536,6 +533,15 @@ impl CapriRootView {
                             view.selected_model_id = active_id
                                 .filter(|active| {
                                     models.iter().any(|profile| profile.model_id() == active)
+                                })
+                                .or_else(|| {
+                                    models
+                                        .iter()
+                                        .find(|profile| {
+                                            profile.availability() == ModelAvailability::Installed
+                                                && profile.model_id().as_str() == "qwen3.5:2b"
+                                        })
+                                        .map(|profile| profile.model_id().clone())
                                 })
                                 .or_else(|| {
                                     models
@@ -564,9 +570,8 @@ impl CapriRootView {
 
     fn activate_selected_model(&mut self, cx: &mut Context<Self>) {
         let Some(service) = self.provider_service.clone() else {
-            self.provider_error = Some(
-                "O serviço local de modelos não foi inicializado nesta execução.".to_owned(),
-            );
+            self.provider_error =
+                Some("O serviço local de modelos não foi inicializado nesta execução.".to_owned());
             cx.notify();
             return;
         };
@@ -1180,15 +1185,10 @@ impl CapriRootView {
             };
 
             let mut row = div()
-                .accessibility_id(SharedString::from(format!(
-                    "capri.providers.model.{index}"
-                )))
+                .accessibility_id(SharedString::from(format!("capri.providers.model.{index}")))
                 .role(Role::Button)
                 .tab_stop(true)
-                .aria_label(SharedString::from(format!(
-                    "{} — {}",
-                    display_name, status
-                )))
+                .aria_label(SharedString::from(format!("{} — {}", display_name, status)))
                 .px_4()
                 .py_3()
                 .rounded_lg()
@@ -1483,8 +1483,7 @@ pub fn run() {
 
             cx.open_window(window_options, move |window, cx| {
                 cx.new(|cx| {
-                    let view =
-                        CapriRootView::new_with_provider(runtime, provider_service, cx);
+                    let view = CapriRootView::new_with_provider(runtime, provider_service, cx);
                     window.focus(&view.navigation_focus[0], cx);
                     view
                 })

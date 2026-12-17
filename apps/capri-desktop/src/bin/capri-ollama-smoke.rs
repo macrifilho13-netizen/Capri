@@ -12,10 +12,7 @@ use std::{
 
 use capri_application::model_selection::ModelSelectionService;
 use capri_domain::providers::{ModelId, ProviderId};
-use capri_infrastructure::{
-    local_ollama_http_client::LocalOllamaHttpClient,
-    ollama::OllamaProviderAdapter,
-};
+use capri_infrastructure::{local_ollama_http_client::LocalOllamaHttpClient, ollama::OllamaProviderAdapter};
 use futures::io::AsyncReadExt;
 use gpui::{App, QuitMode};
 use http_client::{AsyncBody, HttpClient, HttpRequestExt, Json, Method, RedirectPolicy, Request};

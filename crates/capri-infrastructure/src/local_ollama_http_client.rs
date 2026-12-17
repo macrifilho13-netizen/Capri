@@ -429,9 +429,9 @@ mod tests {
 
         let chat_method = http::Method::POST;
         let chat_path: http::Uri = "http://127.0.0.1:11434/api/chat".parse().unwrap();
-        assert_eq!(
+        assert!(matches!(
             validate_destination(&chat_method, &chat_path),
             Ok("/api/chat")
-        );
+        ));
     }
 }

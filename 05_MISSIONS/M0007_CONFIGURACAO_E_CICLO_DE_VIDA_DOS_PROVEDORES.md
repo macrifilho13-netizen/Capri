@@ -2,7 +2,7 @@
 
 **Fase:** P02  
 **Ordem:** 06  
-**Estado:** `IN_PROGRESS` — DEC-013 e DEC-014 aprovadas; implementação e validação do gateway/SecretStore ainda pendentes.  
+**Estado:** `IN_PROGRESS` — backend de seleção, adapter Ollama e SecretStore implementados na branch; validação live, configuração persistente e integração da UI ainda pendentes.  
 **Dependências:** M0005 (`DONE`), M0003 (`DONE`); M0006 (`DONE`) confirmada como contexto de shell.  
 **Branch:** `mission/M0007-provider-lifecycle`.  
 **Base inicial da branch:** `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.  
@@ -109,16 +109,21 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 - Data: 2026-12-17.
 - Repo: `macrifilho13-netizen/Capri`.
-- Estado remoto observado: `main` em `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` no início desta execução.
-- Branch da missão: `mission/M0007-provider-lifecycle`, criada desse SHA.
-- Working tree local do usuário: `NOT_VERIFIED`; a sessão utilizou GitHub API e não inspecionou um workspace local.
-- Trabalho realizado até o kickoff: recuperação de contexto; leitura das entradas obrigatórias; inspeção de manifests, contratos e dependências existentes; pesquisa preliminar de Ollama/Qwen e Credential Manager; proposta técnica registrada em `07_STATE/EVIDENCE/M0007/PROVIDER_SELECTION_RESEARCH.md`.
-- Código executável alterado: nenhum até o kickoff.
-- Validações de M0007: nenhuma; CI ainda não iniciada.
+- Main/base da PR #15: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
+- Branch: `mission/M0007-provider-lifecycle`.
+- PR #15: Draft, aberta, sem merge; integração apenas após DoD e autorização humana separada.
+- Working tree local do usuário: `NOT_VERIFIED`; esta execução usou a integração GitHub, sem acesso a um checkout local.
+- Código de backend adicionado na branch: tipos de provider/model/capabilities; `ModelSelectionService` com validação de disponibilidade, capabilities, preservação do modelo anterior e snapshots imutáveis; adapter Ollama loopback-only para catálogo e metadados; adapter Windows Credential Manager com persistência Local explícita, leitura de volta da metadata e limite de blob.
+- Probes adicionados: binário de integração Ollama, binário de credencial dummy e script para testar dois processos autenticados com tokens de logon novos do mesmo usuário.
+- Testes associados: seleção/troca/snapshot; catálogo e capabilities; classes de erro HTTP/transporte; redaction de `SecretValue` e `SecretReference`; round-trip/update/delete e metadata Local em Windows.
+- Limitações de entrega identificadas: ainda não existe fluxo de configuração tipada/persistente nem ligação das ações de Providers na UI; o probe não comprova logoff/login interativo, reinício do Windows ou isolamento entre usuários.
+- CI anterior: run #191 no SHA `e70e34b76a2923ca05be5c57e5b79c27087aac99` terminou com os dois jobs Windows em sucesso e forneceu cinco capturas do smoke gráfico; não testou Ollama live nem novo logon.
+- CI do HEAD `39b6f01b660d1468b3d19bbc472878781c05f681`: run #196 compilou com sucesso o binário do probe Ollama, mas o passo PowerShell terminou antes de iniciar o servidor porque invocava o subcomando de versão incorreto. O job de Ollama, portanto, não provou catálogo, troca ou inferência. Os jobs Windows x64 e Windows 11 permaneciam em execução no momento deste registro.
+- Correção preparada para a próxima revisão: remover a chamada incorreta de versão e não duplicar a inferência; o binário Rust é a fonte única do teste `/api/generate`. Testes adicionais de timeout, classificação e mensagens acionáveis também foram preparados.
+- Evidências individuais: `07_STATE/EVIDENCE/M0007/AC-M0007-01.md` a `AC-M0007-06.md`. Todas permanecem `NOT_VERIFIED` até CI no HEAD atualizado e revisão dos artefatos.
 - Critérios aprovados: 0/6.
 - Critérios reprovados: 0.
 - Critérios não verificados: 6.
-- Decisão de produto: par inicial Ollama local + Qwen3.5:2b aprovado em DEC-013; catálogo e troca posterior de modelo são requisitos, mas ainda não implementados/validados.\n- Gate restante: implementar e testar o SecretStore com CRED_PERSIST_LOCAL_MACHINE explícito; a escolha já está aprovada em DEC-014.
 - Estado: `IN_PROGRESS`.
 
 ## 12. Encerramento

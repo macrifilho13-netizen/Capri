@@ -13,11 +13,11 @@
 |---|---|
 | Shell | Oito áreas em quatro grupos; testes de catálogo e smoke visual aprovados |
 | Arquitetura | Fronteiras verificadas; GPUI somente em Desktop; unsafe_code proibido nas raízes de crate |
-| M0007 provider gateway | Não implementado; contrato M0003 atualizado para catálogo e troca de modelos |
-| Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; ainda não implementado/testado |
-| Troca posterior de modelo | Requisito explícito: enumerar, validar, selecionar e ativar sem recompilação; ainda não implementado/testado |
-| SecretStore | ADR-CAPRI-013 seleciona Windows Credential Manager Generic e CRED_PERSIST_LOCAL_MACHINE por DEC-014; implementação/testes pendentes |
-| Configuração persistente | Ainda não implementada |
+| M0007 provider gateway | Backend parcial implementado na PR #15: catálogo/troca de modelos, adapter Ollama loopback e SecretStore Windows; UI/configuração persistente e validação live pendentes |
+| Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; IDs são dados de perfil; probe live pendente após falha de bootstrap do script na run #196 |
+| Troca posterior de modelo | Backend implementado: catálogo dinâmico, validação de disponibilidade/capabilities, troca atômica e snapshot imutável; UI não conectada e probe live pendente |
+| SecretStore | Backend implementado com modificador Local explícito, confirmação de metadata, redaction e probes; novos logons/isolamento/Windows restart ainda sem prova |
+| Configuração persistente | Ainda não implementada; permanece gap de AC-M0007-02 e entregável da missão |
 | Windows 10 22H2 | Não executado para M0007 |
 | Windows 11 x64 nativo | Não comprovado para M0007 |
 
@@ -30,8 +30,9 @@
 
 ## Próxima execução M0007
 
-- Implementar e validar o SecretStore com CRED_PERSIST_LOCAL_MACHINE explícito conforme ADR-CAPRI-013.
-- Implementar o adapter Ollama genérico, sem hardcode do Qwen; model ID deve ser dado de perfil.
-- Implementar descoberta de modelos disponíveis, validação e troca segura para novas requisições.
-- Manter endpoints não aprovados deny-by-default, segredos fora de config/log/DB e capabilities não presumidas.
-- Não promover critérios para PASS sem código, teste e evidência real correspondentes.
+- Concluir a CI atualizada: Windows x64, Windows 11 GUI, Credential Manager entre tokens de logon e integração live Ollama (catálogo, metadata, troca e inferência).
+- Corrigir falhas encontradas na CI e inspecionar individualmente logs, screenshots e artefatos.
+- Implementar configuração tipada/persistente e conectar o serviço às ações de Providers na UI, sem aceitar endpoint remoto/custom não aprovado.
+- Expandir a validação de credenciais para isolamento entre usuários e cenários de reinício/logoff/login do ADR-CAPRI-013.
+- Manter endpoints não aprovados deny-by-default, segredos fora de config/log/export e capabilities não presumidas.
+- Não promover critérios para PASS sem código, teste, artefato e evidência revisados no HEAD final.

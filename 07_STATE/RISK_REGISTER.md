@@ -15,7 +15,7 @@
 | M0006-R1 | Compatibilidade fora do runner gráfico não comprovada | Média | Alto | Windows 11 ARM64/x64 emulado; Win10/x64 nativo pendentes | OPEN |
 | M0006-R2 | Evidência de foco não equivale a teclado físico | Média | Médio | Mensagens Win32 documentadas; validação física/assistiva futura | OPEN |
 | M0006-R3 | DPI físico limitado ao runner de 96 DPI | Média | Médio | Escala 1,5× simulada | OPEN |
-| M0007-R1 | Adapter ou seleção pode ficar acoplado ao Qwen3.5:2b e impedir troca futura | Média | Alto | DEC-013 aprovado; model ID como dado de perfil, catálogo dinâmico, validação e testes de troca; não codificar branch específica do Qwen | OPEN |
-| M0007-R2 | Persistência local selecionada pode não ser aplicada ou persistir incorretamente em todos os cenários Windows aprovados | Média | Alto | Definir explicitamente CRED_PERSIST_LOCAL_MACHINE; validar sessões, logoff/login, restart, outro usuário, perfil ausente e erros; falhar fechado | OPEN — implementação/testes pendentes |
+| M0007-R1 | Adapter ou seleção pode ficar acoplado ao Qwen3.5:2b e impedir troca futura | Média | Alto | Backend usa IDs como dados de perfil, catálogo dinâmico, validação e snapshots; probe live e ligação da UI ainda pendentes | MITIGATED — validação pendente |
+| M0007-R2 | Persistência local selecionada pode não ser aplicada ou persistir incorretamente em todos os cenários Windows aprovados | Média | Alto | Backend passa modificador Local em cada escrita e verifica metadata; probe entre tokens do mesmo SID e isolamento/restart ainda pendentes | MITIGATED — validação pendente |
 | M0007-R3 | Endpoint custom/local pode expor dados a host indevido | Média | Crítico | Loopback-only para adapter local; HTTPS/origin guard para remoto; custom deny-by-default | OPEN |
 | M0007-R4 | Capabilities/cancelamento/rate limits variam por modelo e versão | Alta | Alto | Discover/test por par endpoint/model/version; unknown = unsupported | OPEN |

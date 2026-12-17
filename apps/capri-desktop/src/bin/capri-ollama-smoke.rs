@@ -3,7 +3,10 @@
 use std::{
     env,
     process::ExitCode,
-    sync::{Arc, atomic::{AtomicI32, Ordering}},
+    sync::{
+        Arc,
+        atomic::{AtomicI32, Ordering},
+    },
     time::Duration,
 };
 
@@ -23,11 +26,17 @@ fn main() -> ExitCode {
     let raw_b = args.next().unwrap_or_else(|| "qwen3.5:0.8b".to_owned());
     let model_a = match ModelId::new(raw_a) {
         Ok(value) => value,
-        Err(_) => { eprintln!("FAIL: invalid first model id"); return ExitCode::FAILURE; }
+        Err(_) => {
+            eprintln!("FAIL: invalid first model id");
+            return ExitCode::FAILURE;
+        }
     };
     let model_b = match ModelId::new(raw_b) {
         Ok(value) => value,
-        Err(_) => { eprintln!("FAIL: invalid second model id"); return ExitCode::FAILURE; }
+        Err(_) => {
+            eprintln!("FAIL: invalid second model id");
+            return ExitCode::FAILURE;
+        }
     };
     let provider_id = ProviderId::new("ollama").expect("static provider id");
 
@@ -37,7 +46,8 @@ fn main() -> ExitCode {
         .with_quit_mode(QuitMode::Explicit)
         .run(move |cx: &mut App| {
             let client = cx.http_client();
-            let service = ModelSelectionService::new(OllamaProviderAdapter::new(Arc::clone(&client)));
+            let service =
+                ModelSelectionService::new(OllamaProviderAdapter::new(Arc::clone(&client)));
             cx.spawn(async move |cx| {
                 let result = run_smoke(&service, client, &provider_id, &model_a, &model_b).await;
                 if let Err(error) = result {
@@ -47,10 +57,15 @@ fn main() -> ExitCode {
                     println!("PASS: live Ollama adapter, model switch and inference");
                 }
                 cx.update(|app| app.quit());
-            }).detach();
+            })
+            .detach();
         });
 
-    if exit_code.load(Ordering::SeqCst) == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+    if exit_code.load(Ordering::SeqCst) == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
 }
 
 async fn run_smoke(
@@ -64,7 +79,9 @@ async fn run_smoke(
         return Err("GPUI HTTP client has a proxy; loopback request refused".into());
     }
 
-    let catalog = service.list_models(provider_id).await
+    let catalog = service
+        .list_models(provider_id)
+        .await
         .map_err(|error| format!("GET /api/tags failed: {error:?}"))?;
     for expected in [model_a, model_b] {
         if !catalog.iter().any(|profile| profile.model_id() == expected) {
@@ -73,25 +90,36 @@ async fn run_smoke(
     }
     println!("PASS: /api/tags listed {} installed models", catalog.len());
 
-    let first = service.switch_model(provider_id, model_a).await
+    let first = service
+        .switch_model(provider_id, model_a)
+        .await
         .map_err(|error| format!("first model selection failed: {error:?}"))?;
     if first.profile().model_id() != model_a {
         return Err("first model selection did not activate requested model".into());
     }
-    println!("PASS: /api/show validated capabilities for {}", model_a.as_str());
+    println!(
+        "PASS: /api/show validated capabilities for {}",
+        model_a.as_str()
+    );
 
-    let second = service.switch_model(provider_id, model_b).await
+    let second = service
+        .switch_model(provider_id, model_b)
+        .await
         .map_err(|error| format!("model switch failed: {error:?}"))?;
     if second.profile().model_id() != model_b {
         return Err("second model selection did not activate requested model".into());
     }
-    let active = service.snapshot_for_request()
+    let active = service
+        .snapshot_for_request()
         .map_err(|error| format!("active request snapshot failed: {error:?}"))?;
     if active.profile().model_id() != model_b || first.profile().model_id() != model_a {
         return Err("model switch broke active selection or in-flight request snapshot".into());
     }
-    println!("PASS: switched {} -> {}; prior request snapshot remains immutable",
-        model_a.as_str(), model_b.as_str());
+    println!(
+        "PASS: switched {} -> {}; prior request snapshot remains immutable",
+        model_a.as_str(),
+        model_b.as_str()
+    );
 
     verify_inference(&client, model_a.as_str()).await
 }
@@ -112,14 +140,23 @@ async fn verify_inference(client: &Arc<dyn HttpClient>, model: &str) -> Result<(
         .timeout(Duration::from_secs(300))
         .body(AsyncBody::from(Json(payload)))
         .map_err(|_| "could not build inference request".to_owned())?;
-    let response = client.send(request).await
+    let response = client
+        .send(request)
+        .await
         .map_err(|_| "real /api/generate request failed".to_owned())?;
     let status = response.status();
     if !status.is_success() {
-        return Err(format!("Ollama /api/generate returned HTTP {}", status.as_u16()));
+        return Err(format!(
+            "Ollama /api/generate returned HTTP {}",
+            status.as_u16()
+        ));
     }
     let mut bytes = Vec::new();
-    response.into_body().take(MAX_RESPONSE_BYTES + 1).read_to_end(&mut bytes).await
+    response
+        .into_body()
+        .take(MAX_RESPONSE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .await
         .map_err(|_| "could not read inference response".to_owned())?;
     if bytes.len() as u64 > MAX_RESPONSE_BYTES {
         return Err("inference response exceeded 1 MiB".into());
@@ -129,7 +166,10 @@ async fn verify_inference(client: &Arc<dyn HttpClient>, model: &str) -> Result<(
     if json.get("done").and_then(serde_json::Value::as_bool) != Some(true) {
         return Err("Ollama did not complete generation".into());
     }
-    let generated = json.get("response").and_then(serde_json::Value::as_str).unwrap_or_default();
+    let generated = json
+        .get("response")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
     if !generated.to_ascii_uppercase().contains("CAPRI_OLLAMA_OK") {
         return Err("real inference did not return the expected marker".into());
     }

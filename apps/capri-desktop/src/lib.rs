@@ -9,9 +9,7 @@ use std::sync::Arc;
 
 use capri_application::{
     ApplicationRuntime,
-    provider_presentation::{
-        ActiveProviderModel, ProviderModelOption, ProviderPresentationPort,
-    },
+    provider_presentation::{ActiveProviderModel, ProviderModelOption, ProviderPresentationPort},
 };
 use gpui::prelude::*;
 use gpui::{
@@ -537,16 +535,15 @@ impl CapriRootView {
                                     models
                                         .iter()
                                         .find(|profile| {
-                                            profile.is_installed() && profile.model_id() == "qwen3.5:2b"
+                                            profile.is_installed()
+                                                && profile.model_id() == "qwen3.5:2b"
                                         })
                                         .map(|profile| profile.model_id().to_owned())
                                 })
                                 .or_else(|| {
                                     models
                                         .iter()
-                                        .find(|profile| {
-                                            profile.is_installed()
-                                        })
+                                        .find(|profile| profile.is_installed())
                                         .map(|profile| profile.model_id().to_owned())
                                 });
                         }
@@ -1486,7 +1483,8 @@ fn run_inner(provider_service: Option<Arc<dyn ProviderPresentationPort>>) {
 
             cx.open_window(window_options, move |window, cx| {
                 cx.new(|cx| {
-                    let view = CapriRootView::new_with_provider(runtime, provider_service.clone(), cx);
+                    let view =
+                        CapriRootView::new_with_provider(runtime, provider_service.clone(), cx);
                     window.focus(&view.navigation_focus[0], cx);
                     view
                 })

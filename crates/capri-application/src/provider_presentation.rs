@@ -70,9 +70,7 @@ impl ActiveProviderModel {
 /// Contrato estreito consumido pelo shell para listar e ativar modelos.
 /// As mensagens retornadas já são sanitizadas pela camada de Application.
 pub trait ProviderPresentationPort: Send + Sync {
-    fn list_models<'a>(
-        &'a self,
-    ) -> ProviderFuture<'a, Result<Vec<ProviderModelOption>, String>>;
+    fn list_models<'a>(&'a self) -> ProviderFuture<'a, Result<Vec<ProviderModelOption>, String>>;
 
     fn activate_model<'a>(
         &'a self,
@@ -96,9 +94,7 @@ impl<P: ProviderModelPort> ProviderModelController<P> {
 }
 
 impl<P: ProviderModelPort> ProviderPresentationPort for ProviderModelController<P> {
-    fn list_models<'a>(
-        &'a self,
-    ) -> ProviderFuture<'a, Result<Vec<ProviderModelOption>, String>> {
+    fn list_models<'a>(&'a self) -> ProviderFuture<'a, Result<Vec<ProviderModelOption>, String>> {
         Box::pin(async move {
             let profiles = self
                 .selection

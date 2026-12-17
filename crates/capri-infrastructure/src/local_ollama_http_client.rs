@@ -45,7 +45,7 @@ impl HttpClient for LocalOllamaHttpClient {
     fn send(
         &self,
         request: Request<AsyncBody>,
-    ) -> BoxFuture<'static, http_client::Result<Response<AsyncBody>>> {
+    ) -> BoxFuture<'static, anyhow::Result<Response<AsyncBody>>> {
         Box::pin(async move {
             let (parts, body) = request.into_parts();
             let method = parts.method;

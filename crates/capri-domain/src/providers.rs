@@ -107,13 +107,12 @@ impl ModelProfile {
         if display_name.len() > 256 || display_name.chars().any(char::is_control) {
             return Err(ModelProfileError::InvalidIdentifier);
         }
-        if let Some(revision) = revision.as_deref() {
-            if revision.trim().is_empty()
+        if let Some(revision) = revision.as_deref()
+            && (revision.trim().is_empty()
                 || revision.len() > 256
-                || revision.chars().any(char::is_control)
-            {
-                return Err(ModelProfileError::InvalidRevision);
-            }
+                || revision.chars().any(char::is_control))
+        {
+            return Err(ModelProfileError::InvalidRevision);
         }
         Ok(Self {
             provider_id,

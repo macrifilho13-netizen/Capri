@@ -12,7 +12,9 @@ use capri_application::{
     model_selection::{ModelRequestSnapshot, ModelSelectionService},
 };
 use capri_domain::providers::{ModelAvailability, ModelId, ModelProfile, ProviderId};
-use capri_infrastructure::{local_ollama_http_client::LocalOllamaHttpClient, ollama::OllamaProviderAdapter};
+use capri_infrastructure::{
+    local_ollama_http_client::LocalOllamaHttpClient, ollama::OllamaProviderAdapter,
+};
 use gpui::prelude::*;
 use gpui::{
     App, Bounds, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, Role, ScrollHandle,

@@ -9,11 +9,9 @@ use std::sync::Arc;
 
 use capri_application::{
     ApplicationRuntime,
-    model_selection::{ModelRequestSnapshot, ModelSelectionService},
-};
-use capri_domain::providers::{ModelAvailability, ModelId, ModelProfile, ProviderId};
-use capri_infrastructure::{
-    local_ollama_http_client::LocalOllamaHttpClient, ollama::OllamaProviderAdapter,
+    provider_presentation::{
+        ActiveProviderModel, ProviderModelOption, ProviderPresentationPort,
+    },
 };
 use gpui::prelude::*;
 use gpui::{
@@ -434,10 +432,10 @@ impl ViewState {
 /// View raiz que mantém apenas o estado de navegação da apresentação.
 pub struct CapriRootView {
     runtime: ApplicationRuntime,
-    provider_service: Option<Arc<ModelSelectionService<OllamaProviderAdapter>>>,
-    provider_models: Vec<ModelProfile>,
-    selected_model_id: Option<ModelId>,
-    active_model_snapshot: Option<ModelRequestSnapshot>,
+    provider_service: Option<Arc<dyn ProviderPresentationPort>>,
+    provider_models: Vec<ProviderModelOption>,
+    selected_model_id: Option<String>,
+    active_model_snapshot: Option<ActiveProviderModel>,
     provider_loading: bool,
     provider_loaded: bool,
     provider_error: Option<String>,
@@ -478,11 +476,11 @@ impl CapriRootView {
 
     fn new_with_provider(
         runtime: ApplicationRuntime,
-        provider_service: Arc<ModelSelectionService<OllamaProviderAdapter>>,
+        provider_service: Option<Arc<dyn ProviderPresentationPort>>,
         cx: &mut Context<Self>,
     ) -> Self {
         let mut view = Self::new(runtime, cx);
-        view.provider_service = Some(provider_service);
+        view.provider_service = provider_service;
         view
     }
 
@@ -512,13 +510,12 @@ impl CapriRootView {
             cx.notify();
             return;
         };
-        let provider_id = ProviderId::new("ollama").expect("static Ollama provider id");
         self.provider_loading = true;
         self.provider_error = None;
         cx.notify();
 
         cx.spawn(async move |this, cx| {
-            let result = service.list_models(&provider_id).await;
+            let result = service.list_models().await;
             this.update(cx, |view, cx| {
                 view.provider_loading = false;
                 match result {
@@ -531,7 +528,7 @@ impl CapriRootView {
                             let active_id = view
                                 .active_model_snapshot
                                 .as_ref()
-                                .map(|snapshot| snapshot.profile().model_id().clone());
+                                .map(|snapshot| snapshot.model().model_id().to_owned());
                             view.selected_model_id = active_id
                                 .filter(|active| {
                                     models.iter().any(|profile| profile.model_id() == active)
@@ -540,18 +537,17 @@ impl CapriRootView {
                                     models
                                         .iter()
                                         .find(|profile| {
-                                            profile.availability() == ModelAvailability::Installed
-                                                && profile.model_id().as_str() == "qwen3.5:2b"
+                                            profile.is_installed() && profile.model_id() == "qwen3.5:2b"
                                         })
-                                        .map(|profile| profile.model_id().clone())
+                                        .map(|profile| profile.model_id().to_owned())
                                 })
                                 .or_else(|| {
                                     models
                                         .iter()
                                         .find(|profile| {
-                                            profile.availability() == ModelAvailability::Installed
+                                            profile.is_installed()
                                         })
-                                        .map(|profile| profile.model_id().clone())
+                                        .map(|profile| profile.model_id().to_owned())
                                 });
                         }
                         view.provider_models = models;
@@ -583,13 +579,12 @@ impl CapriRootView {
             cx.notify();
             return;
         };
-        let provider_id = ProviderId::new("ollama").expect("static Ollama provider id");
         self.provider_loading = true;
         self.provider_error = None;
         cx.notify();
 
         cx.spawn(async move |this, cx| {
-            let result = service.switch_model(&provider_id, &model_id).await;
+            let result = service.activate_model(&model_id).await;
             this.update(cx, |view, cx| {
                 view.provider_loading = false;
                 match result {
@@ -1095,13 +1090,13 @@ impl CapriRootView {
                         div()
                             .text_size(px(16.))
                             .text_color(rgb(design_tokens::TEXT_PRIMARY))
-                            .child(snapshot.profile().display_name().to_owned()),
+                            .child(snapshot.model().display_name().to_owned()),
                     )
                     .child(
                         div()
                             .text_size(px(12.))
                             .text_color(rgb(design_tokens::OVERVIEW_TEXT))
-                            .child(snapshot.profile().model_id().as_str().to_owned()),
+                            .child(snapshot.model().model_id().to_owned()),
                     )
                     .child(
                         div()
@@ -1151,15 +1146,15 @@ impl CapriRootView {
 
         let mut model_list = div().flex().flex_col().gap_2().w_full();
         for (index, profile) in self.provider_models.iter().enumerate() {
-            let model_id = profile.model_id().clone();
+            let model_id = profile.model_id().to_owned();
             let selected = self.selected_model_id.as_ref() == Some(&model_id);
-            let installed = profile.availability() == ModelAvailability::Installed;
+            let installed = profile.is_installed();
             let active = self
                 .active_model_snapshot
                 .as_ref()
-                .is_some_and(|snapshot| snapshot.profile().model_id() == &model_id);
+                .is_some_and(|snapshot| snapshot.model().model_id() == model_id.as_str());
             let display_name = profile.display_name().to_owned();
-            let model_tag = model_id.as_str().to_owned();
+            let model_tag = model_id.clone();
             let revision = profile
                 .revision()
                 .map(str::to_owned)
@@ -1460,15 +1455,21 @@ fn bind_shell_keys(cx: &mut App) {
 
 /// Inicializa o runtime e executa o ciclo de vida da aplicação GPUI.
 pub fn run() {
+    run_inner(None);
+}
+
+/// Inicia a apresentação com um contrato de provider fornecido pelo composition root.
+pub fn run_with_provider(provider: Arc<dyn ProviderPresentationPort>) {
+    run_inner(Some(provider));
+}
+
+fn run_inner(provider_service: Option<Arc<dyn ProviderPresentationPort>>) {
     gpui_platform::application()
         .with_quit_mode(QuitMode::LastWindowClosed)
-        .run(|cx: &mut App| {
+        .run(move |cx: &mut App| {
             bind_shell_keys(cx);
 
             let runtime = ApplicationRuntime::start();
-            let provider_service = Arc::new(ModelSelectionService::new(
-                OllamaProviderAdapter::new(Arc::new(LocalOllamaHttpClient::new())),
-            ));
             let initial_bounds = Bounds::centered(None, size(px(1200.0), px(800.0)), cx);
             let window_options = WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(initial_bounds)),
@@ -1485,7 +1486,7 @@ pub fn run() {
 
             cx.open_window(window_options, move |window, cx| {
                 cx.new(|cx| {
-                    let view = CapriRootView::new_with_provider(runtime, provider_service, cx);
+                    let view = CapriRootView::new_with_provider(runtime, provider_service.clone(), cx);
                     window.focus(&view.navigation_focus[0], cx);
                     view
                 })

@@ -150,7 +150,7 @@ async fn verify_chat(client: &Arc<dyn HttpClient>, model: &str) -> Result<(), St
     let response = client
         .send(request)
         .await
-         .map_err(|_| "real /api/chat request failed".to_owned())?;
+        .map_err(|_| "real /api/chat request failed".to_owned())?;
     let status = response.status();
     if !status.is_success() {
         return Err(format!(
@@ -173,9 +173,9 @@ async fn verify_chat(client: &Arc<dyn HttpClient>, model: &str) -> Result<(), St
     if json.get("done").and_then(serde_json::Value::as_bool) != Some(true) {
         return Err("Ollama did not complete generation".into());
     }
-    let message = json.get("message").ok_or_else(|| {
-        "Ollama chat response did not contain an assistant message".to_owned()
-    })?;
+    let message = json
+        .get("message")
+        .ok_or_else(|| "Ollama chat response did not contain an assistant message".to_owned())?;
     let content = message
         .get("content")
         .and_then(serde_json::Value::as_str)

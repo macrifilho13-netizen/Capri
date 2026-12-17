@@ -1,8 +1,9 @@
 # ADR-CAPRI-013 — Windows Credential Manager para credenciais de provider
 
-- Estado: APPROVED — escolha do SecretStore no âmbito técnico de M0003.
-- Subdecisão: CREDENTIALW.Persist permanece OPEN; este ADR não escolhe implicitamente o escopo de persistência.
-- Data: 2026-12-14; esclarecimento de revisão: 2026-12-15.
+- Estado: APPROVED — SecretStore e política CREDENTIALW.Persist selecionados.
+- Persistência aprovada: CRED_PERSIST_LOCAL_MACHINE (valor explícito; nunca usar default implícito de wrapper).
+- Data: 2026-12-14; revisões: 2026-12-15 e 2026-12-17.
+- Aprovadores: Engenharia Capri (SecretStore); usuário responsável pelo produto (Persist, DEC-014).
 - Responsáveis/aprovador: Engenharia Capri.
 - Missões relacionadas: M0003, M0004, M0007, M0017.
 
@@ -31,25 +32,27 @@ Adotar Windows Credential Manager Generic Credentials como SecretStore de refer�
 
 CredWriteW/CREDENTIALW documentam limite de CredentialBlob de 2.560 bytes. Secret acima desse limite ou falha de API resulta em erro explícito e fail-closed. É proibido fallback para plaintext, registry ou arquivo de configuração.
 
-## Subdecisão OPEN — campo Persist
+## Decisão aprovada — campo Persist
 
-A escolha do campo CREDENTIALW.Persist não foi feita nesta missão e deve ser resolvida antes da aceitação do adapter de credenciais. As alternativas oficiais relevantes incluem:
+Em 2026-12-17, o responsável pelo produto aprovou explicitamente **CRED_PERSIST_LOCAL_MACHINE** (DEC-014).
 
-- CRED_PERSIST_SESSION: limitada à sessão de logon atual.
-- CRED_PERSIST_LOCAL_MACHINE: disponível em sessões futuras do mesmo computador para o usuário correspondente.
-- CRED_PERSIST_ENTERPRISE: pode acompanhar o usuário em outros computadores quando o perfil/ambiente oferecer suporte a roaming.
+Comportamento selecionado, conforme a documentação oficial Microsoft:
+- A credencial fica disponível para sessões de logon subsequentes do mesmo usuário neste mesmo computador.
+- Não fica disponível para sessões desse usuário em outros computadores.
+- Não usar CRED_PERSIST_SESSION nem CRED_PERSIST_ENTERPRISE como substitutos automáticos.
+- O adaptador deve definir explicitamente CredentialW.Persist = CRED_PERSIST_LOCAL_MACHINE em cada escrita; não depender de default de wrapper.
+- Se a API ou política local não aceitar esse valor, a operação falha de forma explícita e fail-closed. Não reduzir silenciosamente para SESSION nem mudar para ENTERPRISE, e não persistir segredo em outro local.
 
-Não presumir que persistência enterprise/roaming esteja disponível ou seja desejável. A escolha deve considerar o modelo de perfil Windows suportado, expectativa de disponibilidade entre logons e superfície de exposição. A implementação não pode escolher silenciosamente um valor padrão que altere essa expectativa.
+**Validação obrigatória antes de considerar o SecretStore aceito:** testar create/read/update/delete; leitura na mesma sessão; após reinício do aplicativo; após logoff/login; após reinício do Windows; negar acesso a outro usuário; e comportamento em perfil ausente/resetado. Confirmar também o retorno de erro quando o armazenamento estiver indisponível ou a persistência selecionada não for suportada. Até esses testes, a decisão está APPROVED, mas sua implementação continua NOT_VERIFIED.
 
-M0004 deve auditar documentação/API e registrar as implicações de perfil/logon. M0007 deve propor a opção, obter aprovação técnica/produto aplicável antes de fixá-la e testar: leitura na mesma sessão, após reinício do aplicativo, após logoff/login, após reinício do Windows, sob outro usuário e em cenário de perfil ausente/resetado; validar também o comportamento roaming somente se CRED_PERSIST_ENTERPRISE for proposto. Resultado divergente deve falhar fechado e nunca provocar fallback de armazenamento.
-
+Fonte normativa: Microsoft Learn, estrutura CREDENTIALW, campo Persist: https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw.
 ## Consequências positivas
 
 Usa armazenamento do sistema por usuário e evita implementar vault criptográfico próprio para a 1.0.
 
 ## Consequências negativas/trade-offs
 
-Há limite de tamanho; o comportamento depende da sessão, da opção Persist selecionada e do perfil Windows. A disponibilidade entre logons não pode ser presumida enquanto Persist estiver OPEN. O teste deve cobrir create/read/update/delete, ausência, acesso negado e revogação. Não é garantia contra malware no contexto do próprio usuário.
+Há limite de tamanho e dependência do perfil Windows. A política aprovada mantém a credencial entre logons do mesmo usuário no mesmo computador, mas não oferece roaming. O teste deve cobrir create/read/update/delete, ausência, acesso negado, revogação e persistência na matriz definida acima. Isso não é garantia contra malware executado no contexto do próprio usuário.
 
 ## Segurança/privacidade/compatibilidade
 
@@ -57,7 +60,7 @@ Não logar credential blob, identificadores sensíveis ou conteúdo do header Au
 
 ## Plano de migração/rollback
 
-M0004 audita API, wrapper Windows e compatibilidade; M0007 implementa cadastro/teste/rotação/revogação após resolver Persist. Se CredMan não atender ao cenário validado, parar e abrir ADR/CR antes de alternativa.
+M0004 auditou API/wrapper/compatibilidade; M0007 implementa cadastro/teste/rotação/revogação usando o valor Persist aprovado. Se CredMan não atender ao cenário validado, parar e abrir ADR/CR antes de alternativa.
 
 ## Evidências e fontes
 
@@ -69,4 +72,4 @@ M0004 audita API, wrapper Windows e compatibilidade; M0007 implementa cadastro/t
 
 ## Revisão futura / gatilho
 
-Rever se provider exigir segredo maior que 2.560 bytes, se a matriz incluir outro SO, se o requisito de backup/migração de credenciais mudar ou quando for tomada a subdecisão sobre Persist.
+Rever se provider exigir segredo maior que 2.560 bytes, se a matriz incluir outro SO, se o requisito de backup/migração de credenciais mudar ou se novos requisitos exigirem persistência/roaming diferente.

@@ -13,7 +13,7 @@
 | M0004 | P01 | DONE | 100% (6/6) | M0003 | PR #8 |
 | M0005 | P01 | DONE | 100% (6/6 PASS) | M0004 | PR #9 |
 | M0006 | P02 | DONE | 100% (6/6 AC PASS) | M0005 | PR #11 merged |
-| **M0007** | P02 | **IN_PROGRESS** | **0% AC PASS (6 NOT_VERIFIED)** | M0005, M0003 | DEC-013 aprova Ollama/Qwen3.5:2b como par inicial; catálogo/troca de modelos e Persist ainda pendentes |
+| **M0007** | P02 | **IN_PROGRESS** | **0% AC PASS (6 NOT_VERIFIED)** | M0005, M0003 | DEC-013 e DEC-014 aprovadas; catálogo/troca, SecretStore e testes ainda pendentes |
 | M0008 | P02 | BLOCKED | 0% | M0006, M0007 | Aguarda M0007 |
 | M0009–M0019 | P03–P06 | BLOCKED | 0% | Conforme missão | Não iniciar |
 
@@ -25,4 +25,4 @@
 - Par inicial aprovado em DEC-013: Ollama local + Qwen3.5:2b.
 - Requisito adicional explícito: permitir enumerar e trocar modelos disponíveis sem hardcode do Qwen; validar a troca, preservar seleção anterior se falhar e não redirecionar requisições em curso.
 - ACs: 0 PASS, 0 FAIL, 6 NOT_VERIFIED.
-- Decisão pendente: ADR-CAPRI-013 / CREDENTIALW.Persist.
+- Persistência selecionada em DEC-014: CRED_PERSIST_LOCAL_MACHINE; falta implementar e testar os cenários do ADR-CAPRI-013.

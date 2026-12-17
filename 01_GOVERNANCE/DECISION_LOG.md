@@ -65,3 +65,16 @@ Registrar: ID, data, solicitante, contexto, opções, trade-offs, decisão, cons
 - **Consequências:** atualizar PROVIDER_CONTRACT.md, FR-003, PD-M0002-01, M0007 e evidências para tornar catálogo/seleção/troca requisitos verificáveis. Nenhum AC passa apenas por esta decisão; implementação e testes continuam necessários.
 - **Decisões ainda abertas:** CREDENTIALW.Persist em ADR-CAPRI-013 permanece sem escolha. A aprovação de DEC-013 não autoriza credenciais remotas nem altera política de persistência.
 - **Estado:** APPROVED.
+
+## DEC-014 — Persistência local de credenciais no Windows
+
+- **Data:** 2026-12-17 (America/Sao_Paulo).
+- **Solicitante/aprovação:** usuário responsável pelo produto; aprovação explícita recebida: “Aprovo.”, em resposta direta à proposta de CRED_PERSIST_LOCAL_MACHINE.
+- **Contexto:** ADR-CAPRI-013 já havia selecionado Windows Credential Manager Generic Credentials, mas deixava o campo CREDENTIALW.Persist em aberto.
+- **Decisão aprovada:** definir explicitamente CREDENTIALW.Persist = CRED_PERSIST_LOCAL_MACHINE para as credenciais que a Capri armazenar no Windows Credential Manager.
+- **Escopo documentado:** a credencial persiste para sessões de logon futuras do mesmo usuário no mesmo computador. Não fica disponível às sessões desse usuário em outros computadores. Não escolher SESSION ou ENTERPRISE como fallback.
+- **Requisitos de implementação:** passar o valor explicitamente em toda gravação, sem depender do default de wrapper; tratar falhas/políticas de armazenamento com erro acionável; fail-closed se a persistência solicitada não puder ser aplicada; nunca gravar segredo em arquivo, SQLite, log, export, clipboard ou prompt.
+- **Validação obrigatória:** create/read/update/delete, mesma sessão, reinício do app, logoff/login, reinício do Windows, isolamento de outro usuário, perfil ausente/resetado e erro de armazenamento/política. A aprovação desta política não significa que o adapter esteja implementado ou testado.
+- **Limites:** aplica-se ao Windows Credential Manager; não aprova providers remotos, não autoriza fornecer ou armazenar segredo em chat e não altera os limites de egress da DEC-013.
+- **Fonte técnica:** Microsoft Learn, CREDENTIALW.Persist: https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw.
+- **Estado:** APPROVED.

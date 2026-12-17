@@ -25,8 +25,8 @@
 
 ## Decisões ainda pendentes
 
-1. ADR-CAPRI-013: CREDENTIALW.Persist continua OPEN. Não aplicar default de biblioteca nem escolher SESSION/LOCAL_MACHINE/ENTERPRISE sem aprovação explícita.
-2. A integração real de Ollama/Qwen e a descoberta/seleção de outros modelos precisam ser implementadas e validadas no ambiente Windows/runner com serviço e modelos disponíveis.
+1. DEC-014 resolveu ADR-CAPRI-013: CREDENTIALW.Persist = CRED_PERSIST_LOCAL_MACHINE. A implementação e os testes continuam pendentes; não aplicar default de biblioteca nem fallback para SESSION/ENTERPRISE.
+2. A integração real de Ollama/Qwen, a descoberta/seleção de outros modelos e a integração SecretStore ainda precisam ser implementadas e validadas no ambiente Windows/runner.
 3. Capabilities continuam desconhecidas até consulta/teste do modelo exato; não inferir tool calling, structured output, visão ou cancelamento pelo nome.
 
 ## Limites observados
@@ -38,7 +38,7 @@
 
 ## Próximos passos
 
-1. Resolver CREDENTIALW.Persist.
+1. Implementar SecretStore com CRED_PERSIST_LOCAL_MACHINE explícito e executar a matriz de persistência/isolamento do ADR-CAPRI-013.
 2. Revisar dependências Rust e implementar contratos/configuração tipada e adapter Ollama desacoplado do model ID.
 3. Implementar catálogo/seleção/troca validada de modelos, com preservação do modelo ativo em falha e snapshot por requisição.
 4. Criar testes de contrato, negativos, timeout/cancelamento e integração real opt-in; atualizar evidências por AC.

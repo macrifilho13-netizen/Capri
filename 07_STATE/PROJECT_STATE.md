@@ -16,7 +16,7 @@
 | M0007 provider gateway | Não implementado; contrato M0003 atualizado para catálogo e troca de modelos |
 | Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; ainda não implementado/testado |
 | Troca posterior de modelo | Requisito explícito: enumerar, validar, selecionar e ativar sem recompilação; ainda não implementado/testado |
-| SecretStore | ADR-CAPRI-013 aprovado para Windows Credential Manager Generic; CREDENTIALW.Persist segue OPEN |
+| SecretStore | ADR-CAPRI-013 seleciona Windows Credential Manager Generic e CRED_PERSIST_LOCAL_MACHINE por DEC-014; implementação/testes pendentes |
 | Configuração persistente | Ainda não implementada |
 | Windows 10 22H2 | Não executado para M0007 |
 | Windows 11 x64 nativo | Não comprovado para M0007 |
@@ -30,7 +30,7 @@
 
 ## Próxima execução M0007
 
-- Resolver a subdecisão CREDENTIALW.Persist em ADR-CAPRI-013.
+- Implementar e validar o SecretStore com CRED_PERSIST_LOCAL_MACHINE explícito conforme ADR-CAPRI-013.
 - Implementar o adapter Ollama genérico, sem hardcode do Qwen; model ID deve ser dado de perfil.
 - Implementar descoberta de modelos disponíveis, validação e troca segura para novas requisições.
 - Manter endpoints não aprovados deny-by-default, segredos fora de config/log/DB e capabilities não presumidas.

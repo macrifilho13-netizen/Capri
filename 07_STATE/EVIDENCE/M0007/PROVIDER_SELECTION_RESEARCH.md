@@ -39,7 +39,7 @@ Microsoft documenta:
 
 Fonte oficial: https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw.
 
-**Proposta de engenharia:** avaliar `CRED_PERSIST_LOCAL_MACHINE` para uma aplicação desktop local de uso recorrente: não expira ao encerrar sessão, fica associada ao mesmo usuário/computador e não pretende roaming. Ainda requer aprovação do responsável antes de ser fixada. SESSION é mais restritiva/efêmera; ENTERPRISE amplia escopo potencialmente entre computadores e não deve ser escolhido automaticamente.
+**Decisão aprovada (DEC-014):** usar `CRED_PERSIST_LOCAL_MACHINE` explicitamente. Segundo a Microsoft, a credencial persiste nas sessões de logon subsequentes do mesmo usuário no mesmo computador, mas não fica visível às sessões desse usuário em outros computadores. SESSION é limitado à sessão atual; ENTERPRISE amplia o escopo e não foi selecionado. A implementação deve falhar fechada se o valor solicitado não puder ser aplicado e nunca usar default do wrapper.
 
 Um wrapper Rust consultado, `windows-native-keyring-store 1.1.0`, declara suporte explícito aos três modos, mas seu default é ENTERPRISE e a documentação alerta sobre concorrência entre operações de um mesmo item. Não usar seu default. Fazer review de versão/licença/API, passar persistência explicitamente e serializar acesso por referência se essa dependência for aprovada. Fonte: https://docs.rs/windows-native-keyring-store/latest/windows_native_keyring_store/.
 
@@ -54,6 +54,6 @@ DEC-013 registra a aprovação explícita do usuário para **Ollama local + Qwen
 - não iniciar download/instalação de modelo implicitamente;
 - verificar capabilities por modelo/revisão/endpoint, sem inferir capacidades pelo nome.
 
-A aprovação atual não seleciona provider remoto, endpoint LAN/custom, política de egress cloud ou download automático. A política de persistência de credenciais continua pendente em ADR-CAPRI-013; a proposta LOCAL_MACHINE ainda não foi aprovada.
+A aprovação atual não seleciona provider remoto, endpoint LAN/custom, política de egress cloud ou download automático. A política de persistência foi aprovada em DEC-014: `CRED_PERSIST_LOCAL_MACHINE`. A implementação e a matriz de testes ainda não foram concluídas.
 
 A documentação de pesquisa não é evidência de integração funcional. O par só será declarado suportado após implementação e testes reais/contratuais definidos pelos ACs.

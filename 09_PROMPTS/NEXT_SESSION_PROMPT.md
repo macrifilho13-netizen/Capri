@@ -12,7 +12,7 @@ M0006: DONE, integrada.
 - Essa aprovação não fixa o Qwen como modelo único. A Capri deve enumerar modelos disponíveis no provider e permitir trocar o modelo ativo sem recompilar nem hardcode de ID.
 - Validar destino e capabilities antes de ativar; em caso de falha, preservar modelo anterior. A troca vale para novas requisições; requisições em curso preservam snapshot original.
 - Não baixar/instalar modelos implicitamente. Não há aprovação para providers remotos, endpoint LAN/custom ou egress cloud.
-- ADR-CAPRI-013: CREDENTIALW.Persist permanece OPEN. Não adotar default silencioso do wrapper.
+- ADR-CAPRI-013 / DEC-014: CRED_PERSIST_LOCAL_MACHINE está aprovado; passar o valor explicitamente, sem default/fallback. Implementação e testes de persistência continuam pendentes.
 
 ## Regras obrigatórias
 
@@ -34,8 +34,8 @@ M0006: DONE, integrada.
 
 ## Próximos passos
 
-1. Resolver explicitamente CREDENTIALW.Persist em ADR-CAPRI-013.
-2. Revisar dependências Rust, licenças e APIs; não usar wrapper/default sem passar a persistência explicitamente.
+1. Implementar SecretStore e aplicar CRED_PERSIST_LOCAL_MACHINE em toda gravação, com testes de persistência e isolamento.
+2. Revisar dependências Rust, licenças e APIs; não usar wrapper/default sem passar explicitamente CRED_PERSIST_LOCAL_MACHINE.
 3. Definir DTOs/ports no Application e adapter Ollama na Infrastructure, mantendo direção de dependências e UI sem I/O.
 4. Implementar listagem de modelos disponíveis, configuração de perfil, seleção e troca com ativação atômica e snapshot por request.
 5. Criar testes fake/contratuais, negativos, timeout/cancelamento e integração real opt-in.

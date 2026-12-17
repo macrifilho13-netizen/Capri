@@ -4,6 +4,10 @@
 
 #![forbid(unsafe_code)]
 
+pub mod model_selection;
+pub mod provider_presentation;
+pub mod secret_store;
+
 use capri_domain::{CAPRI_IDENTITY, ProductIdentity};
 
 /// Estado mínimo inicializado pela camada de aplicação.

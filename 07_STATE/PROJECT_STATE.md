@@ -2,11 +2,10 @@
 
 **Atualizado:** 2026-12-17  
 **Fase:** P02 — configuração e ciclo de vida dos provedores.  
-**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.  
-**Registro documental de encerramento:** PR #13 integrada após a CI pós-merge.  
+**Commit de integração do código M0006:** f1e99da59acdb3cb46e9afe0501bc54f61968aa8.  
 **M0005:** DONE — 6/6 PASS, PR #9 integrada.  
-**M0006:** DONE — 6/6 critérios PASS, PR #11 integrada, PR #10 encerrada sem merge.  
-**M0007:** READY — próxima missão, ainda não iniciada.
+**M0006:** DONE — 6/6 critérios PASS, PR #11 integrada.  
+**M0007:** IN_PROGRESS — par inicial aprovado por DEC-013; 0/6 AC PASS, 6 NOT_VERIFIED.
 
 ## Estado técnico
 
@@ -14,25 +13,26 @@
 |---|---|
 | Shell | Oito áreas em quatro grupos; testes de catálogo e smoke visual aprovados |
 | Arquitetura | Fronteiras verificadas; GPUI somente em Desktop; unsafe_code proibido nas raízes de crate |
-| Estados | Empty/Loading/Error distintos; testes GPUI aprovados |
-| Teclado | Testes GPUI e smoke Tab/Enter por mensagens Win32; sem prova de teclado físico |
-| Resize | 1040×759 inicial; 811×592 menor; 1019×744 maior |
-| DPI/escala | 96 DPI físico; 1,5× simulado nos testes |
-| Contraste | Testes automatizados WCAG AA, limiar 4,5:1 |
-| Windows 11 | Smoke gráfico em Enterprise ARM64 com app x64 emulado |
-| Windows Server | CI pós-merge em Server 2022 Datacenter AMD64; workspace validado |
-| Windows 10 22H2 | Não executado |
-| Windows 11 x64 nativo | Não comprovado |
+| M0007 provider gateway | Backend parcial implementado na PR #15: catálogo/troca de modelos, adapter Ollama loopback e SecretStore Windows; UI/configuração persistente e validação live pendentes |
+| Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; IDs são dados de perfil; probe live pendente após falha de bootstrap do script na run #196 |
+| Troca posterior de modelo | Backend implementado: catálogo dinâmico, validação de disponibilidade/capabilities, troca atômica e snapshot imutável; UI não conectada e probe live pendente |
+| SecretStore | Backend implementado com modificador Local explícito, confirmação de metadata, redaction e probes; novos logons/isolamento/Windows restart ainda sem prova |
+| Configuração persistente | Ainda não implementada; permanece gap de AC-M0007-02 e entregável da missão |
+| Windows 10 22H2 | Não executado para M0007 |
+| Windows 11 x64 nativo | Não comprovado para M0007 |
 
-## CI e integração M0006
+## Estado Git observado
 
-- PR #11 merged: https://github.com/macrifilho13-netizen/Capri/pull/11.
-- Merge commit/main: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
-- Run #169 pré-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — SUCCESS nos dois jobs, incluindo GUI smoke e artefato de seis arquivos.
-- Run #170 pós-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — SUCCESS; job Windows x64 MSVC aprovado. O job gráfico foi pulado por ser evento push.
-- PR #10 fechada sem merge e marcada SUPERSEDED.
-- Evidências e limitações detalhadas em `07_STATE/EVIDENCE/M0006/CLOSEOUT.md`.
+- main no início da M0007: 0b805d71ac73e3bd6a1b22853a8bda08132be8f1.
+- Branch: mission/M0007-provider-lifecycle.
+- Working tree local do usuário: NOT_VERIFIED; não foi acessada nesta sessão.
+- PR #12 é uma PR antiga de correção M0006, direcionada à branch M0006; não é base nem parte da M0007 e não foi alterada.
 
-## Próxima execução
+## Próxima execução M0007
 
-M0007 — Configuração e ciclo de vida dos provedores — está READY, com dependências M0005 e M0003 satisfeitas. Antes de criar branch/alterar código, confirmar estado remoto, working tree acessível e ler entradas obrigatórias da missão, incluindo ADR-CAPRI-013 e decisões de produto pendentes em `OPEN_PRODUCT_DECISIONS.md`. Não presumir provider/model nem credenciais autorizadas.
+- Concluir a CI atualizada: Windows x64, Windows 11 GUI, Credential Manager entre tokens de logon e integração live Ollama (catálogo, metadata, troca e inferência).
+- Corrigir falhas encontradas na CI e inspecionar individualmente logs, screenshots e artefatos.
+- Implementar configuração tipada/persistente e conectar o serviço às ações de Providers na UI, sem aceitar endpoint remoto/custom não aprovado.
+- Expandir a validação de credenciais para isolamento entre usuários e cenários de reinício/logoff/login do ADR-CAPRI-013.
+- Manter endpoints não aprovados deny-by-default, segredos fora de config/log/export e capabilities não presumidas.
+- Não promover critérios para PASS sem código, teste, artefato e evidência revisados no HEAD final.

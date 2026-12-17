@@ -1,26 +1,44 @@
-# Contexto atual da Capri — próxima missão M0007
+# Contexto atual da Capri — M0007 em andamento
 
 **Atualizado:** 2026-12-17 (America/Sao_Paulo)  
-**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
-**M0006:** DONE — 6/6 AC PASS, PR #11 integrada.  
-**PR #11:** https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.  
-**PR #10:** https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, SUPERSEDED.  
-**PR #13:** documentação formal de fechamento integrada.
-**Próxima missão:** M0007 — Configuração e ciclo de vida dos provedores (`READY`).
+**Main observada no kickoff:** 0b805d71ac73e3bd6a1b22853a8bda08132be8f1.  
+**Missão ativa:** M0007 — Configuração e ciclo de vida dos provedores.  
+**Branch:** mission/M0007-provider-lifecycle.  
+**M0006:** DONE — 6/6 AC PASS e integrada.  
+**M0007:** IN_PROGRESS; 0/6 AC PASS; 6 NOT_VERIFIED.
 
-## Fechamento M0006
+## Decisão aprovada pelo usuário
 
-- Merge commit e HEAD da main: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
-- Run #169 pré-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — SUCCESS nos jobs Windows x64 MSVC e Windows 11 Enterprise desktop; smoke gráfico completo.
-- Artefato #169: `capri-windows11-desktop-50055526644`, cinco PNGs e métricas, baixados e inspecionados. SHA-256: `693eece58866514884c441cb1ade8ae855e1c022af7f33469c9152a106a4ec57`.
-- Run #170 pós-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — SUCCESS no Windows x64 MSVC, mesmo merge commit. Job gráfico SKIPPED por filtro de evento push; GUI foi coberta pelo #169 na mesma árvore de código.
-- Capturas/métricas: bounds 1040×759 inicial, 811×592 menor, 1019×744 maior; DPI 96→96; foco e rota ativa em Painel operacional; Enter ativou a rota.
-- Limites: runner gráfico Windows 11 Enterprise ARM64 com binário x64 emulado; DPI físico só 96; `ForegroundActivationGranted=False`; mensagens Win32 não são teclado físico nem auditoria completa de leitor de tela.
+- DEC-013, 2026-12-17: **Ollama local + Qwen3.5:2b** é o primeiro par provider/model a implementar e validar.
+- O Qwen não é o único modelo permitido nem um identificador fixo no código. Capri deve enumerar modelos disponíveis, permitir selecionar/trocar o modelo ativo após validar o destino e manter o adapter independente do model ID.
+- A troca é aplicada somente a novas requisições. Requisições em curso mantêm seu snapshot de provider/model/configuração. Se a validação ou ativação falhar, a seleção anterior permanece ativa.
+- Não baixar/instalar modelos automaticamente. Não há aprovação para provider remoto, endpoint LAN/custom ou envio de conteúdo a cloud.
+- Evidência da aprovação e escopo: 07_STATE/EVIDENCE/M0007/USER_DECISION_2026-12-17.md.
 
-## Estado das missões
+## Trabalho inicial executado
 
-M0001–M0006 DONE. M0007 READY e é a próxima missão única pela ordem. M0008 permanece BLOCKED até M0007. Consultar o quadro mestre em `07_STATE/MISSION_BOARD.md`.
+- Confirmado HEAD remoto da main e PRs abertas no kickoff; PR #15 Draft criada para M0007.
+- M0005 e M0003 verificadas como dependências DONE; M0006 DONE.
+- Lidos os documentos obrigatórios de governança, baseline, arquitetura, ADRs, roadmap, missão M0007, estado e evidências das dependências.
+- Inspecionados os quatro manifests Cargo, o esqueleto das crates, Cargo.lock e contrato M0003.
+- Pesquisa de Ollama/Qwen e Windows Credential Manager registrada em 07_STATE/EVIDENCE/M0007/PROVIDER_SELECTION_RESEARCH.md.
 
-## Próximo passo
+## Decisões ainda pendentes
 
-Iniciar exclusivamente M0007 em branch própria após confirmar `main`, working tree e todos os documentos de entrada. Examinar `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`, `03_ARCHITECTURE/ADRS/ADR-CAPRI-013-WINDOWS-CREDENTIAL-MANAGER.md` e requisitos de segurança antes de selecionar providers/models ou tocar em segredos. Não implementar decisões de produto sem aprovação/registro.
+1. DEC-014 resolveu ADR-CAPRI-013: CREDENTIALW.Persist = CRED_PERSIST_LOCAL_MACHINE. A implementação e os testes continuam pendentes; não aplicar default de biblioteca nem fallback para SESSION/ENTERPRISE.
+2. A integração real de Ollama/Qwen, a descoberta/seleção de outros modelos e a integração SecretStore ainda precisam ser implementadas e validadas no ambiente Windows/runner.
+3. Capabilities continuam desconhecidas até consulta/teste do modelo exato; não inferir tool calling, structured output, visão ou cancelamento pelo nome.
+
+## Limites observados
+
+- Working tree local do usuário: NOT_VERIFIED; esta sessão usou a integração GitHub/API e não inspecionou checkout local.
+- PR #12, antiga correção M0006, permanece intocada e não é base da M0007.
+- Nenhum código executável foi alterado nesta atualização documental; nenhuma credencial/segredo foi solicitado ou manipulado.
+- M0007 permanece 0/6 AC PASS; decisão de produto não equivale a evidência funcional.
+
+## Próximos passos
+
+1. Implementar SecretStore com CRED_PERSIST_LOCAL_MACHINE explícito e executar a matriz de persistência/isolamento do ADR-CAPRI-013.
+2. Revisar dependências Rust e implementar contratos/configuração tipada e adapter Ollama desacoplado do model ID.
+3. Implementar catálogo/seleção/troca validada de modelos, com preservação do modelo ativo em falha e snapshot por requisição.
+4. Criar testes de contrato, negativos, timeout/cancelamento e integração real opt-in; atualizar evidências por AC.

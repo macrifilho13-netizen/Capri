@@ -21,7 +21,9 @@ Normalizar o ciclo de chamada sem fingir que providers oferecem capabilities igu
 - complete(request, deadline, cancellation) → Completion
 - stream(request, deadline, cancellation) → stream de eventos tipados, quando suportado
 - cancel(request_id) → CancelOutcome, quando suportado
-- health/check connection → resultado sem registrar conteúdo ou credencial\n- list_models(profile)/discovery do catálogo, quando suportado, com IDs técnicos e estado instalado/disponível; se o provider não oferecer enumeração, declarar essa limitação e usar apenas perfis explicitamente configurados
+- health/check connection → resultado sem registrar conteúdo ou credencial
+- list_models(profile) → catálogo com IDs técnicos e estado instalado/disponível
+- discover_capabilities(profile) → capabilities verificadas, datadas e vinculadas à revisão exata do modelo
 
 Não tornar embeddings, image generation, audio, multimodal, tool-calling ou structured output implícitos.
 
@@ -39,6 +41,16 @@ CapabilitySet deve registrar, por provider/model/endpoint e data da verificaçã
 - formatos e roles aceitos.
 
 Capability desconhecida é unsupported até prova. Nunca inferir apenas pelo nome do modelo.
+
+## Caso de uso de seleção
+
+A descoberta do catálogo e das capabilities é assíncrona e deve ocorrer fora da thread de renderização. A aplicação reserva um ticket por tentativa de troca; somente a tentativa mais recente pode confirmar a seleção. A atualização do estado ativo ocorre em uma única etapa após:
+1. encontrar o ID exato no catálogo do provider selecionado;
+2. confirmar disponibilidade instalada;
+3. obter capabilities vinculadas ao provider, modelo e revisão exatos;
+4. confirmar que text generation é suportada e verificada.
+
+Qualquer falha mantém a seleção ativa anterior. Cada nova requisição obtém um snapshot imutável da seleção ativa. Trocas subsequentes não modificam snapshots já emitidos. Capabilities opcionais desconhecidas permanecem Unknown/unsupported.
 
 ## Request/response
 

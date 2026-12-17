@@ -1,0 +1,417 @@
+//! Caso de uso de catálogo e seleção substituível de modelos.
+//!
+//! A descoberta e validação do provider são assíncronas. O estado ativo só é
+//! trocado depois que o modelo e suas capabilities foram validados. Cada
+//! requisição recebe um snapshot imutável da seleção vigente.
+
+use std::{
+    future::Future,
+    pin::Pin,
+    sync::Mutex,
+};
+
+use capri_domain::providers::{
+    CapabilityStatus, ModelAvailability, ModelCapabilities, ModelId, ModelProfile, ProviderId,
+};
+
+pub type ProviderFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+
+/// Falhas normalizadas do adapter do provider.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProviderOperationError {
+    Authentication,
+    Authorization,
+    RateLimited,
+    Network,
+    Timeout,
+    Provider,
+    Validation,
+    Cancelled,
+    Internal,
+}
+
+/// Port assíncrono consumido pelo caso de uso e implementado na Infrastructure.
+pub trait ProviderModelPort: Send + Sync {
+    fn list_models<'a>(
+        &'a self,
+        provider_id: &'a ProviderId,
+    ) -> ProviderFuture<'a, Result<Vec<ModelProfile>, ProviderOperationError>>;
+
+    fn discover_capabilities<'a>(
+        &'a self,
+        profile: &'a ModelProfile,
+    ) -> ProviderFuture<'a, Result<ModelCapabilities, ProviderOperationError>>;
+}
+
+/// Snapshot imutável atribuído a uma nova geração/requisição.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelRequestSnapshot {
+    profile: ModelProfile,
+    capabilities: ModelCapabilities,
+    selection_generation: u64,
+}
+
+impl ModelRequestSnapshot {
+    pub fn profile(&self) -> &ModelProfile {
+        &self.profile
+    }
+
+    pub fn capabilities(&self) -> &ModelCapabilities {
+        &self.capabilities
+    }
+
+    pub fn selection_generation(&self) -> u64 {
+        self.selection_generation
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ModelSelectionError {
+    Provider(ProviderOperationError),
+    ForeignProviderInCatalog,
+    ModelNotFound(ModelId),
+    ModelNotInstalled(ModelId),
+    CapabilityProfileMismatch,
+    CapabilitiesNotVerified,
+    TextGenerationUnsupported(CapabilityStatus),
+    SupersededByNewerSelection,
+    NoActiveModel,
+    StateUnavailable,
+    RequestSequenceExhausted,
+    GenerationExhausted,
+}
+
+#[derive(Default)]
+struct SelectionState {
+    latest_request: u64,
+    generation: u64,
+    active: Option<ModelRequestSnapshot>,
+}
+
+/// Gerencia a seleção ativa sem permitir que uma troca incompleta substitua o
+/// modelo atual. A última solicitação iniciada vence; respostas atrasadas de
+/// solicitações anteriores não podem sobrescrever uma seleção mais recente.
+pub struct ModelSelectionService<P> {
+    provider: P,
+    state: Mutex<SelectionState>,
+}
+
+impl<P: ProviderModelPort> ModelSelectionService<P> {
+    pub fn new(provider: P) -> Self {
+        Self {
+            provider,
+            state: Mutex::new(SelectionState::default()),
+        }
+    }
+
+    pub async fn list_models(
+        &self,
+        provider_id: &ProviderId,
+    ) -> Result<Vec<ModelProfile>, ModelSelectionError> {
+        let models = self
+            .provider
+            .list_models(provider_id)
+            .await
+            .map_err(ModelSelectionError::Provider)?;
+
+        if models
+            .iter()
+            .any(|profile| profile.provider_id() != provider_id)
+        {
+            return Err(ModelSelectionError::ForeignProviderInCatalog);
+        }
+
+        Ok(models)
+    }
+
+    pub async fn switch_model(
+        &self,
+        provider_id: &ProviderId,
+        model_id: &ModelId,
+    ) -> Result<ModelRequestSnapshot, ModelSelectionError> {
+        // Reserve a ticket before I/O. A newer request supersedes this one even
+        // when the older provider operation happens to finish later.
+        let ticket = {
+            let mut state = self
+                .state
+                .lock()
+                .map_err(|_| ModelSelectionError::StateUnavailable)?;
+            state.latest_request = state
+                .latest_request
+                .checked_add(1)
+                .ok_or(ModelSelectionError::RequestSequenceExhausted)?;
+            state.latest_request
+        };
+
+        let profile = self
+            .list_models(provider_id)
+            .await?
+            .into_iter()
+            .find(|profile| profile.model_id() == model_id)
+            .ok_or_else(|| ModelSelectionError::ModelNotFound(model_id.clone()))?;
+
+        if profile.availability() != ModelAvailability::Installed {
+            return Err(ModelSelectionError::ModelNotInstalled(model_id.clone()));
+        }
+
+        let capabilities = self
+            .provider
+            .discover_capabilities(&profile)
+            .await
+            .map_err(ModelSelectionError::Provider)?;
+
+        if !capabilities.matches_profile(&profile) {
+            return Err(ModelSelectionError::CapabilityProfileMismatch);
+        }
+        if !capabilities.is_verified() {
+            return Err(ModelSelectionError::CapabilitiesNotVerified);
+        }
+        if capabilities.text_generation() != CapabilityStatus::Supported {
+            return Err(ModelSelectionError::TextGenerationUnsupported(
+                capabilities.text_generation(),
+            ));
+        }
+
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| ModelSelectionError::StateUnavailable)?;
+        if state.latest_request != ticket {
+            return Err(ModelSelectionError::SupersededByNewerSelection);
+        }
+
+        state.generation = state
+            .generation
+            .checked_add(1)
+            .ok_or(ModelSelectionError::GenerationExhausted)?;
+        let snapshot = ModelRequestSnapshot {
+            profile,
+            capabilities,
+            selection_generation: state.generation,
+        };
+        state.active = Some(snapshot.clone());
+
+        Ok(snapshot)
+    }
+
+    /// Captura o modelo efetivo para uma nova requisição.
+    pub fn snapshot_for_request(&self) -> Result<ModelRequestSnapshot, ModelSelectionError> {
+        let state = self
+            .state
+            .lock()
+            .map_err(|_| ModelSelectionError::StateUnavailable)?;
+        state
+            .active
+            .clone()
+            .ok_or(ModelSelectionError::NoActiveModel)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use capri_domain::providers::{CapabilityStatus, ModelAvailability, ModelProfile, ProviderId};
+    use std::{
+        future::Future,
+        sync::Arc,
+        task::{Context, Poll, Wake, Waker},
+    };
+
+    struct FakeProvider {
+        models: Vec<ModelProfile>,
+        capabilities: Vec<ModelCapabilities>,
+    }
+
+    impl ProviderModelPort for FakeProvider {
+        fn list_models<'a>(
+            &'a self,
+            provider_id: &'a ProviderId,
+        ) -> ProviderFuture<'a, Result<Vec<ModelProfile>, ProviderOperationError>> {
+            Box::pin(async move {
+                Ok(self
+                    .models
+                    .iter()
+                    .filter(|profile| profile.provider_id() == provider_id)
+                    .cloned()
+                    .collect())
+            })
+        }
+
+        fn discover_capabilities<'a>(
+            &'a self,
+            profile: &'a ModelProfile,
+        ) -> ProviderFuture<'a, Result<ModelCapabilities, ProviderOperationError>> {
+            Box::pin(async move {
+                self.capabilities
+                    .iter()
+                    .find(|capabilities| capabilities.matches_profile(profile))
+                    .cloned()
+                    .ok_or(ProviderOperationError::Provider)
+            })
+        }
+    }
+
+    struct NoopWake;
+
+    impl Wake for NoopWake {
+        fn wake(self: Arc<Self>) {}
+    }
+
+    fn block_on<F: Future>(future: F) -> F::Output {
+        let waker = Waker::from(Arc::new(NoopWake));
+        let mut context = Context::from_waker(&waker);
+        let mut future = Box::pin(future);
+
+        loop {
+            match future.as_mut().poll(&mut context) {
+                Poll::Ready(output) => return output,
+                Poll::Pending => std::thread::yield_now(),
+            }
+        }
+    }
+
+    fn setup(
+        availability_b: ModelAvailability,
+    ) -> (ModelSelectionService<FakeProvider>, ProviderId, ModelId, ModelId) {
+        let provider_id = ProviderId::new("ollama").unwrap();
+        let model_a = ModelProfile::new(
+            provider_id.clone(),
+            ModelId::new("model-a:latest").unwrap(),
+            "Model A",
+            Some("revision-a".to_owned()),
+            ModelAvailability::Installed,
+        )
+        .unwrap();
+        let model_b = ModelProfile::new(
+            provider_id.clone(),
+            ModelId::new("model-b:latest").unwrap(),
+            "Model B",
+            Some("revision-b".to_owned()),
+            availability_b,
+        )
+        .unwrap();
+        let capabilities = vec![
+            capabilities_for(&model_a, CapabilityStatus::Supported, Some(1)),
+            capabilities_for(&model_b, CapabilityStatus::Supported, Some(1)),
+        ];
+        let provider = FakeProvider {
+            models: vec![model_a, model_b],
+            capabilities,
+        };
+
+        (
+            ModelSelectionService::new(provider),
+            provider_id,
+            ModelId::new("model-a:latest").unwrap(),
+            ModelId::new("model-b:latest").unwrap(),
+        )
+    }
+
+    fn capabilities_for(
+        profile: &ModelProfile,
+        text_generation: CapabilityStatus,
+        verified_at: Option<u64>,
+    ) -> ModelCapabilities {
+        ModelCapabilities::new(
+            profile.provider_id().clone(),
+            profile.model_id().clone(),
+            profile.revision().map(str::to_owned),
+            verified_at,
+            text_generation,
+            CapabilityStatus::Unknown,
+            CapabilityStatus::Unknown,
+            CapabilityStatus::Unknown,
+            CapabilityStatus::Unknown,
+            CapabilityStatus::Unknown,
+        )
+    }
+
+    #[test]
+    fn switching_models_preserves_snapshots_for_in_flight_requests() {
+        let (service, provider_id, model_a, model_b) = setup(ModelAvailability::Installed);
+
+        let first = block_on(service.switch_model(&provider_id, &model_a)).unwrap();
+        let second = block_on(service.switch_model(&provider_id, &model_b)).unwrap();
+        let next_request = service.snapshot_for_request().unwrap();
+
+        assert_eq!(first.profile().model_id(), &model_a);
+        assert_eq!(second.profile().model_id(), &model_b);
+        assert_eq!(first.selection_generation(), 1);
+        assert_eq!(next_request.profile().model_id(), &model_b);
+        assert_eq!(next_request.selection_generation(), 2);
+        // The already-issued snapshot remains bound to model A.
+        assert_eq!(first.profile().model_id(), &model_a);
+    }
+
+    #[test]
+    fn unavailable_target_does_not_replace_the_active_model() {
+        let (service, provider_id, model_a, model_b) =
+            setup(ModelAvailability::NotInstalled);
+        block_on(service.switch_model(&provider_id, &model_a)).unwrap();
+
+        let result = block_on(service.switch_model(&provider_id, &model_b));
+        assert_eq!(
+            result,
+            Err(ModelSelectionError::ModelNotInstalled(model_b.clone()))
+        );
+        assert_eq!(
+            service.snapshot_for_request().unwrap().profile().model_id(),
+            &model_a
+        );
+    }
+
+    #[test]
+    fn unverified_capabilities_do_not_replace_the_active_model() {
+        let provider_id = ProviderId::new("ollama").unwrap();
+        let model_a = ModelProfile::new(
+            provider_id.clone(),
+            ModelId::new("model-a:latest").unwrap(),
+            "Model A",
+            Some("revision-a".to_owned()),
+            ModelAvailability::Installed,
+        ).unwrap();
+        let model_b = ModelProfile::new(
+            provider_id.clone(),
+            ModelId::new("model-b:latest").unwrap(),
+            "Model B",
+            Some("revision-b".to_owned()),
+            ModelAvailability::Installed,
+        ).unwrap();
+        let provider = FakeProvider {
+            models: vec![model_a.clone(), model_b.clone()],
+            capabilities: vec![
+                capabilities_for(&model_a, CapabilityStatus::Supported, Some(1)),
+                capabilities_for(&model_b, CapabilityStatus::Supported, None),
+            ],
+        };
+        let service = ModelSelectionService::new(provider);
+
+        block_on(service.switch_model(&provider_id, model_a.model_id())).unwrap();
+        assert_eq!(
+            block_on(service.switch_model(&provider_id, model_b.model_id())),
+            Err(ModelSelectionError::CapabilitiesNotVerified)
+        );
+        assert_eq!(
+            service.snapshot_for_request().unwrap().profile().model_id(),
+            model_a.model_id()
+        );
+    }
+
+    #[test]
+    fn unknown_optional_capabilities_remain_unknown_not_supported() {
+        let (service, provider_id, model_a, _) = setup(ModelAvailability::Installed);
+        let active = block_on(service.switch_model(&provider_id, &model_a)).unwrap();
+
+        assert_eq!(active.capabilities().streaming(), CapabilityStatus::Unknown);
+        assert_eq!(active.capabilities().tool_calling(), CapabilityStatus::Unknown);
+    }
+
+    #[test]
+    fn no_model_is_available_before_a_successful_selection() {
+        let (service, _, _, _) = setup(ModelAvailability::Installed);
+        assert_eq!(
+            service.snapshot_for_request(),
+            Err(ModelSelectionError::NoActiveModel)
+        );
+    }
+}

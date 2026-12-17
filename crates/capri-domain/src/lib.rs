@@ -4,6 +4,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod providers;
+
 /// Identidade imutável do produto.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ProductIdentity {

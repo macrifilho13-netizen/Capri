@@ -357,12 +357,48 @@ mod tests {
             ProviderOperationError::Authentication
         );
         assert_eq!(
+            classify_http_status(StatusCode::FORBIDDEN),
+            ProviderOperationError::Authorization
+        );
+        assert_eq!(
+            classify_http_status(StatusCode::REQUEST_TIMEOUT),
+            ProviderOperationError::Timeout
+        );
+        assert_eq!(
+            classify_http_status(StatusCode::GATEWAY_TIMEOUT),
+            ProviderOperationError::Timeout
+        );
+        assert_eq!(
             classify_http_status(StatusCode::TOO_MANY_REQUESTS),
             ProviderOperationError::RateLimited
         );
         assert_eq!(
+            classify_http_status(StatusCode::BAD_REQUEST),
+            ProviderOperationError::Validation
+        );
+        assert_eq!(
+            classify_http_status(StatusCode::NOT_FOUND),
+            ProviderOperationError::Validation
+        );
+        assert_eq!(
             classify_http_status(StatusCode::INTERNAL_SERVER_ERROR),
             ProviderOperationError::Provider
+        );
+    }
+
+    #[test]
+    fn transport_failures_are_classified_without_returning_raw_error_text() {
+        assert_eq!(
+            classify_transport_error("request timed out"),
+            ProviderOperationError::Timeout
+        );
+        assert_eq!(
+            classify_transport_error("connection reset by peer"),
+            ProviderOperationError::Network
+        );
+        assert_eq!(
+            classify_transport_error("provider returned an opaque failure"),
+            ProviderOperationError::Network
         );
     }
 }

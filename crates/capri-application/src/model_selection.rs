@@ -26,6 +26,45 @@ pub enum ProviderOperationError {
     Internal,
 }
 
+impl ProviderOperationError {
+    /// Mensagem acionável e sanitizada para apresentação ao usuário.
+    pub fn user_message(self) -> &'static str {
+        match self {
+            Self::Authentication => {
+                "A autenticação do provedor falhou. Confira a credencial cadastrada e tente novamente."
+            }
+            Self::Authorization => {
+                "O provedor ou a política local recusou esta operação. Revise as permissões e a configuração."
+            }
+            Self::RateLimited => {
+                "O limite de solicitações do provedor foi atingido. Aguarde o intervalo indicado antes de tentar novamente."
+            }
+            Self::Network => {
+                "Não foi possível alcançar o provedor. Verifique se o serviço está ativo e acessível."
+            }
+            Self::Timeout => {
+                "O provedor não respondeu dentro do prazo. Verifique o serviço e tente novamente; uma geração pode ter resultado desconhecido."
+            }
+            Self::Provider => {
+                "O provedor retornou uma falha. Verifique o estado do serviço e tente novamente."
+            }
+            Self::Validation => {
+                "A configuração, o modelo ou a resposta do provedor é inválida ou incompatível. Confira o identificador e a versão."
+            }
+            Self::Cancelled => "A operação foi cancelada.",
+            Self::Internal => {
+                "Ocorreu uma falha interna. Tente novamente e consulte apenas os registros sanitizados."
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for ProviderOperationError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.user_message())
+    }
+}
+
 /// Port assíncrono consumido pelo caso de uso e implementado na Infrastructure.
 pub trait ProviderModelPort: Send + Sync {
     fn list_models<'a>(
@@ -215,6 +254,7 @@ mod tests {
     struct FakeProvider {
         models: Vec<ModelProfile>,
         capabilities: Vec<ModelCapabilities>,
+        capability_failure: Option<(ModelId, ProviderOperationError)>,
     }
 
     impl ProviderModelPort for FakeProvider {
@@ -237,6 +277,12 @@ mod tests {
             profile: &'a ModelProfile,
         ) -> ProviderFuture<'a, Result<ModelCapabilities, ProviderOperationError>> {
             Box::pin(async move {
+                if let Some((failed_model, error)) = &self.capability_failure
+                    && profile.model_id() == failed_model
+                {
+                    return Err(*error);
+                }
+
                 self.capabilities
                     .iter()
                     .find(|capabilities| capabilities.matches_profile(profile))
@@ -290,6 +336,7 @@ mod tests {
         let provider = FakeProvider {
             models: vec![model_a, model_b],
             capabilities,
+            capability_failure: None,
         };
 
         (
@@ -377,6 +424,7 @@ mod tests {
                 capabilities_for(&model_a, CapabilityStatus::Supported, Some(1)),
                 capabilities_for(&model_b, CapabilityStatus::Supported, None),
             ],
+            capability_failure: None,
         };
         let service = ModelSelectionService::new(provider);
 
@@ -401,6 +449,10 @@ mod tests {
             active.capabilities().tool_calling(),
             CapabilityStatus::Unknown
         );
+        assert_eq!(
+            active.capabilities().cancellation(),
+            CapabilityStatus::Unknown
+        );
     }
 
     #[test]
@@ -410,5 +462,69 @@ mod tests {
             service.snapshot_for_request(),
             Err(ModelSelectionError::NoActiveModel)
         );
+    }
+
+    #[test]
+    fn provider_timeout_does_not_replace_the_active_model() {
+        let (_, provider_id, model_a, model_b) = setup(ModelAvailability::Installed);
+        // Rebuild the service with a provider that times out only while
+        // discovering capabilities for the second model.
+        let model_a_profile = ModelProfile::new(
+            provider_id.clone(),
+            model_a.clone(),
+            "Model A",
+            Some("revision-a".to_owned()),
+            ModelAvailability::Installed,
+        )
+        .unwrap();
+        let model_b_profile = ModelProfile::new(
+            provider_id.clone(),
+            model_b.clone(),
+            "Model B",
+            Some("revision-b".to_owned()),
+            ModelAvailability::Installed,
+        )
+        .unwrap();
+        let provider = FakeProvider {
+            models: vec![model_a_profile.clone(), model_b_profile.clone()],
+            capabilities: vec![
+                capabilities_for(&model_a_profile, CapabilityStatus::Supported, Some(1)),
+                capabilities_for(&model_b_profile, CapabilityStatus::Supported, Some(1)),
+            ],
+            capability_failure: Some((model_b.clone(), ProviderOperationError::Timeout)),
+        };
+        let service = ModelSelectionService::new(provider);
+
+        block_on(service.switch_model(&provider_id, &model_a)).unwrap();
+        assert_eq!(
+            block_on(service.switch_model(&provider_id, &model_b)),
+            Err(ModelSelectionError::Provider(ProviderOperationError::Timeout))
+        );
+        assert_eq!(
+            service.snapshot_for_request().unwrap().profile().model_id(),
+            &model_a
+        );
+    }
+
+    #[test]
+    fn provider_errors_have_actionable_sanitized_user_messages() {
+        let errors = [
+            ProviderOperationError::Authentication,
+            ProviderOperationError::Authorization,
+            ProviderOperationError::RateLimited,
+            ProviderOperationError::Network,
+            ProviderOperationError::Timeout,
+            ProviderOperationError::Provider,
+            ProviderOperationError::Validation,
+            ProviderOperationError::Cancelled,
+            ProviderOperationError::Internal,
+        ];
+
+        for error in errors {
+            assert!(!error.user_message().trim().is_empty());
+            assert_eq!(error.to_string(), error.user_message());
+            assert!(!error.user_message().contains("token"));
+            assert!(!error.user_message().contains("secret"));
+        }
     }
 }

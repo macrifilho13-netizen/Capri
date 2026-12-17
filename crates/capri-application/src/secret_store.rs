@@ -116,4 +116,13 @@ mod tests {
         assert_eq!(format!("{secret:?}"), "SecretValue([REDACTED])");
         assert!(!format!("{secret:?}").contains("example-test-secret"));
     }
+
+    #[test]
+    fn secret_reference_debug_output_does_not_reveal_the_reference() {
+        let reference = SecretReference::new("provider-production-token-reference").unwrap();
+        let debug = format!("{reference:?}");
+
+        assert_eq!(debug, "SecretReference([opaque])");
+        assert!(!debug.contains("provider-production-token-reference"));
+    }
 }

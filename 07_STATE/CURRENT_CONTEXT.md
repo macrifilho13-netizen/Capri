@@ -1,10 +1,11 @@
 # Contexto atual da Capri — próxima missão M0007
 
 **Atualizado:** 2026-12-17 (America/Sao_Paulo)  
-**Main:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
+**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
 **M0006:** DONE — 6/6 AC PASS, PR #11 integrada.  
 **PR #11:** https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.  
 **PR #10:** https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, SUPERSEDED.  
+**PR #13:** documentação formal de fechamento integrada.
 **Próxima missão:** M0007 — Configuração e ciclo de vida dos provedores (`READY`).
 
 ## Fechamento M0006

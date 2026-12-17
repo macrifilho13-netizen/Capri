@@ -1,7 +1,7 @@
 # Quadro de missões — Capri
 
 **Atualizado:** 2026-12-17  
-**Main:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
+**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
 **M0006:** DONE — merge commit `f1e99da`; PR #11 integrada.  
 **PR #10:** fechada sem merge; SUPERSEDED.  
 **Próxima missão:** M0007 — READY.
@@ -21,7 +21,8 @@
 ## Fechamento M0006
 
 - PR #11: https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.
-- Merge commit e HEAD da main: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
+- Commit de integração da implementação M0006: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
+- PR #13 (documentação de fechamento): merged; registrou este quadro, as seis evidências e a liberação da M0007.
 - PR #10: https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, identificada como SUPERSEDED.
 - Run #169: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — pull_request SUCCESS, ambos os jobs; inclui smoke gráfico e seis arquivos de artefato inspecionados.
 - Run #170: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — push SUCCESS no merge commit; Windows x64 MSVC job aprovado. Job de desktop gráfico SKIPPED por condição de evento; smoke gráfico permanece comprovado pelo #169 no mesmo tree de código.

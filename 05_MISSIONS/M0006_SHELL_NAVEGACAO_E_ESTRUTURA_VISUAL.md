@@ -5,7 +5,8 @@
 **Branch:** `mission/M0006-shell-navigation-visual-structure`.  
 **PR definitiva:** #11 — merged em 2026-12-17.  
 **PR substituída:** #10 — closed sem merge.  
-**Commit de integração/main:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
+**Commit de integração do código:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
+**PR #13:** relatório e registros de encerramento integrados à `main` após a validação pós-merge.
 
 ## Objetivo e resultado
 

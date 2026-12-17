@@ -11,7 +11,7 @@ use std::{
 use capri_application::secret_store::{
     SecretReference, SecretStoreError, SecretStorePort, SecretValue,
 };
-use keyring_core::{error::Error as KeyringError, Entry};
+use keyring_core::{Entry, error::Error as KeyringError};
 use windows_native_keyring_store::Store;
 
 const SERVICE_NAME: &str = "Capri.ProviderSecret";
@@ -106,10 +106,7 @@ impl SecretStorePort for WindowsCredentialStore {
         })
     }
 
-    fn delete_secret(
-        &self,
-        reference: &SecretReference,
-    ) -> Result<(), SecretStoreError> {
+    fn delete_secret(&self, reference: &SecretReference) -> Result<(), SecretStoreError> {
         Self::with_entry(reference, |entry| {
             entry.delete_credential().map_err(map_keyring_error)
         })

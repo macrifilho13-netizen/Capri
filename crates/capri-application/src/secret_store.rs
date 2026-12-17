@@ -87,15 +87,10 @@ pub trait SecretStorePort: Send + Sync {
         secret: &SecretValue,
     ) -> Result<(), SecretStoreError>;
 
-    fn retrieve_secret(
-        &self,
-        reference: &SecretReference,
-    ) -> Result<SecretValue, SecretStoreError>;
+    fn retrieve_secret(&self, reference: &SecretReference)
+    -> Result<SecretValue, SecretStoreError>;
 
-    fn delete_secret(
-        &self,
-        reference: &SecretReference,
-    ) -> Result<(), SecretStoreError>;
+    fn delete_secret(&self, reference: &SecretReference) -> Result<(), SecretStoreError>;
 }
 
 #[cfg(test)]

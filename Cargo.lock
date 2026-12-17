@@ -623,6 +623,14 @@ version = "0.1.0"
 [[package]]
 name = "capri-infrastructure"
 version = "0.1.0"
+dependencies = [
+ "capri-application",
+ "capri-domain",
+ "futures",
+ "gpui_http_client",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "cast"

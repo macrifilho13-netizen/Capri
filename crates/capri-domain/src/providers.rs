@@ -25,7 +25,9 @@ impl fmt::Display for ModelProfileError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::EmptyIdentifier => formatter.write_str("identifier must not be empty"),
-            Self::InvalidIdentifier => formatter.write_str("identifier contains invalid characters or exceeds its limit"),
+            Self::InvalidIdentifier => {
+                formatter.write_str("identifier contains invalid characters or exceeds its limit")
+            },
             Self::EmptyDisplayName => formatter.write_str("display name must not be empty"),
             Self::InvalidRevision => formatter.write_str("model revision is invalid"),
         }
@@ -39,7 +41,9 @@ fn validate_identifier(value: &str, max_len: usize) -> Result<(), ModelProfileEr
         return Err(ModelProfileError::EmptyIdentifier);
     }
     if value.len() > max_len
-        || value.chars().any(|character| character.is_control() || character.is_whitespace())
+        || value
+            .chars()
+            .any(|character| character.is_control() || character.is_whitespace())
     {
         return Err(ModelProfileError::InvalidIdentifier);
     }
@@ -120,11 +124,25 @@ impl ModelProfile {
         })
     }
 
-    pub fn provider_id(&self) -> &ProviderId { &self.provider_id }
-    pub fn model_id(&self) -> &ModelId { &self.model_id }
-    pub fn display_name(&self) -> &str { &self.display_name }
-    pub fn revision(&self) -> Option<&str> { self.revision.as_deref() }
-    pub fn availability(&self) -> ModelAvailability { self.availability }
+    pub fn provider_id(&self) -> &ProviderId {
+        &self.provider_id
+    }
+
+    pub fn model_id(&self) -> &ModelId {
+        &self.model_id
+    }
+
+    pub fn display_name(&self) -> &str {
+        &self.display_name
+    }
+
+    pub fn revision(&self) -> Option<&str> {
+        self.revision.as_deref()
+    }
+
+    pub fn availability(&self) -> ModelAvailability {
+        self.availability
+    }
 }
 
 /// Estado de uma capability descoberta, sem presumir suporte pelo nome do modelo.
@@ -184,17 +202,49 @@ impl ModelCapabilities {
             && self.revision.as_deref() == profile.revision.as_deref()
     }
 
-    pub fn is_verified(&self) -> bool { self.verified_at_unix_ms.is_some() }
-    pub fn provider_id(&self) -> &ProviderId { &self.provider_id }
-    pub fn model_id(&self) -> &ModelId { &self.model_id }
-    pub fn revision(&self) -> Option<&str> { self.revision.as_deref() }
-    pub fn verified_at_unix_ms(&self) -> Option<u64> { self.verified_at_unix_ms }
-    pub fn text_generation(&self) -> CapabilityStatus { self.text_generation }
-    pub fn streaming(&self) -> CapabilityStatus { self.streaming }
-    pub fn tool_calling(&self) -> CapabilityStatus { self.tool_calling }
-    pub fn structured_output(&self) -> CapabilityStatus { self.structured_output }
-    pub fn vision_input(&self) -> CapabilityStatus { self.vision_input }
-    pub fn cancellation(&self) -> CapabilityStatus { self.cancellation }
+    pub fn is_verified(&self) -> bool {
+        self.verified_at_unix_ms.is_some()
+    }
+
+    pub fn provider_id(&self) -> &ProviderId {
+        &self.provider_id
+    }
+
+    pub fn model_id(&self) -> &ModelId {
+        &self.model_id
+    }
+
+    pub fn revision(&self) -> Option<&str> {
+        self.revision.as_deref()
+    }
+
+    pub fn verified_at_unix_ms(&self) -> Option<u64> {
+        self.verified_at_unix_ms
+    }
+
+    pub fn text_generation(&self) -> CapabilityStatus {
+        self.text_generation
+    }
+
+    pub fn streaming(&self) -> CapabilityStatus {
+        self.streaming
+    }
+
+    pub fn tool_calling(&self) -> CapabilityStatus {
+        self.tool_calling
+    }
+
+    pub fn structured_output(&self) -> CapabilityStatus {
+        self.structured_output
+    }
+
+    pub fn vision_input(&self) -> CapabilityStatus {
+        self.vision_input
+    }
+
+    pub fn cancellation(&self) -> CapabilityStatus {
+        self.cancellation
+    }
 }
 
 #[cfg(test)]
@@ -221,7 +271,8 @@ mod tests {
             "Model A",
             Some("revision-a".to_owned()),
             ModelAvailability::Installed,
-        ).unwrap();
+        )
+        .unwrap();
         let capabilities = ModelCapabilities::new(
             provider,
             model,

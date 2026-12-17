@@ -4,11 +4,7 @@
 //! trocado depois que o modelo e suas capabilities foram validados. Cada
 //! requisição recebe um snapshot imutável da seleção vigente.
 
-use std::{
-    future::Future,
-    pin::Pin,
-    sync::Mutex,
-};
+use std::{future::Future, pin::Pin, sync::Mutex};
 
 use capri_domain::providers::{
     CapabilityStatus, ModelAvailability, ModelCapabilities, ModelId, ModelProfile, ProviderId,
@@ -272,7 +268,12 @@ mod tests {
 
     fn setup(
         availability_b: ModelAvailability,
-    ) -> (ModelSelectionService<FakeProvider>, ProviderId, ModelId, ModelId) {
+    ) -> (
+        ModelSelectionService<FakeProvider>,
+        ProviderId,
+        ModelId,
+        ModelId,
+    ) {
         let provider_id = ProviderId::new("ollama").unwrap();
         let model_a = ModelProfile::new(
             provider_id.clone(),
@@ -345,8 +346,7 @@ mod tests {
 
     #[test]
     fn unavailable_target_does_not_replace_the_active_model() {
-        let (service, provider_id, model_a, model_b) =
-            setup(ModelAvailability::NotInstalled);
+        let (service, provider_id, model_a, model_b) = setup(ModelAvailability::NotInstalled);
         block_on(service.switch_model(&provider_id, &model_a)).unwrap();
 
         let result = block_on(service.switch_model(&provider_id, &model_b));
@@ -369,7 +369,8 @@ mod tests {
             "Model A",
             Some("revision-a".to_owned()),
             ModelAvailability::Installed,
-        ).unwrap();
+        )
+        .unwrap();
         let model_b = ModelProfile::new(
             provider_id.clone(),
             ModelId::new("model-b:latest").unwrap(),
@@ -403,7 +404,10 @@ mod tests {
         let active = block_on(service.switch_model(&provider_id, &model_a)).unwrap();
 
         assert_eq!(active.capabilities().streaming(), CapabilityStatus::Unknown);
-        assert_eq!(active.capabilities().tool_calling(), CapabilityStatus::Unknown);
+        assert_eq!(
+            active.capabilities().tool_calling(),
+            CapabilityStatus::Unknown
+        );
     }
 
     #[test]

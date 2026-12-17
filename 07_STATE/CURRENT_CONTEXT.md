@@ -1,22 +1,25 @@
-# Contexto atual da Capri — M0006
+# Contexto atual da Capri — próxima missão M0007
 
-**Atualizado:** 2026-12-16 (America/Sao_Paulo)  
-**Main base:** `8727a235b442af404482c375938dcc27c04ea7e0`  
-**Branch:** `mission/M0006-shell-navigation-visual-structure`  
-**PR #11:** OPEN/Draft, candidata definitiva. **PR #10:** OPEN/Draft, substituída.  
-**M0006:** 6/6 AC PASS com evidência versionada. Consulte o HEAD ativo diretamente na PR #11.
+**Atualizado:** 2026-12-17 (America/Sao_Paulo)  
+**Main:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
+**M0006:** DONE — 6/6 AC PASS, PR #11 integrada.  
+**PR #11:** https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.  
+**PR #10:** https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, SUPERSEDED.  
+**Próxima missão:** M0007 — Configuração e ciclo de vida dos provedores (`READY`).
 
-## CI e evidências
-- Run #157: https://github.com/macrifilho13-netizen/Capri/actions/runs/49830124298 — SUCCESS nos dois jobs, no HEAD `d1023654b46523f9b865a6da11a110ec9a4814b5`.
-- Run #154: https://github.com/macrifilho13-netizen/Capri/actions/runs/49822717531 — SUCCESS nos dois jobs e smoke gráfico completo; artefato `capri-windows11-desktop-49822717531`.
-- Cinco PNGs e arquivo `metrics.txt` baixados e inspecionados.
-- Bounds: 1040×759 inicial, 811×592 menor, 1019×744 maior; DPI 96→96.
-- Captura de foco: foco visual em Painel operacional; captura selecionada: Painel operacional ativa após Enter.
-- Métricas registram `ForegroundActivationGranted=False`; smoke envia mensagens Win32 ao HWND, não teclado físico.
-- AC-01/04/05 referenciam as capturas do run #154. AC-02/03/06 foram cobertos pela mesma suíte de CI, incluindo testes de arquitetura, estados e tokens.
+## Fechamento M0006
 
-## Limitações e riscos residuais
-Runner gráfico Windows 11 Enterprise ARM64 com binário x64 emulado; Windows x64 nativo e Windows 10 22H2 não comprovados. DPI físico 96 apenas; escala 1,5× simulada. Mensagens Win32 não equivalem a teclado físico ou auditoria de leitor de tela.
+- Merge commit e HEAD da main: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
+- Run #169 pré-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — SUCCESS nos jobs Windows x64 MSVC e Windows 11 Enterprise desktop; smoke gráfico completo.
+- Artefato #169: `capri-windows11-desktop-50055526644`, cinco PNGs e métricas, baixados e inspecionados. SHA-256: `693eece58866514884c441cb1ade8ae855e1c022af7f33469c9152a106a4ec57`.
+- Run #170 pós-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — SUCCESS no Windows x64 MSVC, mesmo merge commit. Job gráfico SKIPPED por filtro de evento push; GUI foi coberta pelo #169 na mesma árvore de código.
+- Capturas/métricas: bounds 1040×759 inicial, 811×592 menor, 1019×744 maior; DPI 96→96; foco e rota ativa em Painel operacional; Enter ativou a rota.
+- Limites: runner gráfico Windows 11 Enterprise ARM64 com binário x64 emulado; DPI físico só 96; `ForegroundActivationGranted=False`; mensagens Win32 não são teclado físico nem auditoria completa de leitor de tela.
 
-## Gate final
-O diff consolidado foi revisado. Um commit documental corrige referências antigas de HEAD/estado e descrições de evidência pendente; A validação de CI do HEAD atual deve ser conferida na aba Checks da PR #11, sempre comparando o SHA do run com o SHA atual da branch antes de qualquer merge. Após a integração, confirmar CI pós-merge e encerrar #10 sem merge. Não iniciar M0007 antes de concluir M0006.
+## Estado das missões
+
+M0001–M0006 DONE. M0007 READY e é a próxima missão única pela ordem. M0008 permanece BLOCKED até M0007. Consultar o quadro mestre em `07_STATE/MISSION_BOARD.md`.
+
+## Próximo passo
+
+Iniciar exclusivamente M0007 em branch própria após confirmar `main`, working tree e todos os documentos de entrada. Examinar `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`, `03_ARCHITECTURE/ADRS/ADR-CAPRI-013-WINDOWS-CREDENTIAL-MANAGER.md` e requisitos de segurança antes de selecionar providers/models ou tocar em segredos. Não implementar decisões de produto sem aprovação/registro.

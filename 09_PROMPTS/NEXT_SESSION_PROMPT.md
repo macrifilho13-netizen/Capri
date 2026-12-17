@@ -1,55 +1,43 @@
-# PROMPT DE CONTINUIDADE — CAPRI / INÍCIO M0007
+# PROMPT DE CONTINUIDADE — CAPRI / M0007 EM ANDAMENTO
 
 Repositório: https://github.com/macrifilho13-netizen/Capri  
-Branch principal: `main`  
-HEAD confirmado na conclusão da M0006: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
-M0006: **DONE — 6/6 AC PASS**, PR #11 integrada; PR #10 encerrada sem merge.  
-Próxima missão: **M0007 — Configuração e ciclo de vida dos provedores (READY)**.
+Main observada no kickoff: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`  
+Branch ativa: `mission/M0007-provider-lifecycle`  
+M0007: **IN_PROGRESS** — 0/6 AC PASS, todos NOT_VERIFIED.  
+M0006: DONE, integrada.
 
-## Regras iniciais
+## Regras obrigatórias
 
-1. No começo da sessão, conferir a referência atual `main`, SHA do HEAD, PRs abertas e estado remoto. Não assumir que o SHA registrado continua atual se houve novos commits.
-2. Confirmar working tree do ambiente de trabalho antes de editar; não afirmar que está limpa se o workspace local não estiver acessível. Preservar qualquer alteração existente.
-3. Ler integralmente as entradas obrigatórias listadas em `05_MISSIONS/M0007_CONFIGURACAO_E_CICLO_DE_VIDA_DOS_PROVEDORES.md`, incluindo `AI_RULES.md`, `AGENTS.md`, governança, baseline de produto, `OPEN_PRODUCT_DECISIONS.md`, arquitetura/ADRs e estado.
-4. Consultar especialmente `ADR-CAPRI-013-WINDOWS-CREDENTIAL-MANAGER.md` e decisões abertas relacionadas a provider/model, credenciais e persistência.
-5. Criar branch exclusiva da M0007 somente após confirmar o estado Git e o procedimento de execução.
+1. Confirmar o HEAD atual de main/branch, PRs abertas e working tree disponível (ou NOT_VERIFIED) antes de editar.
+2. Ler AGENTS.md, AI_RULES.md, QUICK_REFERENCE.md e todo o conjunto de entradas obrigatório na missão M0007.
+3. Executar uma missão por vez; trabalhar exclusivamente M0007.
+4. Não pedir, receber ou expor segredo no chat. Credenciais só entram por fluxo seguro da aplicação.
+5. Não declarar provider/model ou capability como suportado sem seleção, versão e teste.
+6. Não fazer merge, publicação ou operação sensível sem a aprovação exigida.
 
-## Objetivo e escopo
+## Estado conhecido
 
-Executar exclusivamente **M0007 — Configuração e ciclo de vida dos provedores**. Resultado esperado: provider gateway com cadastro, validação, conectividade, classificação de erros e gerenciamento seguro de credenciais.
+- Branch criada a partir da main SHA `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
+- M0003 e M0005 são DONE; M0006 está DONE e integrada.
+- PR #12 foi observada OPEN no kickoff, mas pertence à correção da M0006 e não é a base da M0007.
+- Working tree local do usuário: NOT_VERIFIED.
+- Nenhum código executável foi alterado no kickoff.
 
-Tarefas:
-- definir conjunto explícito de providers/models da 1.0;
-- implementar configuração tipada, validada antes de persistir;
-- integrar secret storage aprovado;
-- criar provider adapter/gateway e capacidades declaradas;
-- classificar erros de autenticação, quota, rate limit, rede, timeout e endpoint;
-- criar testes de contrato com fakes e integração real opt-in;
-- expor status e ações de conectar/desconectar/remover sem revelar segredos.
+## Decisões pendentes obrigatórias
 
-## Critérios M0007
+- PD-M0002-01: escolha nominal do provider/model de entrada.
+- ADR-CAPRI-013: `CREDENTIALW.Persist` segue OPEN.
+- Pesquisa e recomendação estão em `07_STATE/EVIDENCE/M0007/PROVIDER_SELECTION_RESEARCH.md`: Ollama local + Qwen3.5:2b como opção inicial; `CRED_PERSIST_LOCAL_MACHINE` como proposta para segredos externos futuros. Nada disso foi aprovado ainda.
 
-- AC-M0007-01: provider/model suportado enumerado e versionado.
-- AC-M0007-02: configuração inválida não salva/ativa silenciosamente.
-- AC-M0007-03: credencial ausente de logs, export e config em texto puro.
-- AC-M0007-04: falhas comuns classificadas com mensagem acionável.
-- AC-M0007-05: capabilities não presumidas nem inventadas.
-- AC-M0007-06: testes de contrato cobrem sucesso, erro, timeout e cancelamento quando suportado.
+## Escopo/ACs M0007
 
-Todos começam como NOT_VERIFIED; não antecipar PASS.
+- AC-M0007-01: provider/model enumerado e versionado.
+- AC-M0007-02: configuração inválida não é salva/ativada.
+- AC-M0007-03: segredo ausente de logs, export e config plaintext.
+- AC-M0007-04: erros comuns classificados e acionáveis.
+- AC-M0007-05: capabilities comprovadas por par/model/endpoint.
+- AC-M0007-06: contratos cobrem sucesso, erro, timeout e cancelamento quando suportado.
 
-## Restrições
+## Primeiro passo
 
-- Não presumir provider/model ou credenciais autorizadas. Resolver as decisões pendentes e registrar aprovação/decisão antes de implementar escolhas de produto.
-- Não exibir, registrar, exportar ou persistir segredos em texto puro. Não usar fallback inseguro.
-- Não alterar baseline, arquitetura, permissões ou dependências críticas sem decisão/CR aprovada.
-- Não ampliar para conversas, ferramentas, Skills, agentes ou Computer Use.
-- Não fazer merge/publicação/ação sensível sem autorização conforme HUMAN_APPROVALS.md.
-- Para serviços/APIs mutáveis, consultar documentação oficial atual e testar a revisão realmente usada.
-- Não simular integração real com sucesso fictício.
-
-## Validação e encerramento
-
-Trabalhar em passos pequenos; executar format/lint/testes antes de integração; validar fluxos positivos, negativos, limites, timeout e cancelamento; registrar comandos, resultados, ambiente, SHA e artefatos por AC. Atualizar relatório M0007, PROJECT_STATE, MISSION_BOARD, RISK_REGISTER, BACKLOG, DECISION_REGISTER e este prompt ao concluir.
-
-M0006 está encerrada. Não reabrir essa missão nem alterar seus critérios. Iniciar exclusivamente M0007.
+Obter aprovação do responsável para o par provider/model e para a política Credential Manager Persist. Em seguida, registrar DEC/ADR e iniciar implementação de tipos/ports no Application e adapters na Infrastructure, preservando quatro crates e UI sem I/O. Se a escolha não for aprovada, manter decisão OPEN e continuar apenas tarefas independentes e reversíveis.

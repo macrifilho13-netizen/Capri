@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $ExecutablePath = (Resolve-Path -LiteralPath $ExecutablePath).Path
-$probeUser = "CapriLogonProbe_{0}" -f ([guid]::NewGuid().ToString("N").Substring(0, 10))
+$probeUser = "CapriP_{0}" -f ([guid]::NewGuid().ToString("N").Substring(0, 10))
 $reference = "ci-logon-{0}" -f ([guid]::NewGuid().ToString("N"))
 $randomBytes = [byte[]]::new(32)
 [System.Security.Cryptography.RandomNumberGenerator]::Fill($randomBytes)

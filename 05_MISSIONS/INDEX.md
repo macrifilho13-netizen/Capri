@@ -12,15 +12,15 @@
 
 ## Catálogo
 
-| ID | Fase | Missão | Dependências | Estado inicial |
+| ID | Fase | Missão | Dependências | Estado atual |
 |---|---|---|---|---|
-| M0001 | P00 | Inspeção do repositório e diagnóstico inicial | — | READY |
-| M0002 | P00 | Requisitos e critérios de aceitação da 1.0 | M0001 | BLOCKED |
-| M0003 | P00 | Arquitetura de referência e decisões técnicas | M0002 | BLOCKED |
-| M0004 | P01 | Ambiente Windows reproduzível | M0003 | BLOCKED |
-| M0005 | P01 | Fundação da aplicação GPUI | M0004 | BLOCKED |
-| M0006 | P02 | Shell, navegação e estrutura visual | M0005 | BLOCKED |
-| M0007 | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | BLOCKED |
+| M0001 | P00 | Inspeção do repositório e diagnóstico inicial | — | DONE |
+| M0002 | P00 | Requisitos e critérios de aceitação da 1.0 | M0001 | DONE |
+| M0003 | P00 | Arquitetura de referência e decisões técnicas | M0002 | DONE |
+| M0004 | P01 | Ambiente Windows reproduzível | M0003 | DONE |
+| M0005 | P01 | Fundação da aplicação GPUI | M0004 | DONE |
+| **M0006** | P02 | Shell, navegação e estrutura visual | M0005 | **DONE — 6/6 PASS; PR #11 integrada** |
+| **M0007** | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | **READY — próxima missão** |
 | M0008 | P02 | Conversação, contexto e histórico | M0006, M0007 | BLOCKED |
 | M0009 | P03 | Registro e execução controlada de ferramentas | M0003, M0008 | BLOCKED |
 | M0010 | P03 | Sistema de Skills | M0009 | BLOCKED |
@@ -34,7 +34,7 @@
 | M0018 | P06 | Empacotamento, instalação e documentação | M0004, M0005, M0017 | BLOCKED |
 | M0019 | P06 | Release Capri 1.0 e encerramento | M0018 | BLOCKED |
 
-`*` Se M0016 decidir `DEFER`, deve ser aprovado Change Request para remover a dependência funcional de M0017, mantendo M0016 concluída como decisão documental. Não marcar voz/avatar como implementada.
+`* ` Se M0016 decidir `DEFER`, deve ser aprovado Change Request para remover a dependência funcional de M0017, mantendo M0016 concluída como decisão documental. Não marcar voz/avatar como implementada.
 
 ## DAG de dependências
 
@@ -66,10 +66,11 @@ flowchart TD
  M0017 --> M0018 --> M0019
 ```
 
-## Checklist de liberação
+## Estado da liberação
 
-- [ ] Dependências conferidas por evidência.
-- [ ] Branch e estado Git registrados.
-- [ ] Missão escolhida está READY.
-- [ ] Relatório e critérios da missão atualizados.
-- [ ] Próxima missão só será iniciada após encerramento formal.
+- [x] Dependências de M0007 conferidas: M0005 e M0003 estão DONE.
+- [x] Branch/PR e commit de integração da M0006 registrados.
+- [x] M0006 encerrada formalmente com 6/6 AC PASS.
+- [x] CI pré-merge e CI pós-merge verificadas; limites preservados.
+- [x] M0007 está READY e é a única próxima missão selecionada.
+- [ ] Execução de M0007 ainda não iniciada.

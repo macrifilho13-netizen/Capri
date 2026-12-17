@@ -2,8 +2,8 @@
 
 **Fase:** P02  
 **Ordem:** 06  
-**Estado inicial:** `BLOCKED`  
-**Dependências:** M0005, M0003  
+**Estado:** `READY` — dependências concluídas e M0006 formalmente encerrada em 2026-12-17.  
+**Dependências:** M0005 (`DONE`), M0003 (`DONE`).  
 **Peso inicial:** 1 unidade no roadmap documental.
 
 ## 1. Objetivo
@@ -22,11 +22,13 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 - `AI_RULES.md` e `AGENTS.md`.
 - `01_GOVERNANCE/OPERATING_CONTRACT.md`, `DEFINITION_OF_DONE.md`, `SECURITY_RULES.md`, `HUMAN_APPROVALS.md`.
-- `02_PRODUCT/PRODUCT_VISION.md`, `V1_SCOPE.md`, `REQUIREMENTS.md`, `ACCEPTANCE_TRACEABILITY.md`.
-- `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md` e documentos do domínio correspondente.
+- `01_GOVERNANCE/DECISION_LOG.md`.
+- `02_PRODUCT/PRODUCT_VISION.md`, `V1_SCOPE.md`, `REQUIREMENTS.md`, `ACCEPTANCE_TRACEABILITY.md`, `OPEN_PRODUCT_DECISIONS.md`.
+- `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md` e documentos do domínio correspondente, em especial ADR-CAPRI-013 (Windows Credential Manager).
 - `04_ROADMAP/ROADMAP.md` e `PHASE_GATES.md`.
-- `07_STATE/PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`.
+- `07_STATE/PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md`, `DECISION_REGISTER.md`.
 - Entregáveis/evidências de todas as dependências: M0005, M0003.
+- Encerramento M0006 e estado da `main`.
 
 ## 5. Tarefas detalhadas
 
@@ -53,7 +55,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 - Artefato funcional/documental correspondente ao resultado esperado.
 - Testes e validações criados/ajustados dentro do escopo.
 - Documentação técnica e de uso pertinente.
-- Evidência por critério em `07_STATE/EVIDENCE/` ou local rastreável no repo.
+- Evidência por critério em `07_STATE/EVIDENCE/M0007/` ou local rastreável no repo.
 - Relatório de execução atualizado neste arquivo.
 - Atualização do estado, board, riscos, backlog e próximo prompt.
 
@@ -95,28 +97,26 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 ## 11. Relatório de execução
 
-## Relatório de execução (preencher ao concluir)
-
-- Data/ambiente: pendente
-- Repo/branch/commit: pendente
-- Resumo: pendente
-- Arquivos/artefatos alterados: pendente
-- Validações executadas e resultados: pendente
-- Critérios aprovados: 0/6
-- Critérios reprovados: 0
-- Critérios não verificados: 6
-- Riscos residuais: pendente
-- Decisões/CRs: pendente
+- Data/ambiente: ainda não iniciado.
+- Repo/branch/commit: consultar no início da missão.
+- Resumo: pendente.
+- Arquivos/artefatos alterados: nenhum sob M0007 ainda.
+- Validações executadas e resultados: nenhuma sob M0007 ainda.
+- Critérios aprovados: 0/6.
+- Critérios reprovados: 0.
+- Critérios não verificados: 6.
+- Riscos residuais: a identificar durante a execução.
+- Decisões/CRs: conferir `OPEN_PRODUCT_DECISIONS.md` antes de selecionar provider/model.
 - Estado final proposto: `IN_REVIEW` ou `BLOCKED`; `DONE` somente se DoD completo.
 
 ## 12. Encerramento
 
-Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios estarem `PASS` ou `N/A_APPROVED`, entregáveis revisados e riscos críticos resolvidos/aceitos. Se houver critério em aberto, estado permanece `IN_PROGRESS`, `IN_REVIEW` ou `BLOCKED`. Atualizar `07_STATE/PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md` e `DECISION_LOG.md` quando aplicável.
+Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios estarem `PASS` ou `N/A_APPROVED`, entregáveis revisados e riscos críticos resolvidos/aceitos. Se houver critério em aberto, estado permanece `IN_PROGRESS`, `IN_REVIEW` ou `BLOCKED`. Atualizar `07_STATE/PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md` e `DECISION_REGISTER.md` quando aplicável.
 
 ## 13. Prompt de execução
 
 > ## Prompt autocontido para executar M0007
-
-Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
-
-Confirme repo/branch/commit/working tree e que dependências (M0005, M0003) estão `DONE` com evidências. Execute exclusivamente **M0007 — Configuração e ciclo de vida dos provedores**. Objetivo: Permitir configurar provedores/modelos com credenciais protegidas e contratos estáveis. Resultado esperado: Provider gateway com cadastro, validação, conectividade, erros e gerenciamento seguro de credenciais. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
+>
+> Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `02_PRODUCT/ACCEPTANCE_TRACEABILITY.md`, `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, ADRs de provider/segredos, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md`, `07_STATE/RISK_REGISTER.md` e esta missão integralmente.
+>
+> Confirme repo/branch/commit/working tree e que dependências (M0005, M0003) estão `DONE` com evidências. Execute exclusivamente **M0007 — Configuração e ciclo de vida dos provedores**. Objetivo: configurar provedores/modelos com credenciais protegidas e contratos estáveis. Antes de escolher provider/model, resolva apenas as decisões de produto pendentes que afetam a seleção, documentando decisão aprovada e limites; não presuma autorização de serviço ou credenciais. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.

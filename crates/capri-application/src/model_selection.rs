@@ -377,7 +377,8 @@ mod tests {
             "Model B",
             Some("revision-b".to_owned()),
             ModelAvailability::Installed,
-        ).unwrap();
+        )
+        .unwrap();
         let provider = FakeProvider {
             models: vec![model_a.clone(), model_b.clone()],
             capabilities: vec![

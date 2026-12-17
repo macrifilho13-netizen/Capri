@@ -27,7 +27,7 @@ impl fmt::Display for ModelProfileError {
             Self::EmptyIdentifier => formatter.write_str("identifier must not be empty"),
             Self::InvalidIdentifier => {
                 formatter.write_str("identifier contains invalid characters or exceeds its limit")
-            },
+            }
             Self::EmptyDisplayName => formatter.write_str("display name must not be empty"),
             Self::InvalidRevision => formatter.write_str("model revision is invalid"),
         }

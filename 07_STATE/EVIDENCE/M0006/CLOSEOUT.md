@@ -7,7 +7,8 @@
 ## Integração Git
 
 - PR definitiva #11: https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.
-- Merge commit / HEAD da `main`: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
+- Merge commit da implementação M0006: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
+- PR #13 (documentação de encerramento): merged após a confirmação da CI pós-merge.
 - PR substituída #10: https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, título atualizado para SUPERSEDED.
 - Base antes do merge: `8727a235b442af404482c375938dcc27c04ea7e0`.
 

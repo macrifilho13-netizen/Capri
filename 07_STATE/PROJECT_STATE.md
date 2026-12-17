@@ -2,7 +2,8 @@
 
 **Atualizado:** 2026-12-17  
 **Fase:** P02 — configuração e ciclo de vida dos provedores.  
-**Main:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.  
+**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.  
+**Registro documental de encerramento:** PR #13 integrada após a CI pós-merge.  
 **M0005:** DONE — 6/6 PASS, PR #9 integrada.  
 **M0006:** DONE — 6/6 critérios PASS, PR #11 integrada, PR #10 encerrada sem merge.  
 **M0007:** READY — próxima missão, ainda não iniciada.

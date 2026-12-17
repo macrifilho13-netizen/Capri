@@ -264,10 +264,7 @@ fn profile_from_tag(
     .map_err(|_| ProviderOperationError::Validation)
 }
 
-fn capability_status(
-    declared: Option<&[String]>,
-    capability: &str,
-) -> CapabilityStatus {
+fn capability_status(declared: Option<&[String]>, capability: &str) -> CapabilityStatus {
     match declared {
         Some(capabilities) if capabilities.iter().any(|item| item == capability) => {
             CapabilityStatus::Supported
@@ -350,10 +347,7 @@ mod tests {
             capability_status(Some(&declared), "tools"),
             CapabilityStatus::Unsupported
         );
-        assert_eq!(
-            capability_status(None, "tools"),
-            CapabilityStatus::Unknown
-        );
+        assert_eq!(capability_status(None, "tools"), CapabilityStatus::Unknown);
     }
 
     #[test]

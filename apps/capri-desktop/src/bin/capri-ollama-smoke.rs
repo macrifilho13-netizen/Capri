@@ -19,7 +19,7 @@ use futures::io::AsyncReadExt;
 use gpui::{App, QuitMode};
 use http_client::{AsyncBody, HttpClient, HttpRequestExt, Json, Method, RedirectPolicy, Request};
 
-const GENERATE_URL: &str = "http://127.0.0.1:11434/api/generate";
+const CHAT_URL: &str = "http://127.0.0.1:11434/api/chat";
 const MAX_RESPONSE_BYTES: u64 = 1024 * 1024;
 
 fn main() -> ExitCode {
@@ -123,19 +123,24 @@ async fn run_smoke(
         model_b.as_str()
     );
 
-    verify_inference(&client, model_a.as_str()).await
+    verify_chat(&client, model_b.as_str()).await
 }
 
-async fn verify_inference(client: &Arc<dyn HttpClient>, model: &str) -> Result<(), String> {
+async fn verify_chat(client: &Arc<dyn HttpClient>, model: &str) -> Result<(), String> {
     let payload = serde_json::json!({
         "model": model,
-        "prompt": "Please respond with a short greeting.",
+        "messages": [
+            {
+                "role": "user",
+                "content": "What is 2 + 2? Reply briefly."
+            }
+        ],
         "stream": false,
-        "options": { "num_predict": 32 }
+        "options": { "num_predict": 128 }
     });
     let request = Request::builder()
         .method(Method::POST)
-        .uri(GENERATE_URL)
+        .uri(CHAT_URL)
         .header("Accept", "application/json")
         .header("Content-Type", "application/json")
         .follow_redirects(RedirectPolicy::NoFollow)
@@ -145,11 +150,11 @@ async fn verify_inference(client: &Arc<dyn HttpClient>, model: &str) -> Result<(
     let response = client
         .send(request)
         .await
-        .map_err(|_| "real /api/generate request failed".to_owned())?;
+         .map_err(|_| "real /api/chat request failed".to_owned())?;
     let status = response.status();
     if !status.is_success() {
         return Err(format!(
-            "Ollama /api/generate returned HTTP {}",
+            "Ollama /api/chat returned HTTP {}",
             status.as_u16()
         ));
     }
@@ -168,22 +173,40 @@ async fn verify_inference(client: &Arc<dyn HttpClient>, model: &str) -> Result<(
     if json.get("done").and_then(serde_json::Value::as_bool) != Some(true) {
         return Err("Ollama did not complete generation".into());
     }
-    let generated = json
-        .get("response")
+    let message = json.get("message").ok_or_else(|| {
+        "Ollama chat response did not contain an assistant message".to_owned()
+    })?;
+    let content = message
+        .get("content")
         .and_then(serde_json::Value::as_str)
         .unwrap_or_default();
+    let thinking = message
+        .get("thinking")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    let generated = if !content.trim().is_empty() {
+        content
+    } else {
+        thinking
+    };
     let returned_model = json
         .get("model")
         .and_then(serde_json::Value::as_str)
         .unwrap_or_default();
     if returned_model != model {
-        return Err("Ollama inference response model did not match the requested model".into());
+        return Err("Ollama chat response model did not match the requested model".into());
     }
     if generated.trim().is_empty() {
-        return Err("Ollama completed the request without generating text".into());
+        let eval_count = json
+            .get("eval_count")
+            .and_then(serde_json::Value::as_u64)
+            .unwrap_or_default();
+        return Err(format!(
+            "Ollama completed chat without assistant text (eval_count={eval_count})"
+        ));
     }
     println!(
-        "PASS: real /api/generate inference completed with {model}; generated {} characters",
+        "PASS: real /api/chat inference completed with {model}; generated {} characters",
         generated.chars().count()
     );
     Ok(())

@@ -124,6 +124,8 @@ fn validate_destination(method: &http::Method, uri: &http::Uri) -> io::Result<&'
         Ok("/api/show")
     } else if *method == http::Method::POST && uri.path() == "/api/generate" {
         Ok("/api/generate")
+    } else if *method == http::Method::POST && uri.path() == "/api/chat" {
+        Ok("/api/chat")
     } else {
         Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
@@ -424,5 +426,9 @@ mod tests {
 
         let wrong_path: http::Uri = "http://127.0.0.1:11434/api/version".parse().unwrap();
         assert!(validate_destination(&method, &wrong_path).is_err());
+
+        let chat_method = http::Method::POST;
+        let chat_path: http::Uri = "http://127.0.0.1:11434/api/chat".parse().unwrap();
+        assert_eq!(validate_destination(&chat_method, &chat_path), Ok("/api/chat"));
     }
 }

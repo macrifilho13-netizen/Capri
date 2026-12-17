@@ -12,7 +12,10 @@ use std::{
 
 use capri_application::model_selection::ModelSelectionService;
 use capri_domain::providers::{ModelId, ProviderId};
-use capri_infrastructure::ollama::OllamaProviderAdapter;
+use capri_infrastructure::{
+    local_ollama_http_client::LocalOllamaHttpClient,
+    ollama::OllamaProviderAdapter,
+};
 use futures::io::AsyncReadExt;
 use gpui::{App, QuitMode};
 use http_client::{AsyncBody, HttpClient, HttpRequestExt, Json, Method, RedirectPolicy, Request};
@@ -45,7 +48,7 @@ fn main() -> ExitCode {
     gpui_platform::application()
         .with_quit_mode(QuitMode::Explicit)
         .run(move |cx: &mut App| {
-            let client = cx.http_client();
+            let client: Arc<dyn HttpClient> = Arc::new(LocalOllamaHttpClient::new());
             let service =
                 ModelSelectionService::new(OllamaProviderAdapter::new(Arc::clone(&client)));
             cx.spawn(async move |cx| {

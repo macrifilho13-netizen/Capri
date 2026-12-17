@@ -630,9 +630,12 @@ version = "0.1.0"
 name = "capri-infrastructure"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "blocking",
  "capri-application",
  "capri-domain",
  "futures",
+ "http",
  "gpui_http_client",
  "keyring-core",
  "serde",

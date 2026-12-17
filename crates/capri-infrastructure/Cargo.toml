@@ -5,9 +5,12 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+anyhow.workspace = true
+blocking.workspace = true
 capri-application = { path = "../capri-application" }
 capri-domain = { path = "../capri-domain" }
 futures.workspace = true
+http.workspace = true
 http_client.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod local_ollama_http_client;
 pub mod ollama;
 
 #[cfg(windows)]

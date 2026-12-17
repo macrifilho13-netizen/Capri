@@ -14,7 +14,10 @@ version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
+anyhow = "=1.0.105"
+blocking = "=1.7.0"
 futures = "=0.3.34"
+http = "=1.6.0"
 gpui = "=0.3.0"
 gpui_platform = "=0.3.0"
 http_client = { package = "gpui_http_client", version = "=0.3.0" }

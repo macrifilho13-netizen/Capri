@@ -116,6 +116,49 @@ pub enum ModelSelectionError {
     GenerationExhausted,
 }
 
+impl ModelSelectionError {
+    /// Mensagem sanitizada e acionável para a camada de apresentação.
+    pub fn user_message(&self) -> &'static str {
+        match self {
+            Self::Provider(error) => error.user_message(),
+            Self::ForeignProviderInCatalog => {
+                "O catálogo retornou modelos de um provedor diferente do selecionado."
+            }
+            Self::ModelNotFound(_) => {
+                "O modelo selecionado não está mais no catálogo. Atualize a lista e escolha outro."
+            }
+            Self::ModelNotInstalled(_) => {
+                "O modelo não está instalado neste computador. Instale-o no Ollama antes de selecioná-lo."
+            }
+            Self::CapabilityProfileMismatch => {
+                "Os metadados do modelo mudaram desde a descoberta. Atualize a lista antes de tentar novamente."
+            }
+            Self::CapabilitiesNotVerified => {
+                "O provedor não confirmou as capacidades necessárias para ativar este modelo."
+            }
+            Self::TextGenerationUnsupported(_) => {
+                "Este modelo não confirmou suporte à geração de texto e não pode ser ativado."
+            }
+            Self::SupersededByNewerSelection => {
+                "Uma seleção mais recente substituiu esta tentativa. Confira o modelo atualmente ativo."
+            }
+            Self::NoActiveModel => "Nenhum modelo foi ativado para novas requisições.",
+            Self::StateUnavailable => {
+                "O estado de seleção está indisponível. Reinicie a aplicação e tente novamente."
+            }
+            Self::RequestSequenceExhausted | Self::GenerationExhausted => {
+                "O limite interno de operações foi atingido. Reinicie a aplicação antes de continuar."
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for ModelSelectionError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.user_message())
+    }
+}
+
 #[derive(Default)]
 struct SelectionState {
     latest_request: u64,
@@ -520,6 +563,32 @@ mod tests {
             ProviderOperationError::Validation,
             ProviderOperationError::Cancelled,
             ProviderOperationError::Internal,
+        ];
+
+        for error in errors {
+            assert!(!error.user_message().trim().is_empty());
+            assert_eq!(error.to_string(), error.user_message());
+            assert!(!error.user_message().contains("token"));
+            assert!(!error.user_message().contains("secret"));
+        }
+    }
+
+    #[test]
+    fn model_selection_errors_have_actionable_sanitized_user_messages() {
+        let provider = ProviderOperationError::Network;
+        let errors = [
+            ModelSelectionError::Provider(provider),
+            ModelSelectionError::ForeignProviderInCatalog,
+            ModelSelectionError::ModelNotFound(ModelId::new("model-a:latest").unwrap()),
+            ModelSelectionError::ModelNotInstalled(ModelId::new("model-b:latest").unwrap()),
+            ModelSelectionError::CapabilityProfileMismatch,
+            ModelSelectionError::CapabilitiesNotVerified,
+            ModelSelectionError::TextGenerationUnsupported(CapabilityStatus::Unknown),
+            ModelSelectionError::SupersededByNewerSelection,
+            ModelSelectionError::NoActiveModel,
+            ModelSelectionError::StateUnavailable,
+            ModelSelectionError::RequestSequenceExhausted,
+            ModelSelectionError::GenerationExhausted,
         ];
 
         for error in errors {

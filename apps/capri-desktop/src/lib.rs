@@ -14,8 +14,8 @@ use capri_application::{
 use gpui::prelude::*;
 use gpui::{
     App, Bounds, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, Role, ScrollHandle,
-    SharedString, StatefulInteractiveElement, TitlebarOptions, Window, WindowBounds,
-    WindowOptions, div, px, rgb, size,
+    SharedString, StatefulInteractiveElement, TitlebarOptions, Window, WindowBounds, WindowOptions,
+    div, px, rgb, size,
 };
 
 gpui::actions!(

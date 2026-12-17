@@ -52,7 +52,7 @@ try {
     $newUserArguments = @{
         Name = $probeUser
         Password = $password
-        Description = "Temporary Capri Credential Manager persistence probe"
+        Description = "Capri CI credential test"
         PasswordNeverExpires = $true
         AccountNeverExpires = $true
     }

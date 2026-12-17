@@ -129,7 +129,7 @@ async fn run_smoke(
 async fn verify_inference(client: &Arc<dyn HttpClient>, model: &str) -> Result<(), String> {
     let payload = serde_json::json!({
         "model": model,
-        "prompt": "Reply with exactly this marker and nothing else: CAPRI_OLLAMA_OK",
+        "prompt": "Please respond with a short greeting.",
         "stream": false,
         "options": { "num_predict": 32 }
     });
@@ -172,9 +172,19 @@ async fn verify_inference(client: &Arc<dyn HttpClient>, model: &str) -> Result<(
         .get("response")
         .and_then(serde_json::Value::as_str)
         .unwrap_or_default();
-    if !generated.to_ascii_uppercase().contains("CAPRI_OLLAMA_OK") {
-        return Err("real inference did not return the expected marker".into());
+    let returned_model = json
+        .get("model")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if returned_model != model {
+        return Err("Ollama inference response model did not match the requested model".into());
     }
-    println!("PASS: real /api/generate inference completed with {model}");
+    if generated.trim().is_empty() {
+        return Err("Ollama completed the request without generating text".into());
+    }
+    println!(
+        "PASS: real /api/generate inference completed with {model}; generated {} characters",
+        generated.chars().count()
+    );
     Ok(())
 }

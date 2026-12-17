@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod model_selection;
+pub mod secret_store;
 
 use capri_domain::{CAPRI_IDENTITY, ProductIdentity};
 

@@ -6,3 +6,6 @@
 #![forbid(unsafe_code)]
 
 pub mod ollama;
+
+#[cfg(windows)]
+pub mod windows_credential_store;

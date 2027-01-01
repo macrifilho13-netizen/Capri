@@ -10,7 +10,7 @@
 - Repositório `macrifilho13-netizen/Capri`; visibilidade pública observada, divergente de DEC-004.
 - `main` observada em `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
 - PR #15 M0007 continua aberta/Draft, HEAD `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
-- PR #16 documentação, branch `docs/operational-capabilities-mission-refresh`, HEAD atual após a sincronização documental `0de77fea8472c500cf2969bdb1e51dd6a45cf729`.
+- PR #16 documentação, branch `docs/operational-capabilities-mission-refresh`, recebeu commits sequenciais de sincronização nesta retomada; permanece aberta, Draft e sem merge.
 - M0001–M0006 permanecem DONE; nenhum documento de missão concluída foi alterado.
 - O usuário informou avanço até M0012; sem checkout local, manter M0008–M0012 em RECONCILIATION_REQUIRED, sem reabertura.
 

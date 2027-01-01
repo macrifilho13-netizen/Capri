@@ -1,5 +1,8 @@
 # Quadro de missões — Capri
 
+> **Atualização M0007-R5 — 2027-01-01:** a pesquisa de `bcode_confined_fs 0.0.1-alpha.1` encontrou handle-relative I/O e hard-link count, mas o backend Windows usa `SHARE_ALL` com `FILE_SHARE_DELETE`, não garante bloqueio de rename/remove concorrente e herda MPL-2.0. Não foi adotado. CI #255 terminou CANCELLED (tentativa 3); CI #252 passou 3/3 em HEAD anterior, sem testes R5. M0007 segue 4/6 PASS; AC-02/03 NOT_VERIFIED; M0008 BLOCKED. Nenhum código alterado.
+
+
 **Atualizado:** 2027-01-01 — CI #252.
 **Commit de integração do código M0006:** f1e99da59acdb3cb46e9afe0501bc54f61968aa8.
 **M0006:** DONE — 6/6 AC PASS, PR #11 integrada.

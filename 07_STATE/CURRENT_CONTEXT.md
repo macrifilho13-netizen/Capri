@@ -1,11 +1,11 @@
 # Contexto atual da Capri — M0007 em andamento
 
-**Atualizado:** 2026-12-17 (America/Sao_Paulo)  
+**Atualizado:** 2027-01-01 (America/Sao_Paulo)  
 **Main observada no kickoff:** 0b805d71ac73e3bd6a1b22853a8bda08132be8f1.  
 **Missão ativa:** M0007 — Configuração e ciclo de vida dos provedores.  
 **Branch:** mission/M0007-provider-lifecycle.  
 **M0006:** DONE — 6/6 AC PASS e integrada.  
-**M0007:** IN_PROGRESS; 0/6 AC PASS; 6 NOT_VERIFIED.
+**M0007:** IN_PROGRESS; 4/6 AC PASS (01, 04, 05, 06); 2 NOT_VERIFIED (02, 03), após CI #222.
 
 ## Decisão aprovada pelo usuário
 
@@ -42,3 +42,19 @@
 2. Revisar dependências Rust e implementar contratos/configuração tipada e adapter Ollama desacoplado do model ID.
 3. Implementar catálogo/seleção/troca validada de modelos, com preservação do modelo ativo em falha e snapshot por requisição.
 4. Criar testes de contrato, negativos, timeout/cancelamento e integração real opt-in; atualizar evidências por AC.
+
+
+## Atualização de continuidade — CI #222 (2027-01-01)
+
+A CI mais recente localizada para o HEAD de M0007 é o run #222, commit `60afa4000f4c8c6853c9815bcb7792cc25d2241c`, concluído em 2026-12-17 com SUCCESS em 3/3 jobs.
+
+- AC-01 PASS: catálogo, metadata, troca real qwen3.5:2b → qwen3.5:0.8b, snapshot imutável e inferência local.
+- AC-04 PASS: classificação e mensagens acionáveis/sanitizadas testadas.
+- AC-05 PASS: capabilities não presumidas e /api/show live.
+- AC-06 PASS: contratos/testes de sucesso, erro e timeout. Cancelamento permanece não suportado/Unknown.
+- AC-02 NOT_VERIFIED: troca inválida/timeout preserva a seleção, mas falta configuração tipada/persistente para testar rejeição antes de salvar.
+- AC-03 NOT_VERIFIED: redaction e SecretStore testados; falta inspeção end-to-end de logs/export/configuração da aplicação.
+
+M0007 segue IN_PROGRESS. Próxima etapa dentro da própria M0007: configuração persistente tipada e ligação da UI Providers ao serviço; em paralelo, fechar a matriz de exposição de credenciais. Não iniciar M0008 e não reabrir missões concluídas.
+
+Ver `07_STATE/EVIDENCE/M0007/CI-RUN-222-2026-12-17.md` para os detalhes.

@@ -1,11 +1,11 @@
 # Estado persistente do projeto Capri
 
-**Atualizado:** 2026-12-17  
+**Atualizado:** 2027-01-01 (revisão da CI #222)  
 **Fase:** P02 — configuração e ciclo de vida dos provedores.  
 **Commit de integração do código M0006:** f1e99da59acdb3cb46e9afe0501bc54f61968aa8.  
 **M0005:** DONE — 6/6 PASS, PR #9 integrada.  
 **M0006:** DONE — 6/6 critérios PASS, PR #11 integrada.  
-**M0007:** IN_PROGRESS — par inicial aprovado por DEC-013; 0/6 AC PASS, 6 NOT_VERIFIED.
+**M0007:** IN_PROGRESS — 4/6 AC PASS (01, 04, 05, 06); 2 NOT_VERIFIED (02, 03), após CI #222.
 
 ## Estado técnico
 
@@ -36,3 +36,13 @@
 - Expandir a validação de credenciais para isolamento entre usuários e cenários de reinício/logoff/login do ADR-CAPRI-013.
 - Manter endpoints não aprovados deny-by-default, segredos fora de config/log/export e capabilities não presumidas.
 - Não promover critérios para PASS sem código, teste, artefato e evidência revisados no HEAD final.
+
+
+## Atualização de estado — 2027-01-01
+
+- PR #15 / M0007 HEAD `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: GitHub Actions run #222, evento pull_request, SUCCESS, 3/3 jobs.
+- Evidência detalhada: `07_STATE/EVIDENCE/M0007/CI-RUN-222-2026-12-17.md`.
+- AC-M0007-01, 04, 05 e 06: PASS; AC-M0007-02 e 03: NOT_VERIFIED. Nenhum critério FAIL.
+- M0007 continua IN_PROGRESS; a CI não substitui configuração tipada/persistente, integração da UI ou inspeção end-to-end de segredos.
+- Credential Manager foi exercitado com valor dummy entre processos com novos tokens de logon do mesmo SID. Não há prova de isolamento entre usuários diferentes ou reboot completo.
+- Nenhum teste foi executado localmente nesta revisão; resultados somente do runner GitHub Actions. Nenhuma missão futura foi iniciada.

@@ -2,7 +2,7 @@
 
 **Fase:** P02  
 **Ordem:** 06  
-**Estado:** `IN_PROGRESS` — backend de seleção, adapter Ollama e SecretStore implementados na branch; validação live, configuração persistente e integração da UI ainda pendentes.  
+**Estado:** `IN_PROGRESS` — 4/6 AC PASS após CI #222; configuração persistente e integração UI/segredos ainda pendentes.  
 **Dependências:** M0005 (`DONE`), M0003 (`DONE`); M0006 (`DONE`) confirmada como contexto de shell.  
 **Branch:** `mission/M0007-provider-lifecycle`.  
 **Base inicial da branch:** `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.  
@@ -67,24 +67,24 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 
 ## 8. Critérios de aceitação
 
-- [ ] **AC-M0007-01:** O par inicial está enumerado/versionado e o adapter não é fixado a um único modelo; a seleção de outro modelo disponível pode ser validada e ativada para novas requisições sem redirecionar requisições em andamento.
+- [x] **AC-M0007-01:** O par inicial está enumerado/versionado e o adapter não é fixado a um único modelo; a seleção de outro modelo disponível pode ser validada e ativada para novas requisições sem redirecionar requisições em andamento.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-01.md`.
-  - Estado: `NOT_VERIFIED`.
+  - Estado: `PASS`.
 - [ ] **AC-M0007-02:** Configuração inválida não é salva/ativada silenciosamente; uma troca inválida não substitui o modelo ativo anterior.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-02.md`.
   - Estado: `NOT_VERIFIED`.
 - [ ] **AC-M0007-03:** Credencial não aparece em logs, export ou config texto puro.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-03.md`.
   - Estado: `NOT_VERIFIED`.
-- [ ] **AC-M0007-04:** Falhas comuns são classificadas com mensagem acionável.
+- [x] **AC-M0007-04:** Falhas comuns são classificadas com mensagem acionável.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-04.md`.
-  - Estado: `NOT_VERIFIED`.
-- [ ] **AC-M0007-05:** Capabilities do provider não são presumidas nem inventadas.
+  - Estado: `PASS`.
+- [x] **AC-M0007-05:** Capabilities do provider não são presumidas nem inventadas.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-05.md`.
-  - Estado: `NOT_VERIFIED`.
-- [ ] **AC-M0007-06:** Testes de contrato cobrem sucesso, erro, timeout e cancelamento quando suportado.
+  - Estado: `PASS`.
+- [x] **AC-M0007-06:** Testes de contrato cobrem sucesso, erro, timeout e cancelamento quando suportado.
   - Evidência: `07_STATE/EVIDENCE/M0007/AC-M0007-06.md`.
-  - Estado: `NOT_VERIFIED`.
+  - Estado: `PASS`.
 
 ## 9. Plano de validação
 
@@ -122,9 +122,9 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 - Run #196 (PR) compilou com sucesso o binário do probe Ollama, mas o passo PowerShell terminou antes de iniciar o servidor porque invocava `ollama version` em vez do argumento CLI `--version`. O job não provou catálogo, troca ou inferência. Os jobs Windows x64 e Windows 11 estavam em andamento no momento da inspeção; a execução de persistência do job x64 estava sujeita ao mesmo problema de nome.
 - Correções preparadas para a próxima revisão: encurtar o nome da conta temporária; remover a chamada CLI de versão e não duplicar inferência; o binário Rust será a fonte única do teste `/api/generate`. Testes adicionais de timeout, classificação e mensagens acionáveis também foram preparados.
 - Evidências individuais: `07_STATE/EVIDENCE/M0007/AC-M0007-01.md` a `AC-M0007-06.md`. Todas permanecem `NOT_VERIFIED` até CI no HEAD atualizado e revisão dos artefatos.
-- Critérios aprovados: 0/6.
+- Critérios aprovados: 4/6 (AC-01, AC-04, AC-05, AC-06), conforme CI #222.
 - Critérios reprovados: 0.
-- Critérios não verificados: 6.
+- Critérios não verificados: 2 (AC-02 e AC-03).
 - Estado: `IN_PROGRESS`.
 
 ## 12. Encerramento
@@ -138,3 +138,12 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 > Você é o agente de desenvolvimento da Capri. Leia as entradas obrigatórias listadas nesta missão integralmente. Confirme o HEAD atual da `main`, PRs abertas, branch, SHA e working tree disponível (ou `NOT_VERIFIED`). Execute exclusivamente M0007.
 >
 > DEC-013 já aprovou Ollama local + Qwen3.5:2b como primeiro par, com requisito obrigatório de catálogo e troca posterior de modelo sem hardcode. Não tratar Qwen como modelo único. Aplicar a política já aprovada em DEC-014: CRED_PERSIST_LOCAL_MACHINE explícito, sem default/fallback; validar todos os cenários do ADR-CAPRI-013. Não peça nem grave segredo real no chat. Em seguida, implemente configuração tipada, SecretStore, provider adapter/gateway, capacidades verificadas, classificação de erros e testes de contrato, incluindo troca validada e snapshot de modelo por requisição. Siga limites da baseline, ADR-CAPRI-013, PROVIDER_CONTRACT e SECURITY_RULES. Não enviar dados para serviços externos sem aprovação específica. Não fazer merge/publicação sem autorização. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha o relatório e prepare handoff/prompt completo. Se bloqueado, mantenha critérios NOT_VERIFIED e registre a decisão exata necessária.
+
+
+## Addendum de execução — CI #222 (revisão em 2027-01-01)
+
+A execução #222, no SHA `60afa4000f4c8c6853c9815bcb7792cc25d2241c`, terminou SUCCESS em 3/3 jobs: Ollama live, Windows x64 MSVC e Windows 11 GUI smoke. Relatório: `07_STATE/EVIDENCE/M0007/CI-RUN-222-2026-12-17.md`.
+
+**Estado atualizado:** 4/6 AC PASS (01, 04, 05, 06), 0 FAIL e 2 NOT_VERIFIED (02, 03). M0007 continua IN_PROGRESS. Gaps: configuração tipada/persistente, integração da UI Providers e inspeção end-to-end de logs/export/configuração. A matriz de logon confirmou apenas processos com novos tokens do mesmo SID; não confirmou isolamento entre usuários diferentes nem reboot completo.
+
+Não houve build ou teste local nesta revisão; os resultados são exclusivamente do GitHub Actions. PR #15 continua Draft, sem merge.

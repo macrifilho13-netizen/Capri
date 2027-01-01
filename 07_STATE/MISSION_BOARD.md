@@ -1,9 +1,9 @@
 # Quadro de missões — Capri
 
-**Atualizado:** 2026-12-17  
+**Atualizado:** 2027-01-01  
 **Commit de integração do código M0006:** f1e99da59acdb3cb46e9afe0501bc54f61968aa8  
 **M0006:** DONE — 6/6 AC PASS, PR #11 integrada.  
-**Missão ativa:** M0007 — IN_PROGRESS; backend inicial implementado na PR #15, validação e integração final pendentes.
+**Missão ativa:** M0007 — IN_PROGRESS; 4/6 AC PASS após CI #222, configuração persistente e integração UI ainda pendentes.
 
 | ID | Fase | Estado | Progresso | Dependência | Observação |
 |---|---|---|---:|---|---|
@@ -13,7 +13,7 @@
 | M0004 | P01 | DONE | 100% (6/6) | M0003 | PR #8 |
 | M0005 | P01 | DONE | 100% (6/6 PASS) | M0004 | PR #9 |
 | M0006 | P02 | DONE | 100% (6/6 AC PASS) | M0005 | PR #11 merged |
-| **M0007** | P02 | **IN_PROGRESS** | **0% AC PASS (6 NOT_VERIFIED)** | M0005, M0003 | Backend de catálogo/troca, adapter Ollama e SecretStore em PR #15; CI live, configuração persistente e UI ainda pendentes |
+| **M0007** | P02 | **IN_PROGRESS** | **4/6 AC PASS (2 NOT_VERIFIED)** | M0005, M0003 | CI #222 SUCCESS: Ollama live, testes de contrato, Credential Manager same-SID logon e GUI smoke; configuração persistente/UI pendentes |
 | M0008 | P02 | BLOCKED | 0% | M0006, M0007 | Aguarda M0007 |
 | M0009–M0019 | P03–P06 | BLOCKED | 0% | Conforme missão | Não iniciar |
 
@@ -26,3 +26,11 @@
 - Requisito adicional explícito: permitir enumerar e trocar modelos disponíveis sem hardcode do Qwen; validar a troca, preservar seleção anterior se falhar e não redirecionar requisições em curso.
 - ACs: 0 PASS, 0 FAIL, 6 NOT_VERIFIED; evidências individuais AC-M0007-01 a AC-M0007-06 criadas.
 - Persistência selecionada em DEC-014: CRED_PERSIST_LOCAL_MACHINE; implementação backend existe, mas novos logons, isolamento entre usuários e restart permanecem sem prova.
+
+
+## Atualização de evidência — 2027-01-01
+
+- PR #15: HEAD `60afa4000f4c8c6853c9815bcb7792cc25d2241c`; run #222 SUCCESS, 3/3 jobs.
+- M0007: AC-01, AC-04, AC-05 e AC-06 PASS; AC-02 e AC-03 NOT_VERIFIED; nenhum FAIL.
+- A missão permanece IN_PROGRESS. Não iniciar M0008 antes do encerramento formal de M0007.
+- Evidência detalhada: `07_STATE/EVIDENCE/M0007/CI-RUN-222-2026-12-17.md`.

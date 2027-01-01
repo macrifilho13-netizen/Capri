@@ -74,3 +74,22 @@ flowchart TD
 - [x] CI pré-merge e CI pós-merge verificadas; limites preservados.
 - [x] M0007 está READY e é a única próxima missão selecionada.
 - [ ] Execução de M0007 ainda não iniciada.
+
+## Extensões planejadas — P07 pós-1.0
+
+As novas IDs são estáveis e não renumeram missões anteriores. Estas missões são propostas de expansão; não alteram o estado das missões atuais nem liberam execução antes dos gates indicados.
+
+| ID | Fase | Missão | Dependências | Estado |
+|---|---|---|---|---|
+| M0020 | P07 | Provedores remotos, function calling e recursos gratuitos da Google | M0007, M0008, M0009, M0011, M0017, M0019 | PROPOSED — post-1.0 / CR de egress quando aplicável |
+| M0021 | P07 | Ferramentas nativas de arquivos, workspace e sistema Windows | M0009, M0011, M0013, M0014, M0017, M0019 | PROPOSED — post-1.0 |
+| M0022 | P07 | Perfis de autonomia e workflows autônomos controlados | M0011, M0014, M0015, M0017, M0019, M0020, M0021 | PROPOSED — CR de autonomia obrigatório |
+
+### Dependências das extensões
+
+- M0019 libera o início da fase P07.
+- M0020 depende de M0007/M0008/M0009/M0011/M0017 e M0019.
+- M0021 depende de M0009/M0011/M0013/M0014/M0017 e M0019.
+- M0022 depende de M0011/M0014/M0015/M0017/M0020/M0021/M0019 e de Change Request aprovada.
+
+M0022 permanece bloqueada até CR aprovada. Não iniciar estas missões no mesmo fluxo da M0007–M0019 nem reabrir missão concluída sem evidência técnica e controle de mudança.

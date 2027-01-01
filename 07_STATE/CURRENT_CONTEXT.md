@@ -18,7 +18,7 @@ O usuário informou que o desenvolvimento avançou até M0012 e não deseja volt
 - Repositório: https://github.com/macrifilho13-netizen/Capri
 - Visibilidade da API: **público** (`private:false`), divergente da DEC-004. Não adicionar segredos, arquivos privados ou dados confidenciais.
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
-- M0007 branch: `mission/M0007-provider-lifecycle`, HEAD `e08473d26cac00bd2cfdeb95846aeed30da980dd`.
+- M0007 branch: `mission/M0007-provider-lifecycle`, HEAD `f0c31c194dba202d0ee9d4873cfa56c87049195a`.
 - PR #15: aberta, Draft, sem merge.
 - PR #16: documentação, aberta, Draft, sem merge.
 - Worktree/checkout local mais recente: **NOT_VERIFIED**.
@@ -33,8 +33,10 @@ A branch #15 agora inclui:
 
 Validação:
 - Run #222 no SHA anterior `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: SUCCESS 3/3; AC-01/04/05/06 PASS nesse SHA; AC-02/03 NOT_VERIFIED.
-- Run #239 no HEAD `e08473d`: CANCELLED; validação Windows x64 cancelada e jobs de Ollama/GUI pulados por evento push.
-- Run #240 no mesmo HEAD: CANCELLED nos três jobs; os passos centrais de validação/build foram interrompidos. Não há PASS para esse HEAD.
+- Run #239 no SHA `e08473d`: CANCELLED; etapa Windows x64 terminou com failure e job cancelado; Ollama/GUI skipped pelo evento push.
+- Run #240 no SHA `e08473d`: CANCELLED nos três jobs.
+- Runs #241/#242 no SHA `36e1e366`: interrupção por rustfmt no teste de substituição/remoção.
+- HEAD atual `f0c31c1` acrescenta teste de substituição e remoção de preferência. Runs #243 (push) e #244 (pull_request) IN_PROGRESS na última consulta; nenhum resultado antecipado.
 - Testes locais: NÃO EXECUTADOS nesta sessão; não houve acesso a checkout/terminal local.
 
 Comentário de revisão #6585542684 publicado na PR #15 sobre reparse points Windows e TOCTOU em `provider_configuration_file.rs`. Corrigir com operação por handle e testes Windows específicos antes de considerar a persistência segura.

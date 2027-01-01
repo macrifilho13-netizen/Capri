@@ -28,7 +28,9 @@ Provider adapter remoto, tool-calling normalizado, política de egress por desti
 ## 4. Restrições de dados e uso
 
 - Os termos vigentes da Gemini API classificam uso gratuito como Unpaid Services. O conteúdo enviado e respostas podem ser usados para melhorar produtos; revisores humanos podem ler/anotar o input/output. A missão deve implementar bloqueio de contexto pessoal, sensível ou confidencial para tiers que não permitem tais dados.
-- Verificar redação vigente dos termos, região disponível e finalidade permitida para o uso pessoal da Capri antes de habilitar o provider. Se o caso de uso pessoal não estiver permitido ou a política não puder ser aplicada, não integrar como provider utilizável.
+- Os termos adicionais vigentes definem uso para desenvolvedores que constroem com modelos Google em contexto profissional ou empresarial, não para uso consumidor. Verificar se o caso de uso concreto da Capri é elegível antes de habilitar o provider; se uso pessoal/consumidor não estiver permitido, não integrar como provider utilizável.
+- Os termos vigentes também informam que Unpaid Services podem usar prompts/respostas para melhorar produtos e que revisores humanos podem processar esses dados. Não enviar dados pessoais, sensíveis ou confidenciais a esse tier.
+- Rate limits variam por projeto e modelo e são medidos em dimensões como RPM, TPM e RPD. Consultar limites ativos e tratar 429/Retry-After; nunca hardcode quotas supostamente permanentes.
 - A existência de billing pode alterar o enquadramento de dados mesmo quando algum recurso/limite aparece sem custo. Confirmar a situação real do projeto e os termos; não inferir.
 - Não enviar arquivos locais, histórico completo, clipboard, screenshots, credenciais ou conteúdo de outras conversas por conveniência. Context Composer e egress policy escolhem o mínimo necessário por chamada.
 - Dados locais só podem ser enviados mediante autorização de egress específica e compatível com o tier/termos.

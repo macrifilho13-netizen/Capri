@@ -64,9 +64,7 @@ impl FileProviderConfigurationRepository {
         Self { state_dir }
     }
 
-    fn resolve_state_dir(
-        local_app_data: PathBuf,
-    ) -> Result<StateDir, ProviderConfigurationError> {
+    fn resolve_state_dir(local_app_data: PathBuf) -> Result<StateDir, ProviderConfigurationError> {
         // Não canonicalizar nem voltar a usar um caminho depois de estabelecer a capability:
         // StateDir percorre os componentes e recusa symlink/reparse point em cada abertura.
         let state_path = local_app_data.join("Capri").join("config");
@@ -82,9 +80,7 @@ impl FileProviderConfigurationRepository {
         for attempt in 0..MAX_ATTEMPTS {
             match StateDir::create(path) {
                 Ok(directory) => return Ok(directory),
-                Err(error)
-                    if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS =>
-                {
+                Err(error) if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS => {
                     thread::sleep(Duration::from_millis(50));
                 }
                 Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
@@ -188,9 +184,7 @@ impl FileProviderConfigurationRepository {
             .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)
     }
 
-    fn delete_from_state(
-        state_dir: &StateDir,
-    ) -> Result<(), ProviderConfigurationError> {
+    fn delete_from_state(state_dir: &StateDir) -> Result<(), ProviderConfigurationError> {
         // A remoção aceita somente arquivo regular. A chamada remove() é relativa ao
         // handle; no Windows, a abertura final também recusa qualquer reparse point.
         match state_dir.stat(CONFIGURATION_FILE) {
@@ -269,8 +263,8 @@ mod tests {
     use std::{
         fs,
         sync::{
-            atomic::{AtomicU64, Ordering},
             Barrier,
+            atomic::{AtomicU64, Ordering},
         },
     };
 
@@ -545,7 +539,8 @@ mod tests {
             std::process::id()
         ));
         fs::create_dir_all(&outside).unwrap();
-        symlink_dir(&outside, &junction).expect("Windows CI must permit creation of a test reparse point");
+        symlink_dir(&outside, &junction)
+            .expect("Windows CI must permit creation of a test reparse point");
 
         assert!(FileProviderConfigurationRepository::create_state_dir(&junction).is_err());
 

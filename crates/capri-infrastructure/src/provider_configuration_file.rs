@@ -89,9 +89,9 @@ impl FileProviderConfigurationRepository {
                     }
                     thread::sleep(Duration::from_millis(50));
                 }
-                Err(error) => {
+                Err(_error) => {
                     #[cfg(test)]
-                    eprintln!("StateDir::create non-retryable error: {error:?}");
+                    eprintln!("StateDir::create non-retryable error: {_error:?}");
                     return Err(ProviderConfigurationError::RepositoryUnavailable);
                 }
             }

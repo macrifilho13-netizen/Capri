@@ -41,6 +41,12 @@ pub struct FileProviderConfigurationRepository {
     file_path: Option<PathBuf>,
 }
 
+impl Default for FileProviderConfigurationRepository {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl FileProviderConfigurationRepository {
     /// Resolve LocalAppData through the Windows Known Folder API via the safe dirs API.
     /// On path-resolution failure the app still starts, but config operations fail closed.

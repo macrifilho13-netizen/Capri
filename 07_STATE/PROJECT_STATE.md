@@ -1,3 +1,14 @@
+## Snapshot de retomada — M0007/R5 — 2027-01-01
+
+- Repositório: `macrifilho13-netizen/Capri`; branch `mission/M0007-provider-lifecycle`; HEAD pré-atualização documental `e6434a1aba7fed72c3dc6bdaa5adc47542bdd67a`.
+- PR #15 Draft/open; main `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` inalterada.
+- M0007 IN_PROGRESS: 4/6 PASS; AC-02/03 NOT_VERIFIED; M0008 BLOCKED; M0001–M0006 DONE.
+- CI #255 terminou CANCELLED na tentativa 3. Os testes parciais das tentativas anteriores não cobrem R5; CI #252 3/3 SUCCESS permanece evidência histórica e também não cobre R5.
+- Pesquisa de `bcode_confined_fs 0.0.1-alpha.1`: API handle-relative e link_count são promissores, mas licença MPL-2.0, versão alpha, classificação restrita de reparse tags e `SHARE_ALL` com FILE_SHARE_DELETE impedem adoção como correção. Detalhes na avaliação R5.
+- Nenhuma modificação de código ou teste foi executada nesta retomada. O risco M0007-R5 continua OPEN e AC-02/03 NOT_VERIFIED.
+
+---
+
 # Estado persistente do projeto Capri
 
 **Atualizado:** 2027-01-01 — CI #252 (PR #15).

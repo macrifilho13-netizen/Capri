@@ -2,7 +2,7 @@
 
 ## Aviso de reconciliação de estado — 2027-01-01
 
-O quadro abaixo não deve ser tratado como fotografia completa do estado atual. A main remota observada nesta auditoria permanece no commit 0b805d71ac73e3bd6a1b22853a8bda08132be8f1 (2026-12-17). A branch mission/M0007-provider-lifecycle e a PR #15 indicam M0007 IN_PROGRESS. O HEAD atual observado é `856f3bbd0928084800aff96de971b6b1daf30ce3`; run #222 (SHA antigo) passou com 4/6 AC PASS; #239/#240 foram CANCELLED; #241/#242 foram interrompidos por rustfmt; #243 falhou por Clippy no HEAD `f0c31c1`; #244 terminou CANCELLED; #245 no SHA 6544d3e permanece IN_PROGRESS no job Windows x64; #246/#247 foram CANCELLED; #248 no HEAD 856f3bb está IN_PROGRESS nos três jobs PR (Windows x64, Ollama live, GUI). Os commits b904205/1a3a35f/856f3bb são atualizações documentais/evidência, não mudanças Rust. Em conversas recentes de 2026-12-30, o usuário informou avanço do projeto até M0012; não foi possível localizar branches/PRs remotas M0008–M0012 nem inspecionar a worktree local nesta auditoria. **A ausência de referências remotas não prova que o trabalho local não exista.**
+O quadro abaixo não deve ser tratado como fotografia completa do estado atual. A main remota observada nesta auditoria permanece no commit 0b805d71ac73e3bd6a1b22853a8bda08132be8f1 (2026-12-17). A branch mission/M0007-provider-lifecycle e a PR #15 indicam M0007 IN_PROGRESS. O HEAD documental atual é `eaf3fb73d345f1750a8847555c0e816acf296237`; o código Rust permanece no SHA `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`. run #222 (SHA antigo) passou com 4/6 AC PASS; #239/#240 foram CANCELLED; #241/#242 foram interrompidos por rustfmt; #243 falhou por Clippy no HEAD `f0c31c1`; #244 terminou CANCELLED; #245 no SHA 6544d3e permanece IN_PROGRESS no job Windows x64; #246/#247 foram CANCELLED; #248 no SHA 856f3bb teve tentativa 1 CANCELLED; tentativa 2 parcial colocou Ollama live em execução e manteve Windows x64/GUI CANCELLED. Os commits b904205/1a3a35f/856f3bb são atualizações documentais/evidência, não mudanças Rust. Em conversas recentes de 2026-12-30, o usuário informou avanço do projeto até M0012; não foi possível localizar branches/PRs remotas M0008–M0012 nem inspecionar a worktree local nesta auditoria. **A ausência de referências remotas não prova que o trabalho local não exista.**
 
 RECONCILIATION_REQUIRED é um sinal documental, não um novo estado formal de missão. Não reabrir, reescrever ou reiniciar missão concluída por causa deste snapshot. Antes de selecionar a próxima missão, localizar a worktree/branch mais recente e verificar ACs e evidências já produzidas. Até essa conferência, não há uma próxima missão selecionada com segurança.
 
@@ -86,7 +86,7 @@ flowchart TD
 - [ ] Obter a fotografia da worktree/branch atual e localizar evidências M0007–M0012 antes de selecionar missão.
 - [ ] Confirmar o primeiro próximo trabalho pela DAG depois da reconciliação.
 
-**Não iniciar M0001, não redefinir M0008–M0012 como pendentes e não editar os respectivos documentos históricos por causa deste snapshot. M0007 está incompleta na PR #15; a missão do workspace local não pode ser escolhida até reconciliação.**
+**Não iniciar M0001, não redefinir M0008–M0012 como pendentes e não editar os respectivos documentos históricos por causa deste snapshot. M0007 está incompleta na PR #15; M0007-R5 (reparse point/hard link/TOCTOU) foi registrado como OPEN; a missão do workspace local não pode ser escolhida até reconciliação.**
 
 ## Extensões planejadas — P07 pós-1.0
 

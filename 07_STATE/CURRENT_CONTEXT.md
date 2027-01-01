@@ -18,7 +18,7 @@ O usuário informou que o desenvolvimento avançou até M0012 e não deseja volt
 - Repositório: https://github.com/macrifilho13-netizen/Capri
 - Visibilidade da API: **público** (`private:false`), divergente da DEC-004. Não adicionar segredos, arquivos privados ou dados confidenciais.
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
-- M0007 branch: `mission/M0007-provider-lifecycle`, HEAD `856f3bbd0928084800aff96de971b6b1daf30ce3`.
+- M0007 branch: `mission/M0007-provider-lifecycle`, HEAD `eaf3fb73d345f1750a8847555c0e816acf296237` (code SHA `6544d3e`; commits posteriores são Markdown).
 - PR #15: aberta, Draft, sem merge.
 - PR #16: documentação, aberta, Draft, sem merge.
 - Worktree/checkout local mais recente: **NOT_VERIFIED**.
@@ -60,3 +60,16 @@ Obter acesso ao workspace/checkout utilizado no desenvolvimento mais recente e, 
 `git remote -v`
 
 Depois localizar o handoff e as evidências de M0012; comparar com branches/PRs remotas. Não executar checkout, reset, clean, rebase, cherry-pick, merge ou push durante o inventário. Só então decidir se M0007 ou a etapa seguinte exige retomada.
+
+
+## Addendum remoto — 2027-01-01, 19:30 BRT
+
+A PR #15 avançou para HEAD `eaf3fb73d345f1750a8847555c0e816acf296237`. Os dois commits finais `04d1939` e `eaf3fb7` são apenas documentação/evidência; o último código Rust permanece no commit `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+
+- Run #245 (push no SHA de código 6544d3e): ainda IN_PROGRESS no único job Windows x64, sem conclusão observada.
+- Run #248 (pull_request no SHA documental 856f3bb): tentativa 1 CANCELLED nos três jobs. Foi disparada uma tentativa 2 parcial: somente Ollama live entrou na fila/em execução; Windows x64 e Windows 11 GUI permanecem CANCELLED. Não há resultado final nem 3/3 PASS.
+- M0007 report e `07_STATE/RISK_REGISTER.md` agora registram M0007-R5 para reparse points/junctions, hard links e TOCTOU. PR review #6585542684 permanece relevante; a implementação no SHA de código ainda usa `symlink_metadata` e operações por caminho.
+- Cap-std é candidato de estudo, não dependência adotada nem solução verificada. A documentação descreve `Dir` como diretório aberto e operações relativas; a documentação alerta que no Windows a abertura do handle de diretório não deve permitir FILE_SHARE_DELETE para evitar corridas. Testes de junction/reparse/hardlink continuam obrigatórios.
+- Nenhum teste local foi executado; checkout não foi disponibilizado e a tentativa de clone registrada anteriormente falhou por DNS.
+
+Não promover AC-02/03, não encerrar M0007 e não selecionar missão posterior. Primeiro recuperar a worktree que contém o avanço reportado até M0012 e reconciliar as provas sem reabrir missão concluída.

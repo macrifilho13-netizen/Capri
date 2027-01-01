@@ -143,3 +143,47 @@ Após a tentativa 2 ser concluída CANCELLED, foi solicitada reexecução isolad
 - Resultado geral da tentativa 3: workflow CANCELLED. Não foram iniciados novos retries automáticos depois desta tentativa.
 
 **Síntese:** os testes de workspace que terminaram na tentativa 1 permanecem PASS para as suites executadas (19, 14, 3 e 17 testes; nenhuma falha reportada). A tentativa 2 também concluiu Clippy completo do workspace e verificações arquiteturais, mas não concluiu o teste completo do workspace. A tentativa 3 não avançou para validações de código no job Windows x64. Nenhuma tentativa executou a matriz R5.
+
+
+
+## 11. Candidato adicional avaliado — bcode_confined_fs 0.0.1-alpha.1 (2027-01-01)
+
+**Upstream:** `BSteffaniak/bcode`, `packages/confined-fs`.  
+**Versão do workspace:** `0.0.1-alpha.1`.  
+**Licença declarada pelo workspace:** MPL-2.0. O manifesto do pacote herda `license` e `version` do workspace; a revisão de licença e obrigações de distribuição ainda seria necessária antes de qualquer adoção.  
+**Decisão:** candidato de pesquisa; não adotado e não adicionado ao Cargo.toml/Cargo.lock.
+
+### Superfície que ajuda
+
+- `Dir::open_strict` caminha os componentes do diretório por handles e recusa links name-surrogate; `Dir::open_dir` e `Dir::open_file` trabalham relativamente ao handle retido.
+- `Dir::metadata`, `metadata_at` e `File` aberto expõem identidade do objeto; `Metadata::link_count()` retorna a contagem de hard links obtida no handle.
+- A API oferece `rename`, `remove_file`, `hard_link` e `as_file()`; o código Windows consulta `FILE_ID_INFO` e `BY_HANDLE_FILE_INFORMATION`.
+- O código de sistema Windows usa `windows-sys`/WDK e encapsula chamadas `unsafe` dentro da dependência. Uma integração pela API pública não exigiria introduzir `unsafe` nas crates Capri, mas exige auditoria do código nativo e da cadeia transitiva.
+- A crate retorna `std::fs::File` para arquivos e diretórios. A API estável `std::os::windows::fs::MetadataExt::file_attributes()` permite consultar atributos no handle; a flag `FILE_ATTRIBUTE_REPARSE_POINT` é distinta da classificação limitada a name-surrogate usada em `EntryKind::Symlink`. Isso é uma possível defesa complementar, não uma prova feita nesta sessão.
+
+### Lacunas que impedem adoção para M0007-R5
+
+1. O backend Windows define `SHARE_ALL = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE` e usa esse modo nas aberturas `NtCreateFile`/CreateFileW. A API pública `OpenOptions` não oferece `share_mode`. Portanto, a abertura de handles não demonstra exclusão de rename/delete concorrente; o modo atual permite compartilhamento de delete.
+2. A documentação da própria crate diz que, no Windows, somente reparse points name-surrogate (symlinks, junctions e mount points) são classificados como links; os demais tags são tratados como arquivos/diretórios comuns. A consulta de `file_attributes()` ao objeto efetivamente aberto precisa ser integrada e provada em todos os pontos da caminhada, inclusive no diretório raiz e no arquivo final. Não basta verificar apenas `EntryKind`.
+3. Os testes upstream inspecionados incluem junction de diretório e contagem/identidade de hard links, mas não constituem a matriz Capri de todos os reparse tags e rename/remove adversarial concorrente. O teste de substituição com leitor aberto, junto do `SHARE_ALL`, demonstra que compartilhamento de delete é permitido; não demonstra proteção contra race.
+4. A identidade e a contagem de links no objeto aberto não resolvem, isoladamente, uma troca concorrente do nome de destino na publicação/substituição. É necessário definir uma primitiva de commit atômico cujo alvo não possa ser substituído entre validação e uso, ou um mecanismo de exclusão verificável.
+5. O pacote é alpha e herda licença MPL-2.0. A política `01_GOVERNANCE/DEPENDENCY_AND_LICENSE_POLICY.md` exige avaliação da licença, versão, dependências, manutenção, advisories, superfície nativa e justificativa antes da introdução. A adoção não está autorizada por esta avaliação.
+
+### Matriz de prova ainda exigida
+
+- Arquivo normal e cada operação load/save/delete ancorada a handles.
+- Rejeição de todos os objetos com `FILE_ATTRIBUTE_REPARSE_POINT`, além de symlink, junction e mount point específicos.
+- Contagem de hard links igual ao valor permitido, identidade consistente entre o handle aberto e a operação que o usa.
+- Corrida concorrente de rename/remove do diretório pai, arquivo final e destino de substituição.
+- Tentativas de hard link durante a operação e teste de share modes/ACL em Windows.
+- Falha fechada sem alterar a configuração válida anterior; fixture e limpeza determinísticos.
+
+### Resultado desta sessão
+
+- Inspeção estática de manifestos, API pública e backend Windows do upstream.
+- Identificada a licença MPL-2.0 herdada do workspace, versão alpha e uso de `SHARE_ALL`.
+- Nenhum pacote foi adicionado; nenhum arquivo Rust, Cargo.toml ou Cargo.lock de Capri foi modificado.
+- Não foram executados cargo fmt, Clippy, build, testes locais ou testes Windows R5 nesta sessão.
+- M0007-R5 continua OPEN; AC-M0007-02 e AC-M0007-03 permanecem NOT_VERIFIED.
+
+Referências upstream: [manifest do pacote](https://github.com/BSteffaniak/bcode/blob/master/packages/confined-fs/Cargo.toml), [API pública](https://github.com/BSteffaniak/bcode/blob/master/packages/confined-fs/src/lib.rs), [backend Windows](https://github.com/BSteffaniak/bcode/blob/master/packages/confined-fs/src/windows.rs).

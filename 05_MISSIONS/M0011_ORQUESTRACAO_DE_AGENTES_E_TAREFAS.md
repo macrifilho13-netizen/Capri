@@ -124,28 +124,3 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0009, M0010) estão `DONE` com evidências. Execute exclusivamente **M0011 — Orquestração de agentes e tarefas**. Objetivo: Coordenar agentes/tarefas com limites de recursos, estado e delegação controlada. Resultado esperado: Orchestrator com task graph, limites, cancelamento, estado observável e recuperação. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
-
-## Complemento de planejamento — tarefas duráveis e recuperação independente do provider
-
-O estado autoritativo da tarefa pertence à Capri; sessão remota, processo do modelo ou conversa aberta não é requisito de continuidade.
-
-### Estado persistente
-- Persistir localmente definição da tarefa, DAG/subtarefas, objetivo, estado, orçamento, deadline, provider/model selecionado, snapshot de capabilities, checkpoint atual, correlation IDs, OperationIntents e receipts das ferramentas.
-- Usar o repositório SQLite já decidido; não introduzir outro banco, serviço ou arquivo de estado concorrente.
-- Checkpoints em transações curtas nos limites consistentes: antes da inferência, após resposta do modelo, antes do dispatch, após resultado verificado e antes de marcar tarefa concluída.
-- IDs/tokens de sessão do provider são referências auxiliares, nunca a única fonte de contexto ou recuperação.
-- Reconstruir contexto usando conversas, checkpoints, decisões e resultados locais; enviar a outro provider somente o subconjunto permitido pela política de egress.
-- Estados distintos: PLANNED, RUNNING, WAITING_PROVIDER, WAITING_TOOL, WAITING_APPROVAL, CANCEL_REQUESTED, SUCCEEDED, FAILED, CANCELLED, UNKNOWN e RECOVERY_REQUIRED.
-- Timeout/desconexão depois do dispatch e antes do receipt gera UNKNOWN/RECOVERY_REQUIRED. O runtime inspeciona o alvo e reconcilia o efeito antes de retry. Operação não idempotente nunca é repetida cegamente.
-- Troca de provider/model ocorre em fronteira segura, preservando checkpoints, decisões, tool receipts e budgets. Não retargetar silenciosamente inferência já iniciada.
-- Preservar hard caps de concorrência e workers aprovados; adaptação CAR/CDF não soma RAM de nós como memória compartilhada.
-
-### Critérios complementares de aceitação
-- [ ] **AC-M0011-08:** Restart da aplicação preserva tarefas, checkpoints, decisões e receipts confirmados.
-  - Evidência: teste de restart com recuperação do mesmo task ID e sequência de eventos.
-- [ ] **AC-M0011-09:** Falha entre dispatch e confirmação produz estado incerto; recuperação verifica o efeito real antes de repetir.
-  - Evidência: injeção de falha antes/depois do efeito e teste de ausência de duplicação.
-- [ ] **AC-M0011-10:** Uma tarefa continua com outro provider/model em checkpoint seguro sem depender da sessão remota anterior.
-  - Evidência: teste com dois providers fake e contexto reconstruído do estado local.
-- [ ] **AC-M0011-11:** Cada transição, approval, revogação, troca de provider e resultado de ferramenta é auditável por IDs estáveis, sem secrets ou conteúdo sensível por padrão.
-  - Evidência: inspeção dos registros e testes de redaction.

@@ -35,7 +35,8 @@ As conversas recentes de 2026-12-30 indicam que o trabalho de desenvolvimento av
 - M0007: backend parcial descrito na PR #15 (catálogo/troca de modelos, adapter Ollama e SecretStore); configuração persistente, integração UI e verificações live ainda constavam pendentes no snapshot da branch. 0/6 AC PASS naquele snapshot.
 - M0008–M0012: progresso até M0012 reportado pelo usuário, mas a worktree/evidências atuais precisam ser localizadas e reconciliadas. Não editar conteúdo dessas missões nesta revisão.
 - M0013–M0019: estado de execução não determinado nesta auditoria; depende da reconciliação de M0007–M0012.
-- M0020–M0022: propostas P07 pós-1.0; M0022 exige Change Request de autonomia aprovada.
+- M0020–M0023: propostas P07 pós-1.0. M0020 trata inferência remota via API; M0023 trata execução de jobs por Kaggle Notebooks e depende de M0011/M0017/M0019/M0021 e CR de egress. M0022 continua dependente de CR de autonomia; workflows Kaggle também exigem M0023 concluída.
+- Kaggle não está autorizado operacionalmente nesta revisão: sem upload de dados, criação/submissão de notebook, uso de credenciais ou execução real.
 
 ## Próximo passo obrigatório
 

@@ -16,7 +16,7 @@ Você está iniciando um chat novo. Não presuma acesso ao histórico anterior. 
 Repo: https://github.com/macrifilho13-netizen/Capri
 - Visibilidade observada em 2027-01-01: público (`private:false`), divergindo de DEC-004 (privado). Tratar conteúdo como público; não adicionar segredos/dados privados.
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` (snapshot de 2026-12-17).
-- PR #15 / M0007: aberta, Draft, branch `mission/M0007-provider-lifecycle`, HEAD `e08473d26cac00bd2cfdeb95846aeed30da980dd`.
+- PR #15 / M0007: aberta, Draft, branch `mission/M0007-provider-lifecycle`, HEAD `f0c31c194dba202d0ee9d4873cfa56c87049195a`.
 - PR #16 / documentação: aberta, Draft, branch `docs/operational-capabilities-mission-refresh`; esta revisão documental não está integrada em main.
 - Checkout/worktree mais recente do usuário: NOT_VERIFIED nesta sessão.
 
@@ -31,8 +31,10 @@ A PR #15 contém:
 
 CI:
 - Run #222 no SHA anterior `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: SUCCESS 3/3; AC-01/04/05/06 PASS; AC-02/03 NOT_VERIFIED.
-- Run #239 no HEAD e08473d, evento push: CANCELLED no job Windows x64; Ollama/GUI skipped por filtro de evento.
-- Run #240 no mesmo HEAD, evento pull_request: CANCELLED nos 3 jobs. Nenhuma validação final desse HEAD foi concluída.
+- Run #239 no SHA e08473d, evento push: CANCELLED; validação Windows x64 falhou/foi cancelada e Ollama/GUI skipped pelo evento.
+- Run #240 no mesmo SHA: CANCELLED nos 3 jobs.
+- Runs #241/#242 no SHA 36e1e366 foram interrompidos por rustfmt.
+- HEAD atual f0c31c1 inclui teste de preferência substituída/removida. Runs #243 (push) e #244 (pull_request) IN_PROGRESS na última consulta; confirmar resultado atual antes de declarar qualquer PASS.
 - Testes locais nesta sessão: NÃO EXECUTADOS (sem checkout/terminal local).
 
 Revisão de segurança:

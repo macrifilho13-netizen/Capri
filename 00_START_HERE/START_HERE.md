@@ -12,7 +12,7 @@ Chegar a uma Capri 1.0 útil, segura, instalável e documentada, sem presumir qu
 4. `../02_PRODUCT/PRODUCT_VISION.md`, `V1_SCOPE.md`, `REQUIREMENTS.md`, `PLATFORM_SUPPORT.md`.
 5. `../04_ROADMAP/ROADMAP.md` e `PHASE_GATES.md`.
 6. `../07_STATE/PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `BACKLOG.md`.
-7. A missão liberada em `../05_MISSIONS/INDEX.md`.
+7. A missão ativa e o índice em `../05_MISSIONS/INDEX.md`, sempre depois de reconciliar o estado real do projeto.
 8. Prompts relevantes em `../09_PROMPTS/`.
 
 ## Como começar na prática
@@ -22,9 +22,9 @@ Chegar a uma Capri 1.0 útil, segura, instalável e documentada, sem presumir qu
 - Se houver acesso ao GitHub, confirmar identidade e repositório antes de qualquer modificação.
 - Se não houver acesso, produzir um diagnóstico do que está disponível e registrar o bloqueio; nunca simular o conteúdo remoto.
 
-## Primeira missão: M0001
+## Seleção da missão inicial ou de retomada
 
-M0001 é obrigatoriamente read-only. Não modificar código, workflow, configuração, dependência ou documentação do produto. O único trabalho permitido é inspecionar, inventariar, registrar evidência e propor ajuste. Essa proteção impede que a IA “conserte” algo sem compreender o contexto.
+**Não comece automaticamente pela M0001.** M0001 é a inspeção histórica inicial e só deve ser executada se o diagnóstico comprovar que ela ainda não foi concluída no estado autoritativo do projeto. Em repositório já em andamento, primeiro confronte `CURRENT_CONTEXT.md`, `PROJECT_STATE.md`, `MISSION_BOARD.md`, branches/PRs, handoffs e evidências com a worktree local disponível. Continue a missão realmente incompleta ou selecione a próxima `READY` pela DAG após validar dependências. Se snapshots divergirem ou a worktree não estiver acessível, marque a situação `NOT_VERIFIED`, preserve o conteúdo de missões concluídas e não reinicie o projeto do zero.
 
 ## O que constitui um avanço real
 

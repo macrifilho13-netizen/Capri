@@ -25,7 +25,7 @@ A main remota está desatualizada em relação aos artefatos de M0007 e à revis
 - **M0007:** último estado remoto observado é IN_PROGRESS. A branch M0007 registra adapter Ollama, catálogo/troca de modelos e SecretStore parcialmente implementados; validação live, configuração persistente e integração UI permaneciam pendentes naquele snapshot. Os seis ACs permaneciam NOT_VERIFIED.
 - **M0008–M0012:** o contexto recente de trabalho informado pelo usuário registra avanço até M0012. Esta auditoria não conseguiu inspecionar a worktree/branch nem localizar referências remotas que comprovem o estado de cada missão. Status de repositório: NOT_VERIFIED / reconciliação necessária; **não reabrir nem reescrever os documentos históricos dessas missões**.
 - **M0013–M0019:** estado atual não deve ser inferido a partir do quadro antigo; depende da confirmação da saída de M0012.
-- **M0020–M0022:** propostas P07 pós-1.0; sem autorização de implementação nesta atualização.
+- **M0020–M0023:** propostas P07 pós-1.0; M0023 nomeia Kaggle Notebooks como executor de jobs, distinto da inferência remota M0020. Sem autorização de execução, upload ou egress nesta atualização.
 
 ## Decisões vigentes relevantes
 

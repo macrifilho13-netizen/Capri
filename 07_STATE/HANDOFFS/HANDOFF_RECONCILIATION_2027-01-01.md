@@ -42,3 +42,13 @@
 ## Próximo passo
 
 Obter o checkout mais recente e executar apenas os comandos de inventário do Git; localizar os handoffs/evidências de M0012; reconciliar M0007–M0012 sem reabrir missões encerradas. Só então selecionar a missão correta. Se M0007 ainda estiver ativa, corrigir e testar a proteção Windows contra reparse points/TOCTOU, depois repetir os testes no HEAD atualizado.
+
+## Addendum — atualização 2027-01-01, 19:30 BRT
+
+- Branch M0007 HEAD documental: `eaf3fb73d345f1750a8847555c0e816acf296237`; o código Rust não mudou depois de `6544d3e`.
+- M0007-R5 foi acrescentado ao documento da missão e ao risco register na PR #15. Abrange reparse points/junctions, hard links e TOCTOU.
+- Cap-std foi pesquisado como candidato para I/O relativo a um `Dir` aberto; não foi adicionado ao Cargo.toml nem provado para o threat model da Capri. Avaliar dependências e testar casos Windows antes de adoção.
+- Run #245 (push, code SHA 6544d3e) permanecia IN_PROGRESS apenas na trilha Windows x64.
+- Run #248 (PR, SHA 856f3bb) terminou CANCELLED na tentativa 1; tentativa 2 foi parcialmente acionada: Ollama live está em execução, Windows x64 e GUI continuam CANCELLED. Não é validação completa.
+- O re-run integral de jobs foi recusado enquanto o workflow estava ativo; não foram executadas novas tentativas adicionais.
+- Não houve alteração de código, testes locais, merge ou mudança de visibilidade. M0007 continua IN_PROGRESS e o workspace local continua NOT_VERIFIED.

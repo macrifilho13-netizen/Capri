@@ -23,13 +23,13 @@ use capri_application::provider_configuration::{
 };
 use rightkit_fs::state::{EntryKind, StateDir};
 
+use rightkit_fs::handle::link_count;
+
 #[cfg(not(windows))]
 use rightkit_fs::handle::ReadOptions;
 
 #[cfg(windows)]
-use rightkit_fs::{file_key::FileKey, handle::link_count};
-#[cfg(windows)]
-use rightkit_fs::private::verify_owner_only;
+use rightkit_fs::{file_key::FileKey, private::verify_owner_only};
 use serde::{Deserialize, Serialize};
 
 #[cfg(windows)]
@@ -217,9 +217,9 @@ impl FileProviderConfigurationRepository {
             Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
         };
 
-        // Windows: share_mode(0) é necessário para impedir hard links criados depois da
-        // checagem. A identidade obtida por StateDir::stat ancora a segunda abertura ao
-        // mesmo objeto; o handle exclusivo é validado novamente e é o único usado para ler.
+        // Windows: a ACL owner-only impede outro SID de obter um handle do arquivo.
+        // A identidade obtida por StateDir::stat ancora a abertura ao mesmo objeto;
+        // share_mode(0) também bloqueia novas aberturas para escrita, remoção e rename.
         #[cfg(windows)]
         let mut file = match Self::open_exclusive_configuration_file(state_dir) {
             Ok(Some(file)) => file,
@@ -243,6 +243,13 @@ impl FileProviderConfigurationRepository {
             .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
         if bytes.len() as u64 > MAX_CONFIGURATION_BYTES {
             return Err(ProviderConfigurationError::CorruptStoredConfiguration);
+        }
+
+        // Recheck the same open object after reading. This detects a hard link
+        // introduced during the read on filesystems where links can be added to
+        // an already-open file.
+        if link_count(&file).map_err(|_| ProviderConfigurationError::RepositoryUnavailable)? != 1 {
+            return Err(ProviderConfigurationError::RepositoryUnavailable);
         }
 
         let stored: StoredProviderConfiguration = serde_json::from_slice(&bytes)

@@ -34,7 +34,7 @@ CI:
 - Run #239 no SHA e08473d, evento push: CANCELLED; validação Windows x64 falhou/foi cancelada e Ollama/GUI skipped pelo evento.
 - Run #240 no mesmo SHA: CANCELLED nos 3 jobs.
 - Runs #241/#242 no SHA 36e1e366 foram interrompidos por rustfmt.
-- HEAD atual f0c31c1 inclui teste de preferência substituída/removida. Runs #243 (push) e #244 (pull_request) IN_PROGRESS na última consulta; confirmar resultado atual antes de declarar qualquer PASS.
+- HEAD atual f0c31c1 inclui teste de preferência substituída/removida. Run #243 (push): falhou por Clippy `new_without_default` em `provider_configuration_file.rs:47` porque `FileProviderConfigurationRepository::new()` não implementa `Default`; exit code 101. Run #244 (pull_request) estava IN_PROGRESS na última consulta; consultar seu estado atual antes de declarar PASS.
 - Testes locais nesta sessão: NÃO EXECUTADOS (sem checkout/terminal local).
 
 Revisão de segurança:

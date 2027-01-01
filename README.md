@@ -27,7 +27,7 @@ O suporte regular geral do Windows 10 terminou em 14/10/2025 para as edições a
 4. Consulte `07_STATE/PROJECT_STATE.md` e `MISSION_BOARD.md`.
 5. Leia `06_WORKFLOW/CHAT_HANDOFF_PROTOCOL.md`.
 6. Copie o conteúdo integral de `09_PROMPTS/NEXT_SESSION_PROMPT.md` como primeira mensagem de um chat novo.
-7. Execute apenas M0001, em modo read-only.
+7. Reconcilie branch, commit, PRs, working tree e evidências antes de selecionar missão. M0001 é a inspeção histórica inicial e não deve ser repetida quando já concluída.
 
 ## Regra operacional
 **Uma missão ativa por vez. Nenhuma conclusão sem evidências.**

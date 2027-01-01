@@ -340,7 +340,10 @@ mod tests {
         );
 
         futures::executor::block_on(repository.delete()).unwrap();
-        assert_eq!(futures::executor::block_on(repository.load()).unwrap(), None);
+        assert_eq!(
+            futures::executor::block_on(repository.load()).unwrap(),
+            None
+        );
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 

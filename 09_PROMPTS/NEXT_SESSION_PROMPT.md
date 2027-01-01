@@ -16,7 +16,7 @@ Você está iniciando um chat novo. Não presuma acesso ao histórico anterior. 
 Repo: https://github.com/macrifilho13-netizen/Capri
 - Visibilidade observada em 2027-01-01: público (`private:false`), divergindo de DEC-004 (privado). Tratar conteúdo como público; não adicionar segredos/dados privados.
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` (snapshot de 2026-12-17).
-- PR #15 / M0007: aberta, Draft, branch `mission/M0007-provider-lifecycle`, HEAD `856f3bbd0928084800aff96de971b6b1daf30ce3`.
+- PR #15 / M0007: aberta, Draft, branch `mission/M0007-provider-lifecycle`, HEAD `eaf3fb73d345f1750a8847555c0e816acf296237` (commits posteriores a `6544d3e` só de documentação; código testável permanece em `6544d3e`).
 - PR #16 / documentação: aberta, Draft, branch `docs/operational-capabilities-mission-refresh`; esta revisão documental não está integrada em main.
 - Checkout/worktree mais recente do usuário: NOT_VERIFIED nesta sessão.
 
@@ -66,3 +66,5 @@ Após reconciliação, se M0007 for a missão atual, retomar nela e tratar prime
 ## Encerramento
 
 Registrar comandos/testes efetivamente executados, distinguir PASS/FAIL/CANCELLED/NOT_EXECUTED/NOT_VERIFIED, atualizar PROJECT_STATE, CURRENT_CONTEXT, MISSION_BOARD, INDEX, RISK_REGISTER, handoff e NEXT_SESSION_PROMPT. Não declarar missão concluída sem ACs e evidências revisáveis.
+
+O relatório M0007 e o registro de riscos da branch incluem M0007-R5: reparse points/junctions, hard links e TOCTOU. Cap-std é candidato de avaliação, não dependência aprovada. Não marcar AC-02/03 PASS nem iniciar outra missão até testes e reconciliação do workspace.

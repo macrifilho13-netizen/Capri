@@ -36,7 +36,7 @@ Validação:
 - Run #239 no SHA `e08473d`: CANCELLED; etapa Windows x64 terminou com failure e job cancelado; Ollama/GUI skipped pelo evento push.
 - Run #240 no SHA `e08473d`: CANCELLED nos três jobs.
 - Runs #241/#242 no SHA `36e1e366`: interrupção por rustfmt no teste de substituição/remoção.
-- HEAD atual `f0c31c1` acrescenta teste de substituição e remoção de preferência. Runs #243 (push) e #244 (pull_request) IN_PROGRESS na última consulta; nenhum resultado antecipado.
+- HEAD atual `f0c31c1` acrescenta teste de substituição e remoção de preferência. Run #243 (push): job Windows x64 falhou; log confirma Clippy `new_without_default` em `provider_configuration_file.rs:47`, porque o construtor público `new()` não tem `Default`; exit code 101. Run #244 (pull_request) continuava IN_PROGRESS na última consulta.
 - Testes locais: NÃO EXECUTADOS nesta sessão; não houve acesso a checkout/terminal local.
 
 Comentário de revisão #6585542684 publicado na PR #15 sobre reparse points Windows e TOCTOU em `provider_configuration_file.rs`. Corrigir com operação por handle e testes Windows específicos antes de considerar a persistência segura.

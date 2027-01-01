@@ -438,6 +438,10 @@ pub struct CapriRootView {
     provider_loading: bool,
     provider_loaded: bool,
     provider_error: Option<String>,
+    provider_status: Option<String>,
+    saved_model_id: Option<String>,
+    provider_connection_checked: bool,
+    provider_connected: bool,
     active_route: AppRoute,
     view_state: ViewState,
     navigation_focus: [FocusHandle; 8],
@@ -459,6 +463,10 @@ impl CapriRootView {
             provider_loading: false,
             provider_loaded: false,
             provider_error: None,
+            provider_status: None,
+            saved_model_id: None,
+            provider_connection_checked: false,
+            provider_connected: false,
             active_route: AppRoute::Overview,
             view_state: ViewState::Empty,
             navigation_focus: std::array::from_fn(|index| {
@@ -515,23 +523,47 @@ impl CapriRootView {
 
         cx.spawn(async move |this, cx| {
             let result = service.list_models().await;
+            let saved_result = service.load_saved_model().await;
             this.update(cx, |view, cx| {
                 view.provider_loading = false;
+                view.provider_connection_checked = true;
                 match result {
                     Ok(models) => {
+                        view.provider_connected = true;
+                        let saved_model = match saved_result {
+                            Ok(saved) => {
+                                view.saved_model_id = saved.clone();
+                                saved
+                            }
+                            Err(error) => {
+                                view.provider_status = Some(format!(
+                                    "Não foi possível carregar a preferência salva: {error}"
+                                ));
+                                None
+                            }
+                        };
                         let selected_is_available =
                             view.selected_model_id.as_ref().is_some_and(|selected| {
-                                models.iter().any(|profile| profile.model_id() == selected)
+                                models.iter().any(|profile| {
+                                    profile.is_installed() && profile.model_id() == selected
+                                })
                             });
                         if !selected_is_available {
+                            let saved_id = saved_model.filter(|saved| {
+                                models.iter().any(|profile| {
+                                    profile.is_installed() && profile.model_id() == saved
+                                })
+                            });
                             let active_id = view
                                 .active_model_snapshot
                                 .as_ref()
                                 .map(|snapshot| snapshot.model().model_id().to_owned());
-                            view.selected_model_id = active_id
-                                .filter(|active| {
-                                    models.iter().any(|profile| profile.model_id() == active)
-                                })
+                            view.selected_model_id = saved_id
+                                .or_else(|| active_id.filter(|active| {
+                                    models.iter().any(|profile| {
+                                        profile.is_installed() && profile.model_id() == active
+                                    })
+                                }))
                                 .or_else(|| {
                                     models
                                         .iter()
@@ -551,10 +583,96 @@ impl CapriRootView {
                         view.provider_models = models;
                         view.provider_loaded = true;
                         view.provider_error = None;
+                        if view.provider_status.is_none() {
+                            view.provider_status = Some(match view.saved_model_id.as_deref() {
+                                Some(model) => format!(
+                                    "Preferência salva: {model}. Ela será pré-selecionada, nunca ativada sem confirmação."
+                                ),
+                                None => "Nenhuma preferência de modelo foi salva.".to_owned(),
+                            });
+                        }
                     }
                     Err(error) => {
+                        view.provider_connected = false;
                         view.provider_loaded = false;
-                        view.provider_error = Some(error.to_string());
+                        view.provider_error = Some(error);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn save_selected_configuration(&mut self, cx: &mut Context<Self>) {
+        let Some(service) = self.provider_service.clone() else {
+            self.provider_error =
+                Some("O serviço local de configuração não foi inicializado.".to_owned());
+            cx.notify();
+            return;
+        };
+        let Some(model_id) = self.selected_model_id.clone() else {
+            self.provider_error =
+                Some("Selecione um modelo instalado antes de salvar a preferência.".to_owned());
+            cx.notify();
+            return;
+        };
+        self.provider_loading = true;
+        self.provider_error = None;
+        self.provider_status = None;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let result = service.save_selected_model(&model_id).await;
+            this.update(cx, |view, cx| {
+                view.provider_loading = false;
+                match result {
+                    Ok(()) => {
+                        view.saved_model_id = Some(model_id.clone());
+                        view.provider_status = Some(format!(
+                            "Preferência salva para próximas inicializações: {model_id}. O modelo não foi ativado automaticamente."
+                        ));
+                        view.provider_error = None;
+                    }
+                    Err(error) => {
+                        view.provider_error = Some(error);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn remove_saved_configuration(&mut self, cx: &mut Context<Self>) {
+        let Some(service) = self.provider_service.clone() else {
+            self.provider_error =
+                Some("O serviço local de configuração não foi inicializado.".to_owned());
+            cx.notify();
+            return;
+        };
+        self.provider_loading = true;
+        self.provider_error = None;
+        self.provider_status = None;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let result = service.remove_saved_configuration().await;
+            this.update(cx, |view, cx| {
+                view.provider_loading = false;
+                match result {
+                    Ok(()) => {
+                        view.saved_model_id = None;
+                        view.provider_status = Some(
+                            "Preferência removida. A seleção atual da sessão não foi alterada."
+                                .to_owned(),
+                        );
+                        view.provider_error = None;
+                    }
+                    Err(error) => {
+                        view.provider_error = Some(error);
                     }
                 }
                 cx.notify();
@@ -1013,7 +1131,13 @@ impl CapriRootView {
                     div()
                         .text_size(px(10.))
                         .text_color(rgb(design_tokens::STATUS_TEXT))
-                        .child("OLLAMA · LOOPBACK"),
+                        .child(if !self.provider_connection_checked {
+                            "OLLAMA · LOOPBACK — NÃO VERIFICADO"
+                        } else if self.provider_connected {
+                            "OLLAMA · LOOPBACK — CONECTADO"
+                        } else {
+                            "OLLAMA · LOOPBACK — INDISPONÍVEL"
+                        }),
                 )
                 .child(
                     div()
@@ -1063,6 +1187,40 @@ impl CapriRootView {
             .text_size(px(12.))
             .child("Ativar modelo selecionado");
 
+        let save_preference = div()
+            .id("capri.providers.save-preference")
+            .role(Role::Button)
+            .focusable()
+            .tab_stop(true)
+            .aria_label("Salvar o modelo selecionado como preferência para próximas inicializações")
+            .on_click(cx.listener(|view, _, _, cx| {
+                view.save_selected_configuration(cx);
+            }))
+            .px_4()
+            .py_3()
+            .rounded_lg()
+            .bg(rgb(design_tokens::SURFACE_ACTIVE))
+            .text_color(rgb(design_tokens::TEXT_PRIMARY))
+            .text_size(px(12.))
+            .child("Salvar preferência");
+
+        let remove_preference = div()
+            .id("capri.providers.remove-preference")
+            .role(Role::Button)
+            .focusable()
+            .tab_stop(true)
+            .aria_label("Remover a preferência persistida do provider")
+            .on_click(cx.listener(|view, _, _, cx| {
+                view.remove_saved_configuration(cx);
+            }))
+            .px_4()
+            .py_3()
+            .rounded_lg()
+            .bg(rgb(design_tokens::SURFACE))
+            .text_color(rgb(design_tokens::TEXT_SECONDARY))
+            .text_size(px(12.))
+            .child("Remover preferência");
+
         page = page.child(
             div()
                 .flex()
@@ -1070,7 +1228,9 @@ impl CapriRootView {
                 .items_center()
                 .gap_3()
                 .child(refresh)
-                .child(activate),
+                .child(activate)
+                .child(save_preference)
+                .child(remove_preference),
         );
 
         if let Some(snapshot) = &self.active_model_snapshot {
@@ -1131,6 +1291,18 @@ impl CapriRootView {
                     .text_size(px(12.))
                     .text_color(rgb(design_tokens::LOADING_ACCENT))
                     .child("Consultando ou validando o modelo local…"),
+            );
+        }
+
+        if let Some(status) = &self.provider_status {
+            page = page.child(
+                div()
+                    .p_3()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::STATUS_SURFACE))
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::STATUS_TEXT))
+                    .child(status.clone()),
             );
         }
 

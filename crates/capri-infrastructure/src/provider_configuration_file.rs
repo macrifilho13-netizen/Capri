@@ -20,7 +20,6 @@ use serde::{Deserialize, Serialize};
 
 const STORAGE_VERSION: u32 = 1;
 const MAX_CONFIGURATION_BYTES: u64 = 16 * 1024;
-const CONFIGURATION_DIRECTORY: &str = "Capri/config";
 const CONFIGURATION_FILE: &str = "providers.json";
 
 static TEMP_FILE_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -39,20 +38,21 @@ struct StoredProviderConfiguration {
 /// Persistência atômica da configuração de provider em LocalAppData/Capri/config.
 #[derive(Debug, Clone)]
 pub struct FileProviderConfigurationRepository {
-    file_path: PathBuf,
+    file_path: Option<PathBuf>,
 }
 
 impl FileProviderConfigurationRepository {
-    /// Resolve LocalAppData pelo Known Folder API através da biblioteca dirs.
-    pub fn new() -> Result<Self, ProviderConfigurationError> {
-        let local_app_data =
-            dirs::data_local_dir().ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
-        Self::from_local_app_data(local_app_data)
+    /// Resolve LocalAppData through the Windows Known Folder API via the safe dirs API.
+    /// On path-resolution failure the app still starts, but config operations fail closed.
+    pub fn new() -> Self {
+        let file_path = dirs::data_local_dir()
+            .and_then(|local_app_data| Self::resolve_file_path(local_app_data).ok());
+        Self { file_path }
     }
 
-    fn from_local_app_data(
+    fn resolve_file_path(
         local_app_data: PathBuf,
-    ) -> Result<Self, ProviderConfigurationError> {
+    ) -> Result<PathBuf, ProviderConfigurationError> {
         let local_root = fs::canonicalize(&local_app_data)
             .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
         let app_root = local_app_data.join("Capri");
@@ -75,12 +75,14 @@ impl FileProviderConfigurationRepository {
 
         let file_path = canonical_config_dir.join(CONFIGURATION_FILE);
         reject_reparse_or_non_file(&file_path)?;
-        Ok(Self { file_path })
+        Ok(file_path)
     }
 
     #[cfg(test)]
     fn at_path(file_path: PathBuf) -> Self {
-        Self { file_path }
+        Self {
+            file_path: Some(file_path),
+        }
     }
 
     fn load_from_path(
@@ -225,7 +227,10 @@ impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
         Result<Option<ProviderConfiguration>, ProviderConfigurationError>,
     > {
         Box::pin(async move {
-            let path = self.file_path.clone();
+            let path = self
+                .file_path
+                .clone()
+                .ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
             unblock(move || Self::load_from_path(&path)).await
         })
     }
@@ -235,7 +240,10 @@ impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
         configuration: &'a ProviderConfiguration,
     ) -> ProviderConfigurationFuture<'a, Result<(), ProviderConfigurationError>> {
         Box::pin(async move {
-            let path = self.file_path.clone();
+            let path = self
+                .file_path
+                .clone()
+                .ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
             let configuration = configuration.clone();
             unblock(move || Self::save_to_path(&path, &configuration)).await
         })
@@ -245,7 +253,10 @@ impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
         &'a self,
     ) -> ProviderConfigurationFuture<'a, Result<(), ProviderConfigurationError>> {
         Box::pin(async move {
-            let path = self.file_path.clone();
+            let path = self
+                .file_path
+                .clone()
+                .ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
             unblock(move || Self::delete_from_path(&path)).await
         })
     }

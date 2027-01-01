@@ -83,3 +83,14 @@ Não promover AC-02/03, não encerrar M0007 e não selecionar missão posterior.
 - O relatório M0007 e AC-02/AC-03 foram atualizados na branch da missão para apontar M0007-R5 e o estado cancelado do CI. AC-02/03 permanecem `NOT_VERIFIED`; M0007 `IN_PROGRESS`.
 - M0007-R5 continua OPEN: persistência por caminho não demonstrou proteção contra reparse points/junctions, hard links e TOCTOU. Cap-std é candidato de estudo, não foi adicionado nem validado.
 - Sem checkout local, `cargo fmt`, `cargo clippy`, `cargo test`, `cargo build` e PowerShell não foram executados nesta sessão.
+
+## Atualização de execução — CI #254 (2027-01-01, 16:56 BRT)
+
+- PR #15 / M0007 permanece aberta e Draft; branch `mission/M0007-provider-lifecycle`, HEAD de CI `86d3a461219178de348f48ec088d61b76a4e9ab6`.
+- GitHub Actions run #254 (`53190971443`), evento `pull_request`, foi observado como `in_progress`; a API retornou 3 jobs também `in_progress`: Windows x64 MSVC/Rust 1.100.1, Ollama live/Qwen3.5 e Windows 11 Enterprise GUI smoke. Passos de setup/checkout/toolchain (e runtime Ollama) terminaram com sucesso, mas as etapas de validação/build/teste ainda estavam em execução. Nenhum resultado final foi observado nesta sessão.
+- PR #16 (auditoria documental) permanece aberta/Draft; nenhum merge foi executado.
+- M0007 continua IN_PROGRESS: 4/6 AC PASS registrados no run #252/HEAD `07c4f9b`; AC-02 e AC-03 permanecem NOT_VERIFIED devido a M0007-R5 e gaps de inspeção end-to-end/UI de credenciais.
+- M0007-R5 permanece OPEN: reparse points/junctions, hard links e TOCTOU no armazenamento de preferência. Não houve alteração de Rust nesta sessão.
+- A worktree do usuário não está acessível nesta sessão. Nenhum comando local `cargo fmt`, `cargo clippy`, `cargo test`, `cargo build` ou PowerShell foi executado.
+- A execução atual usou apenas leitura da API GitHub; não houve edição de código, push, merge, mudança de visibilidade, alteração de permissões ou execução Kaggle.
+- Próximo passo: consultar novamente o resultado final de #254 e recuperar o checkout/workspace que contém o avanço reportado até M0012; reconciliar sem reabrir M0001–M0006 nem alterar M0008–M0012 sem evidência.

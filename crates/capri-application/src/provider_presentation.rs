@@ -83,18 +83,14 @@ pub trait ProviderPresentationPort: Send + Sync {
         model_id: &'a str,
     ) -> ProviderFuture<'a, Result<ActiveProviderModel, String>>;
 
-    fn load_saved_model<'a>(
-        &'a self,
-    ) -> ProviderFuture<'a, Result<Option<String>, String>>;
+    fn load_saved_model<'a>(&'a self) -> ProviderFuture<'a, Result<Option<String>, String>>;
 
     fn save_selected_model<'a>(
         &'a self,
         model_id: &'a str,
     ) -> ProviderFuture<'a, Result<(), String>>;
 
-    fn remove_saved_configuration<'a>(
-        &'a self,
-    ) -> ProviderFuture<'a, Result<(), String>>;
+    fn remove_saved_configuration<'a>(&'a self) -> ProviderFuture<'a, Result<(), String>>;
 }
 
 /// Controller da camada Application que mantém seleção validada e preferência
@@ -156,9 +152,7 @@ where
         })
     }
 
-    fn load_saved_model<'a>(
-        &'a self,
-    ) -> ProviderFuture<'a, Result<Option<String>, String>> {
+    fn load_saved_model<'a>(&'a self) -> ProviderFuture<'a, Result<Option<String>, String>> {
         Box::pin(async move {
             let configuration = self
                 .configuration
@@ -193,9 +187,7 @@ where
                     && profile.availability() == ModelAvailability::Installed
             });
             if !installed {
-                return Err(
-                    "O modelo selecionado não está instalado no provider local.".to_owned(),
-                );
+                return Err("O modelo selecionado não está instalado no provider local.".to_owned());
             }
 
             // Preserve only the opaque Credential Manager reference; never read a secret value.
@@ -225,9 +217,7 @@ where
         })
     }
 
-    fn remove_saved_configuration<'a>(
-        &'a self,
-    ) -> ProviderFuture<'a, Result<(), String>> {
+    fn remove_saved_configuration<'a>(&'a self) -> ProviderFuture<'a, Result<(), String>> {
         Box::pin(async move {
             self.configuration
                 .delete()

@@ -8,9 +8,7 @@ use std::{future::Future, pin::Pin};
 
 use capri_domain::providers::{ModelId, ModelProfileError, ProviderId};
 
-use crate::{
-    secret_store::{SecretReference, SecretStoreError},
-};
+use crate::secret_store::{SecretReference, SecretStoreError};
 
 pub const OLLAMA_PROVIDER_ID: &str = "ollama";
 pub const OLLAMA_LOOPBACK_ENDPOINT: &str = "http://127.0.0.1:11434";
@@ -69,9 +67,15 @@ impl std::fmt::Display for ProviderConfigurationError {
             Self::UnsupportedEndpoint => "O endpoint do provedor não está na lista aprovada.",
             Self::InvalidModelId => "O identificador do modelo é inválido.",
             Self::InvalidCredentialReference => "A referência de credencial é inválida.",
-            Self::CorruptStoredConfiguration => "A configuração local do provedor está inválida ou corrompida.",
-            Self::UnsupportedStorageVersion => "A versão da configuração local do provedor não é suportada.",
-            Self::RepositoryUnavailable => "Não foi possível acessar a configuração local do provedor.",
+            Self::CorruptStoredConfiguration => {
+                "A configuração local do provedor está inválida ou corrompida."
+            }
+            Self::UnsupportedStorageVersion => {
+                "A versão da configuração local do provedor não é suportada."
+            }
+            Self::RepositoryUnavailable => {
+                "Não foi possível acessar a configuração local do provedor."
+            }
         };
         formatter.write_str(message)
     }

@@ -50,9 +50,7 @@ impl FileProviderConfigurationRepository {
         Self { file_path }
     }
 
-    fn resolve_file_path(
-        local_app_data: PathBuf,
-    ) -> Result<PathBuf, ProviderConfigurationError> {
+    fn resolve_file_path(local_app_data: PathBuf) -> Result<PathBuf, ProviderConfigurationError> {
         let local_root = fs::canonicalize(&local_app_data)
             .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
         let app_root = local_app_data.join("Capri");
@@ -98,8 +96,8 @@ impl FileProviderConfigurationRepository {
             return Err(ProviderConfigurationError::CorruptStoredConfiguration);
         }
 
-        let bytes = fs::read(path)
-            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
+        let bytes =
+            fs::read(path).map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
         if bytes.len() as u64 > MAX_CONFIGURATION_BYTES {
             return Err(ProviderConfigurationError::CorruptStoredConfiguration);
         }
@@ -210,10 +208,7 @@ fn atomic_replace(
         .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)
 }
 
-fn write_and_sync(
-    file: &mut File,
-    bytes: &[u8],
-) -> Result<(), ProviderConfigurationError> {
+fn write_and_sync(file: &mut File, bytes: &[u8]) -> Result<(), ProviderConfigurationError> {
     file.write_all(bytes)
         .and_then(|()| file.sync_all())
         .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)
@@ -272,7 +267,10 @@ mod tests {
     fn temporary_path() -> PathBuf {
         let count = TEST_COUNTER.fetch_add(1, Ordering::Relaxed);
         std::env::temp_dir()
-            .join(format!("capri-provider-config-{}-{count}", std::process::id()))
+            .join(format!(
+                "capri-provider-config-{}-{count}",
+                std::process::id()
+            ))
             .join(CONFIGURATION_FILE)
     }
 
@@ -294,7 +292,9 @@ mod tests {
         let configuration = valid_configuration();
 
         futures::executor::block_on(repository.save(&configuration)).unwrap();
-        let restored = futures::executor::block_on(repository.load()).unwrap().unwrap();
+        let restored = futures::executor::block_on(repository.load())
+            .unwrap()
+            .unwrap();
 
         assert_eq!(restored, configuration);
         let stored = fs::read_to_string(&path).unwrap();
@@ -309,7 +309,10 @@ mod tests {
         let path = temporary_path();
         let repository = FileProviderConfigurationRepository::at_path(path.clone());
 
-        assert_eq!(futures::executor::block_on(repository.load()).unwrap(), None);
+        assert_eq!(
+            futures::executor::block_on(repository.load()).unwrap(),
+            None
+        );
         futures::executor::block_on(repository.delete()).unwrap();
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }

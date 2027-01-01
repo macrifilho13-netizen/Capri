@@ -28,6 +28,8 @@ use rightkit_fs::handle::ReadOptions;
 
 #[cfg(windows)]
 use rightkit_fs::{file_key::FileKey, handle::link_count};
+#[cfg(windows)]
+use rightkit_fs::private::verify_owner_only;
 use serde::{Deserialize, Serialize};
 
 #[cfg(windows)]
@@ -134,10 +136,16 @@ impl FileProviderConfigurationRepository {
                 index: entry.ino,
             };
 
+            // NTFS can create a hard link through FileLinkInformation while a file
+            // handle is open. Verify the file object's owner-only DACL first: a
+            // different SID cannot obtain a source handle to create such a link.
+            // The identity comparison below binds this ACL result to the handle read.
+            verify_owner_only(&shown)
+                .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
+
             let file = match std::fs::OpenOptions::new()
                 .read(true)
-                // Windows documents that a handle opened without sharing prevents
-                // another process from creating a hard link to the open file.
+                // Prevent concurrent opens for writing or delete/rename while reading.
                 .share_mode(0)
                 // Open the final reparse point itself so its attributes can be rejected.
                 .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
@@ -589,24 +597,44 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn read_handle_blocks_write_rename_and_new_hard_link() {
+    fn exclusive_read_checks_owner_acl_and_observes_new_hard_links() {
         use std::fs::OpenOptions;
+        use rightkit_fs::{handle::link_count, private::verify_owner_only};
 
         let path = temporary_path();
         let repository = FileProviderConfigurationRepository::at_path(path.clone());
         futures::executor::block_on(repository.save(&valid_configuration())).unwrap();
 
+        verify_owner_only(&path).unwrap();
         let directory = repository.state_dir.as_ref().unwrap();
         let read_handle =
             FileProviderConfigurationRepository::open_exclusive_configuration_file(directory)
                 .unwrap()
                 .unwrap();
 
+        assert_eq!(link_count(&read_handle).unwrap(), 1);
         assert!(OpenOptions::new().write(true).open(&path).is_err());
         assert!(fs::rename(&path, path.with_file_name("providers-renamed.json")).is_err());
-        assert!(fs::hard_link(&path, path.with_file_name("providers-alias.json")).is_err());
+
+        // Same-SID processes can create a hard link using NTFS FileLinkInformation
+        // despite share_mode(0). The opened handle must observe the changed count,
+        // and a fresh load must fail closed until the extra name is removed.
+        let alias = path.with_file_name("providers-alias.json");
+        fs::hard_link(&path, &alias).unwrap();
+        assert_eq!(link_count(&read_handle).unwrap(), 2);
 
         drop(read_handle);
+        assert_eq!(
+            futures::executor::block_on(repository.load()),
+            Err(ProviderConfigurationError::RepositoryUnavailable)
+        );
+
+        fs::remove_file(&alias).unwrap();
+        assert_eq!(
+            futures::executor::block_on(repository.load()).unwrap(),
+            Some(valid_configuration())
+        );
+
         drop(repository);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }

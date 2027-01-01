@@ -62,9 +62,7 @@ pub enum ProviderConfigurationError {
 
 impl ProviderConfiguration {
     /// Valida todos os campos antes de qualquer chamada ao repositório.
-    pub fn validate(
-        input: ProviderConfigurationInput,
-    ) -> Result<Self, ProviderConfigurationError> {
+    pub fn validate(input: ProviderConfigurationInput) -> Result<Self, ProviderConfigurationError> {
         if input.provider_id != OLLAMA_PROVIDER_ID {
             return Err(ProviderConfigurationError::UnsupportedProvider);
         }
@@ -121,8 +119,7 @@ impl ProviderConfiguration {
     }
 }
 
-pub type ProviderConfigurationFuture<'a, T> =
-    Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+pub type ProviderConfigurationFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
 /// Persistência de configurações já validadas. A implementação SQLite deve
 /// executar I/O fora da thread de renderização e usar transações.
@@ -154,9 +151,7 @@ impl<R: ProviderConfigurationRepository> ProviderConfigurationService<R> {
         Self { repository }
     }
 
-    pub async fn load(
-        &self,
-    ) -> Result<Option<ProviderConfiguration>, ProviderConfigurationError> {
+    pub async fn load(&self) -> Result<Option<ProviderConfiguration>, ProviderConfigurationError> {
         self.repository.load().await
     }
 
@@ -318,10 +313,7 @@ mod tests {
         let result = futures::executor::block_on(service.save(input));
         assert_eq!(result, Err(ProviderConfigurationError::UnsupportedEndpoint));
         assert_eq!(service.repository.save_count.load(Ordering::SeqCst), 0);
-        assert_eq!(
-            futures::executor::block_on(service.load()).unwrap(),
-            None
-        );
+        assert_eq!(futures::executor::block_on(service.load()).unwrap(), None);
     }
 
     #[test]

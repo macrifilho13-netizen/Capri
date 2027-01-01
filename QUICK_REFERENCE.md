@@ -22,3 +22,10 @@ Revisar diff/Git, rodar validações, preencher evidências, atualizar estado/bo
 
 ## Troca de chat
 Ao concluir missão, não iniciar a próxima no mesmo chat. Atualizar CURRENT_CONTEXT, criar handoff e regenerar NEXT_SESSION_PROMPT com contexto integral para novo chat. Missão incompleta/bloqueada gera prompt de retomada da mesma missão. Ver `06_WORKFLOW/CHAT_HANDOFF_PROTOCOL.md`.
+
+## Extensão opcional para agendamento de prompts
+- **Agent Continue — Background Prompt Scheduler:** [instalação na Chrome Web Store](https://chromewebstore.google.com/detail/agent-continue-background/jgjoeiidbnpmgbbhhmphicehbcdgbhga).
+- **Código-fonte do desenvolvedor:** [1235357/agent-continue](https://github.com/1235357/agent-continue).
+- Ferramenta de terceiros, opcional e independente do produto Capri; não é dependência de build nem componente da arquitetura Rust/GPUI.
+- A listagem descreve o agendamento/envio de prompts em uma conversa selecionada, com filas e intervalos. Não documenta criação automática de uma nova conversa para cada transferência de missão; o handoff continua sendo preparado em `09_PROMPTS/NEXT_SESSION_PROMPT.md`.
+- Não habilitar a integração opcional de controle do Windows/Bridge nem conceder permissões adicionais sem necessidade e revisão específica. Consulte a [política de privacidade](https://github.com/1235357/agent-continue/blob/main/PRIVACY.md) antes de ativar recursos opcionais.

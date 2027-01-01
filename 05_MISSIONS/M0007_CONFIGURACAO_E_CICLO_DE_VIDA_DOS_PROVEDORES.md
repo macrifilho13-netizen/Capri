@@ -206,3 +206,15 @@ Na CI #255 (HEAD documental `88cc43f79cac970b6e51b71963788f87313c17eb`), o job O
 A avaliação técnica também examinou `arcforge-platform-fs 0.1.0` (MIT; Rust 1.100.1). A crate oferece funções Windows que trabalham com handles, identificam objetos e detectam reparse points. Contudo, a fonte `src/windows/filesystem.rs` consultada não apresenta verificação/exposição de `NumberOfLinks`; portanto, a identidade de arquivo não prova ausência de hard links. Sua abertura inicial de diretório por caminho também requer avaliação adicional. Não foi adicionada como dependência nem considerada solução completa para M0007-R5. Detalhamento na evidência `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`.
 
 R5 permanece OPEN; AC-M0007-02/03 permanecem NOT_VERIFIED. Nenhuma alteração Rust, build/teste R5 ou promoção de AC nesta atualização.
+
+
+
+## 16. Atualização detalhada da CI #255 — 2027-01-01
+
+A evidência detalhada está em `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`.
+
+- Tentativa 1: no job Windows 11 Enterprise ARM64 host / x64 target, `cargo fmt --check`, Clippy do workspace e `cargo test --workspace --all-targets` concluíram sem falhas registradas. Quatro suites reportaram 19, 14, 3 e 17 testes aprovados; as demais registraram 0 testes e sucesso. O job foi CANCELLED durante a compilação seguinte, antes da captura gráfica. Não houve smoke visual.
+- Tentativa 2: Windows x64 concluiu `cargo fmt --check`, o smoke de toolchain (1/1), verificações arquiteturais e Clippy do workspace com `-D warnings`; `cargo test --workspace --all-targets` começou, mas foi CANCELLED antes de produzir resultado. O job não chegou ao teste Credential Manager. Windows 11 GUI também foi CANCELLED antes da captura. Ollama live SUCCESS.
+- Tentativa 3: foi solicitado rerun isolado do job Windows x64. Na leitura mais recente, Windows x64 estava `in_progress` durante instalação da toolchain; Windows 11 GUI terminou CANCELLED e Ollama live terminou SUCCESS. A tentativa 3 não tinha resultado final.
+- Estes jobs executaram em HEAD documental `88cc43f79cac970b6e51b71963788f87313c17eb`. Desde ele, os commits na branch M0007 modificam somente Markdown/evidências; código Rust permanece inalterado.
+- Nenhum dos resultados executa a matriz de segurança R5. R5 continua OPEN; AC-M0007-02 e AC-M0007-03 permanecem NOT_VERIFIED. M0007 permanece IN_PROGRESS.

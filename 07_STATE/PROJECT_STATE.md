@@ -1,38 +1,52 @@
 # Estado persistente do projeto Capri
 
-**Atualizado:** 2026-12-17  
-**Fase:** P02 — configuração e ciclo de vida dos provedores.  
-**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.  
-**Registro documental de encerramento:** PR #13 integrada após a CI pós-merge.  
-**M0005:** DONE — 6/6 PASS, PR #9 integrada.  
-**M0006:** DONE — 6/6 critérios PASS, PR #11 integrada, PR #10 encerrada sem merge.  
-**M0007:** READY — próxima missão, ainda não iniciada.
+**Atualizado:** 2027-01-01 (America/Sao_Paulo)
+**Estado do projeto:** RECONCILIATION_REQUIRED — o snapshot remoto disponível não está sincronizado com o progresso recente informado pelo usuário.
+**Baseline funcional:** CAPRI-1.0-RB-0.1 — APPROVED por DEC-012.
+**Playbook documental:** 2.2.0.
 
-## Estado técnico
+## Fotografia remota observada
 
-| Área | Estado/evidência |
+| Referência | Estado observado |
 |---|---|
-| Shell | Oito áreas em quatro grupos; testes de catálogo e smoke visual aprovados |
-| Arquitetura | Fronteiras verificadas; GPUI somente em Desktop; unsafe_code proibido nas raízes de crate |
-| Estados | Empty/Loading/Error distintos; testes GPUI aprovados |
-| Teclado | Testes GPUI e smoke Tab/Enter por mensagens Win32; sem prova de teclado físico |
-| Resize | 1040×759 inicial; 811×592 menor; 1019×744 maior |
-| DPI/escala | 96 DPI físico; 1,5× simulado nos testes |
-| Contraste | Testes automatizados WCAG AA, limiar 4,5:1 |
-| Windows 11 | Smoke gráfico em Enterprise ARM64 com app x64 emulado |
-| Windows Server | CI pós-merge em Server 2022 Datacenter AMD64; workspace validado |
-| Windows 10 22H2 | Não executado |
-| Windows 11 x64 nativo | Não comprovado |
+| Repositório | macrifilho13-netizen/Capri |
+| Visibilidade | **Público** (private: false) em 2027-01-01; diverge da DEC-004, que aprova repositório privado. |
+| main | 0b805d71ac73e3bd6a1b22853a8bda08132be8f1 (snapshot de 2026-12-17). |
+| Branch M0007 | mission/M0007-provider-lifecycle em 60afa4000f4c8c6853c9815bcb7792cc25d2241c. |
+| PR #15 | Aberta, Draft, sem merge; M0007 descrita como IN_PROGRESS, 0/6 AC PASS no último estado persistido. |
+| PR #16 | Aberta, Draft, sem merge; revisão documental e planejamento P07, sem código de produto. |
+| Worktree local | NOT_VERIFIED — não estava acessível por esta sessão. |
 
-## CI e integração M0006
+A main remota está desatualizada em relação aos artefatos de M0007 e à revisão documental. A ausência de branches/PRs remotas de M0008–M0012 não demonstra que o trabalho local não exista.
 
-- PR #11 merged: https://github.com/macrifilho13-netizen/Capri/pull/11.
-- Merge commit/main: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
-- Run #169 pré-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — SUCCESS nos dois jobs, incluindo GUI smoke e artefato de seis arquivos.
-- Run #170 pós-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — SUCCESS; job Windows x64 MSVC aprovado. O job gráfico foi pulado por ser evento push.
-- PR #10 fechada sem merge e marcada SUPERSEDED.
-- Evidências e limitações detalhadas em `07_STATE/EVIDENCE/M0006/CLOSEOUT.md`.
+## Progresso e evidências
 
-## Próxima execução
+- **M0001–M0006:** DONE conforme commits, PRs e evidências remotas registradas no repositório.
+- **M0007:** último estado remoto observado é IN_PROGRESS. A branch M0007 registra adapter Ollama, catálogo/troca de modelos e SecretStore parcialmente implementados; validação live, configuração persistente e integração UI permaneciam pendentes naquele snapshot. Os seis ACs permaneciam NOT_VERIFIED.
+- **M0008–M0012:** o contexto recente de trabalho informado pelo usuário registra avanço até M0012. Esta auditoria não conseguiu inspecionar a worktree/branch nem localizar referências remotas que comprovem o estado de cada missão. Status de repositório: NOT_VERIFIED / reconciliação necessária; **não reabrir nem reescrever os documentos históricos dessas missões**.
+- **M0013–M0019:** estado atual não deve ser inferido a partir do quadro antigo; depende da confirmação da saída de M0012.
+- **M0020–M0022:** propostas P07 pós-1.0; sem autorização de implementação nesta atualização.
 
-M0007 — Configuração e ciclo de vida dos provedores — está READY, com dependências M0005 e M0003 satisfeitas. Antes de criar branch/alterar código, confirmar estado remoto, working tree acessível e ler entradas obrigatórias da missão, incluindo ADR-CAPRI-013 e decisões de produto pendentes em `OPEN_PRODUCT_DECISIONS.md`. Não presumir provider/model nem credenciais autorizadas.
+## Decisões vigentes relevantes
+
+- DEC-013: primeiro par aprovado é Ollama local + Qwen3.5:2b, com seleção substituível de outros modelos compatíveis; sem download automático, providers remotos, endpoints LAN/custom ou egress cloud autorizados por essa decisão.
+- DEC-014: credenciais Windows usam explicitamente CRED_PERSIST_LOCAL_MACHINE; sem fallback SESSION/ENTERPRISE ou plaintext. A decisão não equivale a implementação testada.
+- DEC-004: decisão aprovada de repositório privado; implementação observada diverge (repositório público). Nenhuma alteração de visibilidade foi executada.
+- A baseline 1.0 e o Policy Engine/Effect Dispatcher únicos permanecem inalterados. Não foi relaxado nenhum controle de segurança.
+
+## Riscos de estado e segurança
+
+- R-011: divergência entre privacidade aprovada e visibilidade real pública.
+- R-012: snapshots remotos antigos não refletem necessariamente o progresso local informado até M0012.
+- O status de build, testes e runtime da Capri após a branch M0007 não foi revalidado nesta auditoria documental.
+- Segredos, credenciais, dados pessoais e arquivos privados não devem ser adicionados ao repositório enquanto estiver público.
+
+## Próximo passo obrigatório
+
+1. Localizar o checkout/branch usado no trabalho mais recente; obter git status --short --branch, git rev-parse HEAD, histórico e refs remotas.
+2. Conferir PRs, arquivos alterados e evidências de fechamento de M0007–M0012, sem repetir operações não idempotentes.
+3. Reconciliar CURRENT_CONTEXT, MISSION_BOARD, INDEX e este arquivo com o estado comprovado.
+4. Manter qualquer missão já concluída intacta; selecionar a próxima tarefa somente após validar a DAG.
+5. Não fazer merge da PR #15 ou #16, nem alterar visibilidade/permissões do GitHub, sem aprovação humana específica.
+
+**Nenhuma alteração de código, build ou teste do produto foi executada nesta atualização documental.**

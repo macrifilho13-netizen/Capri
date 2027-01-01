@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod model_selection;
+pub mod provider_configuration;
 pub mod provider_presentation;
 pub mod secret_store;
 

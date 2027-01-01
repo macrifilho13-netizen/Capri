@@ -8,5 +8,8 @@ publish = false
 capri-domain = { path = "../capri-domain" }
 zeroize.workspace = true
 
+[dev-dependencies]
+futures.workspace = true
+
 [lints.rust]
 unsafe_code = "forbid"

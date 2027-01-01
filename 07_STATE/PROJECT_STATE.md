@@ -1,53 +1,74 @@
 # Estado persistente do projeto Capri
 
 **Atualizado:** 2027-01-01 (America/Sao_Paulo)
-**Estado do projeto:** RECONCILIATION_REQUIRED — o snapshot remoto disponível não está sincronizado com o progresso recente informado pelo usuário.
+**Estado operacional:** RECONCILIATION_REQUIRED — a sessão não tem acesso à worktree local que contém o avanço informado até M0012.
 **Baseline funcional:** CAPRI-1.0-RB-0.1 — APPROVED por DEC-012.
-**Playbook documental:** 2.2.0.
+**Arquitetura:** Rust + GPUI; modular monolith; Policy Engine e Effect Dispatcher únicos; deny-by-default.
 
 ## Fotografia remota observada
 
 | Referência | Estado observado |
 |---|---|
-| Repositório | macrifilho13-netizen/Capri |
-| Visibilidade | **Público** (private: false) em 2027-01-01; diverge da DEC-004, que aprova repositório privado. |
-| main | 0b805d71ac73e3bd6a1b22853a8bda08132be8f1 (snapshot de 2026-12-17). |
-| Branch M0007 | mission/M0007-provider-lifecycle em 60afa4000f4c8c6853c9815bcb7792cc25d2241c. |
-| PR #15 | Aberta, Draft, sem merge; M0007 descrita como IN_PROGRESS, 0/6 AC PASS no último estado persistido. |
-| PR #16 | Aberta, Draft, sem merge; revisão documental e planejamento P07, sem código de produto. |
-| Worktree local | NOT_VERIFIED — não estava acessível por esta sessão. |
+| Repositório | https://github.com/macrifilho13-netizen/Capri |
+| Visibilidade | **Público** (`private: false`) em 2027-01-01; diverge da DEC-004 (privado). Tratar conteúdo como público. |
+| `main` | `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` — snapshot de 2026-12-17. |
+| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `e08473d26cac00bd2cfdeb95846aeed30da980dd`. |
+| PR #15 | Aberta, Draft, sem merge; M0007 IN_PROGRESS. |
+| Branch documental | `docs/operational-capabilities-mission-refresh` — PR #16, aberta e Draft. |
+| Worktree local | **NOT_VERIFIED** — não disponível nesta sessão. |
 
-A main remota está desatualizada em relação aos artefatos de M0007 e à revisão documental. A ausência de branches/PRs remotas de M0008–M0012 não demonstra que o trabalho local não exista.
+## Missões e reconciliação
 
-## Progresso e evidências
+- **M0001–M0006:** permanecem DONE conforme evidências persistentes existentes. Nenhum documento de missão concluída foi reaberto.
+- **M0007:** o estado remoto verificável é IN_PROGRESS na PR #15. O trabalho acrescentou configuração tipada, repositório de preferência em arquivo local e controles de salvar/remover preferência na tela Providers. Não está encerrada.
+- **M0008–M0012:** conversas recentes reportam avanço até M0012. A worktree/evidências correspondentes não foram disponibilizadas nesta sessão. Preservar os documentos e o histórico; não redefinir como pendentes nem reabrir. Estado de reconciliação: NOT_VERIFIED.
+- **M0013–M0019:** não selecionar enquanto a saída de M0012 e a DAG efetiva não forem reconciliadas com o workspace atual.
+- **M0020–M0023:** continuam propostas P07 pós-1.0. M0023 mantém Kaggle Notebooks como executor de jobs, sujeito aos gates e à Change Request de egress; sem upload, conexão ou execução operacional nesta sessão.
 
-- **M0001–M0006:** DONE conforme commits, PRs e evidências remotas registradas no repositório.
-- **M0007:** último estado remoto observado é IN_PROGRESS. A branch M0007 registra adapter Ollama, catálogo/troca de modelos e SecretStore parcialmente implementados; validação live, configuração persistente e integração UI permaneciam pendentes naquele snapshot. Os seis ACs permaneciam NOT_VERIFIED.
-- **M0008–M0012:** o contexto recente de trabalho informado pelo usuário registra avanço até M0012. Esta auditoria não conseguiu inspecionar a worktree/branch nem localizar referências remotas que comprovem o estado de cada missão. Status de repositório: NOT_VERIFIED / reconciliação necessária; **não reabrir nem reescrever os documentos históricos dessas missões**.
-- **M0013–M0019:** estado atual não deve ser inferido a partir do quadro antigo; depende da confirmação da saída de M0012.
-- **M0020–M0023:** propostas P07 pós-1.0; M0023 nomeia Kaggle Notebooks como executor de jobs, distinto da inferência remota M0020. Sem autorização de execução, upload ou egress nesta atualização.
+## M0007 — implementação e validação remota
 
-## Decisões vigentes relevantes
+PR #15 HEAD: `e08473d26cac00bd2cfdeb95846aeed30da980dd`.
 
-- DEC-013: primeiro par aprovado é Ollama local + Qwen3.5:2b, com seleção substituível de outros modelos compatíveis; sem download automático, providers remotos, endpoints LAN/custom ou egress cloud autorizados por essa decisão.
-- DEC-014: credenciais Windows usam explicitamente CRED_PERSIST_LOCAL_MACHINE; sem fallback SESSION/ENTERPRISE ou plaintext. A decisão não equivale a implementação testada.
-- DEC-004: decisão aprovada de repositório privado; implementação observada diverge (repositório público). Nenhuma alteração de visibilidade foi executada.
-- A baseline 1.0 e o Policy Engine/Effect Dispatcher únicos permanecem inalterados. Não foi relaxado nenhum controle de segurança.
+Implementação documentada na branch:
+- seleção/catálogo de modelos Ollama e snapshots de requisição;
+- SecretStore Windows com persistência Local explícita;
+- DTO/serviço de configuração tipada e endpoint allowlist estrita (`http://127.0.0.1:11434`);
+- arquivo versionado `%LOCALAPPDATA%\Capri\config\providers.json`, limitado, sem valor secreto e com referência opaca;
+- UI Providers com carregar/salvar/remover preferência; salvar preferência não ativa o modelo.
 
-## Riscos de estado e segurança
+**Evidências de CI:**
+- Run #222, SHA `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: SUCCESS 3/3 jobs. AC-01, AC-04, AC-05 e AC-06 foram registrados PASS; AC-02 e AC-03 permaneceram NOT_VERIFIED. Esse resultado não valida os commits posteriores.
+- Run #239, SHA `e08473d26cac00bd2cfdeb95846aeed30da980dd`, evento push: **CANCELLED**. O job Windows x64 foi cancelado durante a etapa de validação; o teste de Credential Manager foi skipped. Ollama e GUI foram skipped por filtro do evento push.
+- Run #240, mesmo SHA, evento pull_request: **CANCELLED** nos três jobs. Windows x64 foi cancelado durante a etapa de validação; Ollama foi cancelado durante o build do smoke; GUI foi cancelada durante teste/build. Nenhum dos três concluiu validação final.
+- Não executar testes locais nesta sessão: não havia checkout nem terminal Windows/Rust disponível.
 
-- R-011: divergência entre privacidade aprovada e visibilidade real pública.
-- R-012: snapshots remotos antigos não refletem necessariamente o progresso local informado até M0012.
-- O status de build, testes e runtime da Capri após a branch M0007 não foi revalidado nesta auditoria documental.
-- Segredos, credenciais, dados pessoais e arquivos privados não devem ser adicionados ao repositório enquanto estiver público.
-- Foram feitas buscas pontuais por padrões comuns de tokens/chaves no branch main; não surgiram correspondências evidentes nessas consultas. **Não foi executado secret scanning completo do histórico Git**; essa verificação e a rotação/revogação de qualquer credencial eventualmente exposta permanecem pendentes.
+Matriz conservadora no HEAD atual: AC-01/04/05/06 têm evidência PASS apenas no SHA anterior do run #222; a continuidade do código posterior não foi revalidada. AC-02 e AC-03 seguem NOT_VERIFIED. M0007 permanece IN_PROGRESS; não promover critério com base em run cancelado.
 
-## Próximo passo obrigatório
+## Revisão de segurança M0007
 
-1. Localizar o checkout/branch usado no trabalho mais recente; obter git status --short --branch, git rev-parse HEAD, histórico e refs remotas.
-2. Conferir PRs, arquivos alterados e evidências de fechamento de M0007–M0012, sem repetir operações não idempotentes.
-3. Reconciliar CURRENT_CONTEXT, MISSION_BOARD, INDEX e este arquivo com o estado comprovado.
-4. Manter qualquer missão já concluída intacta; selecionar a próxima tarefa somente após validar a DAG.
-5. Não fazer merge da PR #15 ou #16, nem alterar visibilidade/permissões do GitHub, sem aprovação humana específica.
+Foi observada revisão estática em `crates/capri-infrastructure/src/provider_configuration_file.rs`:
+- a verificação por `symlink_metadata`/`is_symlink` não comprova a rejeição de todos os reparse points do Windows;
+- a checagem por nome separada da abertura/leitura/substituição deixa uma janela TOCTOU;
+- os testes consultados cobrem caminhos comuns e não comprovam junctions/reparse points, hard links ou concorrência/TOCTOU.
 
-**Nenhuma alteração de código, build ou teste do produto foi executada nesta atualização documental.**
+Comentário de revisão registrado na PR #15 (review id `6585542684`). É um bloqueio de revisão estática, não uma prova de exploit. A correção deve usar operações Windows baseadas em handle e testes específicos, preservando menor privilégio e sem relaxar a policy. AC-02/03 não devem ser considerados aprovados até a correção, os testes e a inspeção end-to-end de config/log/export.
+
+## Decisões e riscos
+
+- DEC-013: Ollama local + Qwen3.5:2b como primeiro par; seleção substituível; sem download automático, provider remoto, endpoint LAN/custom ou egress cloud.
+- DEC-014: Windows Credential Manager com `CRED_PERSIST_LOCAL_MACHINE` explícito; sem fallback SESSION/ENTERPRISE ou plaintext.
+- DEC-004: repositório aprovado como privado, mas observado público. Nenhuma alteração de visibilidade foi executada.
+- Nenhum controle de segurança, baseline ou arquitetura foi alterado nesta sessão.
+- R-011: visibilidade pública divergente; manter todo conteúdo como público e não inserir segredos.
+- R-012: divergência entre snapshot remoto e progresso local reportado até M0012.
+- R-014: persistência de configuração Windows requer proteção demonstrada contra reparse points/TOCTOU.
+
+## Próxima etapa segura
+
+1. Obter a fotografia do workspace real usado no trabalho mais recente: branch, HEAD, `git status --short --branch`, histórico e refs.
+2. Preservar mudanças locais; não executar checkout/reset/clean/rebase/merge antes do inventário.
+3. Reconciliar evidências de M0007–M0012, sem reabrir missões concluídas.
+4. Retomar M0007 apenas no branch correto e tratar o comentário de segurança; conferir runs CI cancelados e iniciar novas validações após correção.
+5. Só depois da reconciliação selecionar a primeira missão incompleta/liberada pela DAG.
+
+**Não houve merge, mudança de visibilidade, alteração de código ou teste local nesta atualização.**

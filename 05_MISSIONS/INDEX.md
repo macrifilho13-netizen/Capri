@@ -70,6 +70,11 @@ flowchart TD
  M0004 --> M0018
  M0005 --> M0018
  M0017 --> M0018 --> M0019
+ M0011 --> M0023
+ M0017 --> M0023
+ M0019 --> M0023
+ M0021 --> M0023
+ M0023 -. uso opcional em workflows Kaggle .-> M0022
 ```
 
 ## Estado da liberação e próximo passo
@@ -92,12 +97,14 @@ As novas IDs são estáveis e não renumeram missões anteriores. Estas missões
 | M0020 | P07 | Provedores remotos, function calling e recursos gratuitos da Google | M0007, M0008, M0009, M0011, M0017, M0019 | PROPOSED — post-1.0 / CR de egress quando aplicável |
 | M0021 | P07 | Ferramentas nativas de arquivos, workspace e sistema Windows | M0009, M0011, M0013, M0014, M0017, M0019 | PROPOSED — post-1.0 |
 | M0022 | P07 | Perfis de autonomia e workflows autônomos controlados | M0011, M0014, M0015, M0017, M0019, M0020, M0021 | PROPOSED — CR de autonomia obrigatório |
+| **M0023** | P07 | **Execução remota de IA e workloads pelo Kaggle Notebooks** | **M0011, M0017, M0019, M0021** | **PROPOSED — pós-1.0 / CR de egress e execução remota** |
 
 ### Dependências das extensões
 
 - M0019 libera o início da fase P07.
 - M0020 depende de M0007/M0008/M0009/M0011/M0017 e M0019.
 - M0021 depende de M0009/M0011/M0013/M0014/M0017 e M0019.
-- M0022 depende de M0011/M0014/M0015/M0017/M0020/M0021/M0019 e de Change Request aprovada.
+- M0022 depende de M0011/M0014/M0015/M0017/M0020/M0021/M0019 e de Change Request aprovada. Workflows que deleguem jobs ao Kaggle também exigem M0023 DONE.
+- M0023 depende de M0011/M0017/M0019/M0021 e de Change Request de egress/execução remota aprovada; não depende de M0020 porque Kaggle é executor de jobs, não provider de inferência.
 
-M0022 permanece bloqueada até CR aprovada. Não iniciar estas missões no mesmo fluxo da M0007–M0019 nem reabrir missão concluída sem evidência técnica e controle de mudança.
+M0022 permanece bloqueada até CR aprovada. M0023 também permanece PROPOSED até M0019, dependências e CR de egress aprovadas. Não iniciar estas missões no mesmo fluxo da M0007–M0019 nem reabrir missão concluída sem evidência técnica e controle de mudança.

@@ -124,3 +124,30 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0003, M0008) estão `DONE` com evidências. Execute exclusivamente **M0009 — Registro e execução controlada de ferramentas**. Objetivo: Implementar contratos e pipeline de execução de tools com validação e policy autoritativa. Resultado esperado: Registry, schemas, dispatcher, autorização, aprovação, timeout, cancelamento e audit. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
+
+## Complemento de planejamento — execução unificada por modelos locais e remotos
+
+Este complemento orienta a extensibilidade futura sem substituir os ACs originais de M0009 nem alterar a baseline aprovada da 1.0.
+
+### Contrato único de tool calling
+- A tool call retornada por qualquer provider é uma proposta não confiável, nunca autorização nem execução.
+- Definir envelope interno independente do provider contendo snapshot de provider/model, conversation/turn/task IDs, provider call ID, tool ID e versão resolvidos pelo registry, argumentos tipados, digest e correlation ID.
+- Cada adapter de provider apenas traduz o formato nativo para o envelope comum e traduz o resultado de volta. Não criar dispatchers, tool catalogs ou políticas paralelas por provider.
+- Modelos locais/remotos, Skills e agentes passam pelo mesmo fluxo: registry, schema, canonicalização de target, Policy Engine, approval quando exigida, recheck backend, Effect Dispatcher, pós-condição e audit.
+- IDs de sessão do provider não substituem IDs nem estado local da Capri.
+
+### Fronteiras
+- O modelo nunca recebe handles, tokens de acesso, permissões Windows ou acesso direto às APIs de filesystem/processo/UI.
+- O catálogo amplo de arquivos e sistema será entregue em M0021. M0009 constrói o mecanismo comum sem antecipar todo o catálogo.
+- Execução automática de operações LOW_RISK pertence à M0022 e depende de Change Request aprovada. M0009 não relaxa a aprovação vigente.
+- Shell, scripts, binários e código fornecido pelo modelo continuam proibidos como mecanismo geral de execução.
+
+### Critérios complementares de aceitação
+- [ ] **AC-M0009-08:** Chamadas de ferramenta de providers distintos são normalizadas para o mesmo contrato tipado, preservando call ID, versão, argumentos e correlation ID.
+  - Evidência: testes de contrato com adapters/fakes e fixtures de chamadas malformadas.
+- [ ] **AC-M0009-09:** Nenhuma chamada local ou remota chega diretamente a adapter com efeitos; todas passam pelo mesmo Policy Engine e Effect Dispatcher.
+  - Evidência: testes negativos que tentam invocar adapters por caminhos alternativos.
+- [ ] **AC-M0009-10:** Resultado de tool só retorna ao modelo após validação e sanitização; UNKNOWN, timeout ou pós-condição divergente não são sucesso.
+  - Evidência: testes de timeout, output inválido, resultado incerto e falha de pós-condição.
+- [ ] **AC-M0009-11:** A autorização efetiva é recalculada no backend e não pode ser ampliada por schema, prompt, Skill, agente ou provider.
+  - Evidência: testes de revogação durante execução e capability não concedida.

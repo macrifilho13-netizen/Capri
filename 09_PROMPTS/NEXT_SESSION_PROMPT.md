@@ -34,7 +34,7 @@ CI:
 - Run #239 no SHA e08473d, evento push: CANCELLED; validação Windows x64 falhou/foi cancelada e Ollama/GUI skipped pelo evento.
 - Run #240 no mesmo SHA: CANCELLED nos 3 jobs.
 - Runs #241/#242 no SHA 36e1e366 foram interrompidos por rustfmt.
-- HEAD atual f0c31c1 inclui teste de preferência substituída/removida. Run #243 (push), no HEAD anterior `f0c31c1`: FAILURE por Clippy `new_without_default` em `provider_configuration_file.rs:47`, exit code 101. O commit atual `6544d3e` implementa `Default`. Run #244 (pull_request): CANCELLED nos três jobs. Run #245 (push), no SHA `6544d3e`: IN_PROGRESS no job Windows x64; Ollama e GUI foram SKIPPED por evento push. Consultar o resultado final de #245 e iniciar validação PR/GUI/Ollama no HEAD atual após a conclusão adequada.
+- O commit `f0c31c1` inclui o teste de preferência substituída/removida; o HEAD atual `6544d3e` acrescenta `Default` ao repositório. Run #243 (push), no HEAD anterior `f0c31c1`: FAILURE por Clippy `new_without_default` em `provider_configuration_file.rs:47`, exit code 101. O commit atual `6544d3e` implementa `Default`. Run #244 (pull_request): CANCELLED nos três jobs. Run #245 (push), no SHA `6544d3e`: IN_PROGRESS no job Windows x64; Ollama e GUI foram SKIPPED por evento push. Consultar o resultado final de #245 e iniciar validação PR/GUI/Ollama no HEAD atual após a conclusão adequada.
 - Testes locais nesta sessão: NÃO EXECUTADOS; clone falhou por DNS de `github.com` e não há `cargo`, `rustc` ou PowerShell disponíveis.
 
 Revisão de segurança:

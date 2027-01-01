@@ -10,3 +10,4 @@ Esta pasta contém o histórico persistente das transferências de contexto. Nã
 | HANDOFF_M0005_REVIEW_01_2026-12-15.md | MISSION_IN_PROGRESS | M0005 | M0005 | 2026-12-15 | Revisão inicial |
 | HANDOFF_M0005_CI_PASS_02_2026-12-15.md | MISSION_IN_PROGRESS | M0005 | M0005 | 2026-12-15 | CI #37/#38; AC-01 visual pendente |
 | HANDOFF_M0005_CAPTURE_REVIEW_03_2026-12-15.md | MISSION_IN_PROGRESS | M0005 | M0005 | 2026-12-15 | #45 OOBE rejeitada; #51 foreground bloqueado; PrintWindow direto em #53 |
+| HANDOFF_M0007_R5_CANDIDATE_REVIEW_2027-01-01.md | MISSION_IN_PROGRESS | M0007 | M0007 | 2027-01-01 | Candidato bcode_confined_fs não adotado; R5 OPEN, AC-02/03 NOT_VERIFIED |

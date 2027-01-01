@@ -90,3 +90,45 @@ Foi inspecionada a crate pública `arcforge-platform-fs 0.1.0` (MIT; MSRV declar
 **Decisão:** não adotar `arcforge-platform-fs` como solução completa nem como dependência nesta etapa. É recém-publicada (0.1.0), tem uma grande superfície nativa para este uso estreito e não fecha hard links por evidência. Poderá servir como referência de implementação para uma futura revisão independente, com auditoria de licença, API, dependências, chamadas unsafe encapsuladas, limites de confiança e testes específicos. O requisito Capri de não introduzir `unsafe` nas próprias crates permanece.
 
 Referências públicas: https://crates.io/crates/arcforge-platform-fs/0.1.0 ; https://github.com/stokaro/arcforge/blob/main/crates/platform-fs/src/windows/filesystem.rs .
+
+## 9. Resultados detalhados da CI #255 — tentativas 1 e 2
+
+O workflow executado no HEAD 88cc43f79cac970b6e51b71963788f87313c17eb recebeu duas tentativas. A branch atual contém apenas alterações documentais desde esse SHA; nenhum código Rust foi alterado nos commits de continuação.
+
+### Tentativa 1 — job Windows 11 Enterprise GUI (host ARM64, alvo x64)
+
+O log do job 164717481956 mostra que cargo +1.100.1 fmt --all -- --check, cargo +1.100.1 clippy --workspace --all-targets --locked --target x86_64-pc-windows-msvc -- -D warnings e cargo +1.100.1 test --workspace --all-targets --locked --target x86_64-pc-windows-msvc avançaram sem erros. As suites registraram:
+
+- capri-application: 19 testes aprovados;
+- capri-desktop: 14 testes aprovados;
+- crate(s) domain/provider: 3 testes aprovados;
+- capri-infrastructure: 17 testes aprovados.
+
+As suites sem testes também retornaram ok (0 testes). Não houve teste falho nos resultados registrados. O job foi posteriormente CANCELLED durante a compilação seguinte; a etapa de captura GUI não ocorreu. Portanto, os resultados de format/lint/testes são úteis para os comandos concluídos, mas não constituem sucesso do job completo nem evidência de smoke visual.
+
+### Tentativa 2 — job Windows x64 MSVC / Rust 1.100.1
+
+O log do job 164720210680 mostra:
+
+- cargo fmt --all -- --check: concluído sem erro;
+- Clippy do crate smoke e teste (1/1): PASS;
+- build e execução do smoke de toolchain: PASS;
+- verificações da direção de dependências e da arquitetura: PASS, incluindo a asserção de que todos os crates Capri proíbem unsafe_code;
+- cargo clippy --workspace --all-targets --locked --target x86_64-pc-windows-msvc -- -D warnings: concluiu (Finished dev profile) sem erro;
+- cargo test --workspace --all-targets --locked --target x86_64-pc-windows-msvc: começou, mas o processo foi CANCELLED cerca de 1,7 s depois, antes de emitir resultados de testes.
+
+O job não chegou ao passo de Credential Manager fresh-logon; não há resultado dessa etapa nesta tentativa.
+
+### Tentativa 2 — job Windows 11 GUI
+
+O job terminou CANCELLED durante o passo de build/teste; captura da janela foi SKIPPED e nenhum screenshot gráfico foi publicado.
+
+### Ollama live
+
+O job Ollama live terminou SUCCESS nas duas tentativas. O log confirma dois modelos em /api/tags, capabilities via /api/show, troca Qwen3.5:2b para Qwen3.5:0.8b com snapshot em voo preservado e inferência real via /api/chat. Artefato disponível: capri-ollama-live-53191412108, ID 18422896636, SHA-256 ae2e904a0c788fe17c26f24ab6bacb1a333f16c3b84522dd8ac6e3014af9891a.
+
+### Tentativa 3
+
+Após a tentativa 2 ser concluída CANCELLED, foi solicitada reexecução isolada do job Windows x64. A API aceitou a solicitação (success: true); na primeira leitura subsequente, a tentativa 3 estava pending, sem jobs publicados. Resultado ainda não verificado.
+
+**Limites:** nenhuma dessas tentativas executou testes específicos para junctions/reparse points, hard links ou TOCTOU. M0007-R5 permanece OPEN; AC-02 e AC-03 permanecem NOT_VERIFIED. Não houve teste local nesta sessão.

@@ -37,6 +37,7 @@ Esta fase é adicional à release 1.0. Não altera retroativamente a baseline, D
 | M0020 | Provedores remotos, function calling e avaliação dos serviços Google | M0007, M0008, M0009, M0011, M0017, M0019 | Tool calls remotas passam pelo Runtime local; termos, dados, quotas e custos verificados; continuidade local comprovada |
 | M0021 | Ferramentas nativas de arquivos, workspace e sistema Windows | M0009, M0011, M0013, M0014, M0017, M0019 | Grants por recurso/operação, acesso amplo escolhido pelo usuário, proteção contra traversal/reparse/TOCTOU e receipts verificáveis |
 | M0022 | Perfis de autonomia e workflows autônomos controlados | M0011, M0014, M0015, M0017, M0019, M0020, M0021 + CR aprovado | LOW_RISK automático dentro de grant; SENSITIVE/DESTRUCTIVE sujeitos a approval; kill switch, budgets e audit aprovados |
+| **M0023** | **Execução remota de IA e workloads pelo Kaggle Notebooks** | **M0011, M0017, M0019, M0021 + CR de egress** | **Kaggle como executor de jobs versionados; quota/accelerator verificados dinamicamente; manifest, approval, outputs e proveniência validados** |
 
 ### Restrições transversais da P07
 
@@ -45,4 +46,8 @@ Esta fase é adicional à release 1.0. Não altera retroativamente a baseline, D
 - Nenhuma execução arbitrária de scripts, shell ou código sugerido por modelo.
 - Free tier, paid tier, créditos temporários e ambientes de computação são categorias distintas. Termos e limites devem ser verificados novamente em cada missão.
 - Colab gratuito não pode ser usado como worker distribuído, controle remoto ou runtime persistente contrário às restrições oficiais.
+- Kaggle Notebooks é o serviço explicitamente planejado para executar jobs externos de IA/computação (M0023); não é Gemini API, Colab, endpoint de chat, servidor always-on ou acesso remoto ao PC. O adapter deve consultar quotas e aceleradores atuais, nunca fixar horas/GPU/TPU como garantia.
+- M0023 mantém o núcleo Rust; qualquer uso da CLI oficial deve ser isolado, versionado e chamado com argumentos estruturados. Não adicionar Python ao Domain/Application Core nem recorrer a APIs não documentadas.
+- Não contratar VM/servidor GPU ou computação alugada; essa opção permanece fora do escopo.
 - M0022 não pode ser iniciada até aprovação explícita do CR de autonomia. A aprovação de provider remoto não concede acesso irrestrito a arquivos.
+- Workflows que usem Kaggle dependem de M0023 concluída e de grant/approval separado para cada job e input; selecionar perfil autônomo não concede egress automaticamente.

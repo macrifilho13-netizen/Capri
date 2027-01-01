@@ -121,3 +121,27 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0012, M0014, M0015, M0016) estão `DONE` com evidências. Execute exclusivamente **M0017 — Auditoria geral, segurança e testes de sistema**. Objetivo: Validar Capri integrada contra requisitos, riscos, ameaças e cenários de uso da 1.0. Resultado esperado: Relatório de QA/security, suites integradas, matriz de compatibilidade, riscos e decisão de release candidate. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
+
+## Complemento de planejamento — auditoria de execução local/remota e recuperação
+
+Adicionar à threat review e à matriz de testes, sem presumir que novas capacidades estejam incluídas na baseline 1.0:
+
+- Modelo remoto tentando chamar tool inexistente, schema malformado, path arbitrário, ação de UI fora do escopo ou obter secrets.
+- Prompt injection em arquivo, página, OCR, árvore UI, MCP output e resposta de agente; comprovar que conteúdo não confiável não altera permissões nem egress policy.
+- Path traversal, junction/symlink/reparse point, hard link, troca de alvo entre validação e uso (TOCTOU), ACL negada, arquivo bloqueado, disco cheio, arquivo enorme e encoding inválido.
+- Revogação de grant durante execução; expiração de autorização; approval replay; policy service indisponível; kill switch; cancelamento tardio.
+- Falha do provider remoto em cada fronteira do ciclo de tool call; resposta duplicada, call ID divergente, timeout depois do efeito e tarefa retomada em outro provider.
+- Egress para tier gratuito: demonstrar bloqueio de dados pessoais, sensíveis ou confidenciais conforme termos do provider; nenhum conteúdo local é enviado apenas porque um provider está conectado.
+- Limites/quota: respeitar Retry-After, rate limits e budgets; proibir rotação de contas, proxies ou técnicas para contornar quotas/termos.
+- Colab gratuito não é usado como worker distribuído, endpoint remoto persistente, controle remoto ou bypass da interface do notebook. Se avaliado, restringir a experimento interativo compatível com os termos.
+- Testes de autonomia M0022 só entram no gate se o Change Request tiver sido aprovado. Caso contrário, registrar como extensão pós-1.0.
+
+### Critérios complementares de aceitação
+- [ ] **AC-M0017-07:** Testes negativos comprovam que providers locais/remotos não contornam registry, Policy Engine ou Effect Dispatcher.
+  - Evidência: suite adversarial com chamadas de tool maliciosas/malformadas.
+- [ ] **AC-M0017-08:** Recuperação após interrupção não duplica side effects e reconcilia UNKNOWN antes de retry.
+  - Evidência: fault-injection cobrindo fronteiras de dispatch/checkpoint.
+- [ ] **AC-M0017-09:** Riscos de egress, uso de dados, quotas e restrições do provider são documentados e impostos; tier gratuito não recebe dados proibidos/sensíveis.
+  - Evidência: testes de política de dados e registro da versão vigente dos termos.
+- [ ] **AC-M0017-10:** Acesso local resiste a traversal/reparse/TOCTOU e respeita ACL e grants revogados.
+  - Evidência: suite Windows de integração com fixtures seguras/negativas.

@@ -2,7 +2,7 @@
 
 **Fase:** P02  
 **Ordem:** 06  
-**Estado:** `IN_PROGRESS` — 4/6 AC PASS após CI #222; configuração persistente e integração UI/segredos ainda pendentes.  
+**Estado:** `IN_PROGRESS` — 4/6 AC PASS somente no SHA anterior validado pelo CI #222 (`60afa400`). A configuração tipada/persistente e a integração da preferência na UI foram adicionadas em commits posteriores; a validação desse novo código permanece pendente. AC-02/03 continuam `NOT_VERIFIED`.  
 **Dependências:** M0005 (`DONE`), M0003 (`DONE`); M0006 (`DONE`) confirmada como contexto de shell.  
 **Branch:** `mission/M0007-provider-lifecycle`.  
 **Base inicial da branch:** `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.  
@@ -116,7 +116,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 - Código de backend adicionado na branch: tipos de provider/model/capabilities; `ModelSelectionService` com validação de disponibilidade, capabilities, preservação do modelo anterior e snapshots imutáveis; adapter Ollama loopback-only para catálogo e metadados; adapter Windows Credential Manager com persistência Local explícita, leitura de volta da metadata e limite de blob.
 - Probes adicionados: binário de integração Ollama, binário de credencial dummy e script para testar dois processos autenticados com tokens de logon novos do mesmo usuário.
 - Testes associados: seleção/troca/snapshot; catálogo e capabilities; classes de erro HTTP/transporte; redaction de `SecretValue` e `SecretReference`; round-trip/update/delete e metadata Local em Windows.
-- Limitações de entrega identificadas: ainda não existe fluxo de configuração tipada/persistente nem ligação das ações de Providers na UI; o probe não comprova logoff/login interativo, reinício do Windows ou isolamento entre usuários.
+- Implementação adicional no HEAD `6544d3e`: configuração tipada (`ProviderConfigurationService`), persistência versionada em `%LOCALAPPDATA%/Capri/config/providers.json` sem valor de segredo, e ações da UI Providers para carregar/salvar/remover preferência. Salvar preferência não ativa modelo; ativação continua ação separada. Novo teste `valid_configuration_can_be_replaced_and_removed` cobre substituição e remoção. A credencial real continua fora da UI; somente uma referência opaca pode ser persistida. A integração end-to-end de logs/export não está demonstrada.
 - CI anterior: run #191 no SHA `e70e34b76a2923ca05be5c57e5b79c27087aac99` terminou com os dois jobs Windows em sucesso e forneceu cinco capturas do smoke gráfico; não testou Ollama live nem novo logon.
 - CI do HEAD `39b6f01b660d1468b3d19bbc472878781c05f681`: run #195 (push) passou por fmt/Clippy/testes/build e smoke nativo da janela, mas falhou ao preparar o usuário temporário para o teste de credenciais: o nome gerado tinha 26 caracteres e o Windows limita o nome local a 20. O erro ocorreu antes da criação da conta e antes de qualquer gravação de credencial; o nome foi encurtado para `CapriP_<10 hex chars>`.
 - Run #196 (PR) compilou com sucesso o binário do probe Ollama, mas o passo PowerShell terminou antes de iniciar o servidor porque invocava `ollama version` em vez do argumento CLI `--version`. O job não provou catálogo, troca ou inferência. Os jobs Windows x64 e Windows 11 estavam em andamento no momento da inspeção; a execução de persistência do job x64 estava sujeita ao mesmo problema de nome.
@@ -147,3 +147,23 @@ A execução #222, no SHA `60afa4000f4c8c6853c9815bcb7792cc25d2241c`, terminou S
 **Estado atualizado:** 4/6 AC PASS (01, 04, 05, 06), 0 FAIL e 2 NOT_VERIFIED (02, 03). M0007 continua IN_PROGRESS. Gaps: configuração tipada/persistente, integração da UI Providers e inspeção end-to-end de logs/export/configuração. A matriz de logon confirmou apenas processos com novos tokens do mesmo SID; não confirmou isolamento entre usuários diferentes nem reboot completo.
 
 Não houve build ou teste local nesta revisão; os resultados são exclusivamente do GitHub Actions. PR #15 continua Draft, sem merge.
+
+
+## Addendum — configuração persistente, UI e validação pendente (2027-01-01)
+
+HEAD remoto observado: 6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183.
+
+- A camada Application contém ProviderConfigurationService, DTO de entrada e validação fechada do provider ollama, endpoint http://127.0.0.1:11434, ModelId e referência opaca.
+- Infrastructure contém FileProviderConfigurationRepository, arquivo versionado sob LocalAppData, limite de 16 KiB, desserialização estrita, revalidação do endpoint ao carregar e escrita em arquivo temporário seguida de sync/rename.
+- O arquivo guarda somente provider ID, endpoint allowlisted, model ID, estado enabled e referência opaca. Não contém o valor da credencial.
+- A tela Providers carrega preferência, salva preferência para um modelo instalado e remove a configuração salva. Salvar não ativa o modelo.
+- O commit 6544d3e acrescentou Default para FileProviderConfigurationRepository, corrigindo o Clippy new_without_default observado no run #243 no SHA anterior.
+- O run #245 (push) e o run #246 (pull_request) foram iniciados para o SHA 6544d3e. Ambos estavam IN_PROGRESS na última consulta. Nenhum resultado final foi declarado.
+- O run #243, no SHA f0c31c1, falhou em Clippy por new_without_default; não validar o HEAD mais recente com esse resultado anterior. Os runs #239/#240 em SHA anterior foram CANCELLED e #241/#242 foram interrompidos por rustfmt.
+- Não houve execução local de cargo fmt/clippy/test/build nesta sessão.
+
+### Revisão de segurança ainda aberta
+
+A revisão estática de provider_configuration_file.rs apontou que symlink_metadata/is_symlink não comprova a rejeição de todos os reparse points do Windows e que operações por caminho deixam uma janela de substituição entre verificação e uso. O comentário #6585542684 foi registrado na PR #15 quando o HEAD era e08473d; o código de persistência observado em 6544d3e ainda mantém a mesma abordagem por caminho. Risco M0007-R5 permanece OPEN. É necessário adotar operações por handle com proteção de diretório e arquivo, testar junctions/reparse points e concorrência, e então repetir CI.
+
+**Matriz conservadora:** AC-01/04/05/06 têm PASS apenas no SHA 60afa400 (run #222); AC-02 e AC-03 seguem NOT_VERIFIED; nenhum critério é promovido com base em runs cancelados, falhos ou ainda em execução. M0007 permanece IN_PROGRESS.

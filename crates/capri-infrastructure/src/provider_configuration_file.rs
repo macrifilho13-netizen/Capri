@@ -23,7 +23,7 @@ use capri_application::provider_configuration::{
 };
 use rightkit_fs::state::{EntryKind, StateDir};
 
-use rightkit_fs::handle::{link_count, ReadOptions};
+use rightkit_fs::handle::{ReadOptions, link_count};
 use serde::{Deserialize, Serialize};
 
 #[cfg(windows)]

@@ -29,10 +29,11 @@ M0003 pode selecionar mecanismos técnicos dentro do comportamento já aprovado,
 - política de retenção temporal de conversas, mensagens, anexos e auditoria;
 - exigência de criptografia adicional de todo o histórico além dos controles de ACL do perfil Windows;
 - duração, localização e política de expurgo de cópias de backup;
-- provider/model inicial, catálogo de ferramentas, subset de MCP/browser ou inclusão de voz/avatar;
+- catálogo inicial de ferramentas, subset de MCP/browser ou inclusão de voz/avatar;
+- providers remotos, endpoint LAN/custom, download automático de modelos ou envio de conteúdo a serviços cloud; DEC-013 aprovou somente o par local Ollama + Qwen3.5:2b como ponto inicial, com troca de modelos suportados pelo mesmo adapter.
 - qualquer alteração de escopo, permissões, sincronização ou autonomia.
 
-As políticas acima permanecem abertas em OPEN_PRODUCT_DECISIONS.md e exigem aprovação do responsável de produto antes de implementação.
+As políticas de retenção, criptografia adicional e backup, assim como os detalhes de catálogo de tools, subset MCP/browser e voz/avatar, permanecem acompanhadas em `OPEN_PRODUCT_DECISIONS.md`. A seleção do par inicial de modelo está resolvida por DEC-013; implementação e validação continuam atribuídas à M0007. Providers remotos e egress cloud continuam fora da aprovação atual.
 
 ## 2. Drivers arquiteturais
 
@@ -74,7 +75,7 @@ A Capri é um processo desktop local cujo usuário é autoridade de sessão e ap
                      resultados não confiáveis
 
     Persistência local: SQLite + anexos sob o perfil do usuário.
-    Segredos: Windows Credential Manager por usuário.
+    Segredos: Windows Credential Manager por usuário, com `CRED_PERSIST_LOCAL_MACHINE` explicitamente selecionado por DEC-014; sem fallback silencioso.
 
 Não existe servidor Capri em nuvem, sincronização de histórico, serviço privilegiado persistente ou execução remota implícita no escopo 1.0.
 

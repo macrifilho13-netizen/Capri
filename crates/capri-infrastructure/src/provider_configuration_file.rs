@@ -318,6 +318,33 @@ mod tests {
     }
 
     #[test]
+    fn valid_configuration_can_be_replaced_and_removed() {
+        let path = temporary_path();
+        let repository = FileProviderConfigurationRepository::at_path(path.clone());
+        let first = valid_configuration();
+        let second = ProviderConfiguration::validate(ProviderConfigurationInput {
+            provider_id: "ollama".to_owned(),
+            endpoint: "http://127.0.0.1:11434".to_owned(),
+            model_id: Some("qwen3.5:0.8b".to_owned()),
+            credential_reference: Some("credref-provider-01".to_owned()),
+            enabled: true,
+        })
+        .unwrap();
+
+        futures::executor::block_on(repository.save(&first)).unwrap();
+        futures::executor::block_on(repository.save(&second)).unwrap();
+
+        assert_eq!(
+            futures::executor::block_on(repository.load()).unwrap(),
+            Some(second)
+        );
+
+        futures::executor::block_on(repository.delete()).unwrap();
+        assert_eq!(futures::executor::block_on(repository.load()).unwrap(), None);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
     fn unsupported_schema_version_fails_closed() {
         let path = temporary_path();
         fs::create_dir_all(path.parent().unwrap()).unwrap();

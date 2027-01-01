@@ -26,7 +26,7 @@ RECONCILIATION_REQUIRED é um sinal documental, não um novo estado formal de mi
 | M0004 | P01 | Ambiente Windows reproduzível | M0003 | DONE |
 | M0005 | P01 | Fundação da aplicação GPUI | M0004 | DONE |
 | **M0006** | P02 | Shell, navegação e estrutura visual | M0005 | **DONE — 6/6 PASS; PR #11 integrada** |
-| **M0007** | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | **IN_PROGRESS — PR #15 Draft; HEAD e08473d; run #222 anterior 4/6 PASS (AC-01/04/05/06); runs #239/#240 no HEAD atual CANCELLED; AC-02/03 NOT_VERIFIED** |
+| **M0007** | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | **IN_PROGRESS — PR #15 Draft; HEAD f0c31c1; run #222 anterior 4/6 PASS (AC-01/04/05/06); #239/#240 CANCELLED; #241/#242 interrompidos por rustfmt; #243/#244 IN_PROGRESS na última consulta; AC-02/03 NOT_VERIFIED** |
 | M0008 | P02 | Conversação, contexto e histórico | M0006, M0007 | RECONCILIATION_REQUIRED — avanço posterior reportado; verificar evidências no workspace |
 | M0009 | P03 | Registro e execução controlada de ferramentas | M0003, M0008 | RECONCILIATION_REQUIRED — preservar registro; verificar evidências no workspace |
 | M0010 | P03 | Sistema de Skills | M0009 | RECONCILIATION_REQUIRED — preservar registro; verificar evidências no workspace |
@@ -81,7 +81,7 @@ flowchart TD
 
 - [x] M0001–M0006 permanecem DONE com evidências remotas registradas.
 - [x] M0006 encerrada formalmente com 6/6 AC PASS.
-- [x] PR #15 e branch M0007 identificadas; HEAD atual e08473d. Run #222 anterior confirmou 4/6 AC PASS; runs #239/#240 deste HEAD foram cancelados. AC-02/03 seguem NOT_VERIFIED.
+- [x] PR #15 e branch M0007 identificadas; HEAD atual f0c31c1 adiciona teste de substituição/remoção; #243/#244 em execução. Runs anteriores de HEADs intermediários não concluíram validação. AC-02/03 seguem NOT_VERIFIED.
 - [x] O contexto recente informado pelo usuário registra avanço até M0012; isso foi preservado como sinal de reconciliação, não como PASS inventado.
 - [ ] Obter a fotografia da worktree/branch atual e localizar evidências M0007–M0012 antes de selecionar missão.
 - [ ] Confirmar o primeiro próximo trabalho pela DAG depois da reconciliação.

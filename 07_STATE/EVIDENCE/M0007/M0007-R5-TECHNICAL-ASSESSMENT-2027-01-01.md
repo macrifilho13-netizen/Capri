@@ -132,3 +132,14 @@ O job Ollama live terminou SUCCESS nas duas tentativas. O log confirma dois mode
 Após a tentativa 2 ser concluída CANCELLED, foi solicitada reexecução isolada do job Windows x64. A API aceitou a solicitação (success: true); na primeira leitura subsequente, a tentativa 3 estava pending, sem jobs publicados. Resultado ainda não verificado.
 
 **Limites:** nenhuma dessas tentativas executou testes específicos para junctions/reparse points, hard links ou TOCTOU. M0007-R5 permanece OPEN; AC-02 e AC-03 permanecem NOT_VERIFIED. Não houve teste local nesta sessão.
+
+
+
+## 10. Resultado final da CI #255 — tentativa 3
+
+- Job Windows x64 MSVC / Rust 1.100.1 (ID 164721806918): CANCELLED durante a etapa de instalação do toolchain; etapa de validação do workspace foi SKIPPED. Nenhum build, teste completo ou Credential Manager foi executado nesta tentativa.
+- Job Windows 11 Enterprise GUI (ID 164721808403): CANCELLED durante o passo de build/teste; captura da janela SKIPPED.
+- Job Ollama live / Qwen3.5 (ID 164721808967): SUCCESS, incluindo build do probe, catálogo, metadados/capabilities, model switch com snapshot imutável, inferência real e upload do artefato.
+- Resultado geral da tentativa 3: workflow CANCELLED. Não foram iniciados novos retries automáticos depois desta tentativa.
+
+**Síntese:** os testes de workspace que terminaram na tentativa 1 permanecem PASS para as suites executadas (19, 14, 3 e 17 testes; nenhuma falha reportada). A tentativa 2 também concluiu Clippy completo do workspace e verificações arquiteturais, mas não concluiu o teste completo do workspace. A tentativa 3 não avançou para validações de código no job Windows x64. Nenhuma tentativa executou a matriz R5.

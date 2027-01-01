@@ -1,0 +1,81 @@
+# Avaliação técnica do bloqueio M0007-R5
+
+**Data:** 2027-01-01 (America/Sao_Paulo)  
+**Branch inspecionada:** `mission/M0007-provider-lifecycle`  
+**HEAD inspecionado:** `88cc43f79cac970b6e51b71963788f87313c17eb`  
+**Código de produção inspecionado:** `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`  
+**Resultado:** investigação estática concluída; implementação e testes R5 não executados.  
+**Estado do risco:** OPEN — AC-M0007-02/03 permanecem NOT_VERIFIED.
+
+## 1. Escopo observado
+
+A inspeção do `crates/capri-infrastructure/src/provider_configuration_file.rs` confirmou que o repositório atual ainda resolve e usa caminhos absolutos em operações de filesystem:
+
+- `canonicalize` e `create_dir_all` para preparar diretórios;
+- `symlink_metadata` seguido de `metadata`/abertura por caminho para validar e ler;
+- `OpenOptions::create_new` para criar o temporário por caminho;
+- `fs::rename` e `fs::remove_file` para substituir/remover por caminho.
+
+A função `reject_reparse_or_non_file` rejeita symlink detectado por `file_type().is_symlink()` e objetos que não sejam arquivos regulares. A sequência não demonstra, no handle efetivamente usado, a rejeição de toda classe de reparse point, a identidade do objeto validado, nem a contagem de hard links. Há também uma janela entre a inspeção do caminho e a operação subsequente. Esta avaliação identifica uma lacuna de prova; não afirma que um exploit tenha sido executado.
+
+## 2. Avaliação de cap-std 4.0.3
+
+A documentação do `cap-std` descreve `Dir` como uma referência a diretório aberto e oferece operações relativas a esse diretório, incluindo abertura, remoção e rename. A documentação também registra uma condição relevante para Windows: o arquivo usado em `Dir::from_std_file` deve ser aberto sem `FILE_SHARE_DELETE` para evitar condições de corrida. A mesma documentação alerta que a remoção não é necessariamente atômica em relação a um rename concorrente do diretório.
+
+Conclusão: `cap-std` é candidato para ancorar operações em um diretório aberto; **não é, isoladamente, prova suficiente para fechar M0007-R5**. A API consultada não estabelece, por si só, o controle de hard links exigido pelo comentário de revisão. É necessário demonstrar, por uma interface auditada, os atributos, identidade e número de links do objeto aberto e testar a semântica real no Windows.
+
+A versão 4.0.3 é a versão mínima a considerar em eventual avaliação: o advisory GHSA-hp8f-xmx4-4qrg informa que versões até 4.0.2 tinham um problema de resolução de symlink corrigido em 4.0.3. Isso não equivale a uma aprovação automática da dependência.
+
+## 3. Restrição do toolchain
+
+A documentação estável consultada para `std::os::windows::fs::MetadataExt` marca `number_of_links`, `file_index` e `volume_serial_number` como APIs experimentais/nightly (`windows_by_handle`). O projeto fixa Rust estável 1.100.1 no workflow. Portanto, não se deve escrever a solução assumindo que esses métodos estejam disponíveis no toolchain fixado.
+
+`OpenOptionsExt` oferece opções estáveis de Windows, inclusive `custom_flags` e `share_mode`, mas isso não substitui a obtenção/validação da identidade e contagem de links no handle.
+
+## 4. Condições para uma correção aceitável
+
+Antes de alterar o armazenamento:
+
+1. Obter uma capability para o diretório raiz conhecido e percorrer os componentes fixos por operações relativas a handles; não voltar a compor caminhos absolutos após estabelecer a capability.
+2. Abrir diretórios sem compartilhamento de delete quando exigido pela implementação Windows e documentar a semântica dos handles.
+3. Abrir o arquivo final sem seguir reparse points e validar, no objeto aberto, tipo/atributos e identidade.
+4. Rejeitar falha ou ausência de evidência sobre a contagem de links; aceitar somente o caso previsto pelo modelo de segurança. Não usar metadados obtidos de um caminho distinto do handle efetivamente usado.
+5. Fazer save/delete relativos ao diretório ancorado e demonstrar que substituição concorrente do destino não redireciona a operação. Se a primitiva escolhida não garantir isso, redesenhar o protocolo de persistência em vez de enfraquecer o teste.
+6. Não introduzir `unsafe` nas crates Capri. Qualquer wrapper seguro de terceiros que encapsule chamadas Windows deve passar por revisão de licença, manutenção, dependências, MSRV, API e comportamento; a adoção não é aprovada por esta nota.
+
+## 5. Matriz de testes Windows obrigatória
+
+A correção deve adicionar e executar testes que cubram:
+
+- arquivo regular recém-criado e round-trip;
+- arquivo final que seja symlink/reparse point;
+- diretórios pai substituídos por junction/reparse point;
+- hard link para o arquivo de configuração;
+- destino trocado por rename/remove concorrente entre preparação e uso;
+- diretório pai renomeado/removido enquanto a operação está em curso;
+- colisão do nome temporário e arquivo temporário preexistente;
+- load/save/delete com comportamento fail-closed em cada condição não suportada.
+
+Os testes devem afirmar que nenhuma leitura, gravação ou remoção escapa do diretório autorizado e que uma falha não sobrescreve uma configuração válida anterior.
+
+## 6. Decisão desta avaliação
+
+- Não adicionar `cap-std` ou outra dependência nesta etapa.
+- Não implementar um fallback baseado em inspeção por caminho.
+- Não usar API nightly nem introduzir código `unsafe` nas crates Capri.
+- Manter M0007-R5 OPEN e AC-M0007-02/03 NOT_VERIFIED até a solução e a matriz Windows serem executadas e inspecionadas.
+
+## 7. Validação realmente executada
+
+- Inspeção estática da fonte da implementação na branch indicada.
+- Consulta à documentação de `cap-std 4.0.3`, Rust `MetadataExt`/`OpenOptionsExt` e advisory GHSA-hp8f-xmx4-4qrg.
+- **Não executado:** `cargo fmt`, `cargo clippy`, `cargo test`, build local, teste Windows de reparse point/junction, teste de hard link ou teste de corrida TOCTOU.
+- CI #255 no HEAD documental `88cc43f`: na última consulta, o job Ollama live terminou SUCCESS; os jobs Windows x64 e Windows 11 GUI permaneciam IN_PROGRESS. Esse run não exercita nem fecha M0007-R5.
+
+## Referências técnicas
+
+- cap-std 4.0.3 — `Dir`: https://docs.rs/cap-std/4.0.3/cap_std/fs/struct.Dir.html
+- cap-std 4.0.3 — `OpenOptions`: https://docs.rs/cap-std/4.0.3/cap_std/fs/struct.OpenOptions.html
+- Rust — `MetadataExt` Windows: https://doc.rust-lang.org/std/os/windows/fs/trait.MetadataExt.html
+- Rust — `OpenOptionsExt` Windows: https://doc.rust-lang.org/std/os/windows/fs/trait.OpenOptionsExt.html
+- Advisory GHSA-hp8f-xmx4-4qrg: https://github.com/bytecodealliance/cap-std/security/advisories/GHSA-hp8f-xmx4-4qrg

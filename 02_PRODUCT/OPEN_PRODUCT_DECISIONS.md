@@ -22,6 +22,14 @@ A baseline `CAPRI-1.0-RB-0.1` foi aprovada em 2026-12-14 (DEC-012). Este registr
 
 Ollama + Qwen3.5:2b é o primeiro par aprovado, não uma limitação do produto a esse único modelo. A mudança do modelo selecionado faz parte da experiência prevista: listar modelos disponíveis, validar o destino, preservar o selecionado atual em caso de falha e aplicar a nova seleção somente às requisições iniciadas após a troca. Requisições em andamento mantêm seu snapshot de modelo. A decisão não autoriza download automático nem providers remotos.
 
+## Proposta P07 — Kaggle como ambiente externo de computação
+
+| ID | Tema | Estado/limite proposto | Decisão/detalhe pendente | Responsável | Próximo passo |
+|---|---|---|---|---|---|
+| PD-P07-01 | Kaggle Notebooks como compute provider por jobs | **PROPOSTA, não aprovada para uso operacional.** Identificar Kaggle Notebooks como ambiente externo para execução de notebooks/jobs de IA e computação; não como API de inferência, Colab ou servidor permanente. | Confirmar elegibilidade da conta, termos, autenticação, egress, quota/accelerators, persistência, segurança do notebook e forma de integração. Não autoriza envio de dados nem execução remota antes de CR e M0023. | Usuário/produto; P07/M0023 | Após M0019, revisar fontes oficiais, aprovar CR de egress/execução e implementar adapter de jobs separado do Provider Gateway. |
+
+A identificação do Kaggle corrige a referência de planejamento: o serviço desejado para computação externa é **Kaggle Notebooks**. Esta proposta não equivale à aprovação de credenciais, upload de arquivos, execução em conta remota ou tratamento de dados. A missão M0023 contém o escopo técnico e os gates.
+
 ## Regra de execução
 
 - A baseline aprovada é a autoridade para o escopo Must/Should/Could e os limites de segurança/privacidade.

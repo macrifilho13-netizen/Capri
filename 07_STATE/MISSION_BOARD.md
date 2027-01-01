@@ -6,7 +6,7 @@
 ## Estado remoto verificável
 
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` (snapshot de 2026-12-17).
-- M0007 branch: `mission/M0007-provider-lifecycle` em `e08473d26cac00bd2cfdeb95846aeed30da980dd`.
+- M0007 branch: `mission/M0007-provider-lifecycle` em `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
 - PR #15 (M0007): aberta, Draft, sem merge; M0007 IN_PROGRESS.
 - PR #16 (auditoria documental): aberta, Draft, sem merge; não integrada em main.
 - Worktree local: NOT_VERIFIED. O usuário informou avanço até M0012; não se descarta esse avanço nem se reabrem missões concluídas.
@@ -21,7 +21,7 @@
 | M0004 | DONE | PR #8 integrada; preservar. |
 | M0005 | DONE | PR #9 integrada; 6/6 PASS no fechamento; preservar. |
 | M0006 | DONE | PR #11 integrada; 6/6 AC PASS; limitações registradas; preservar. |
-| M0007 | IN_PROGRESS (branch/PR remota) | PR #15 Draft; HEAD f0c31c1; novo teste de substituição/remoção adicionado. Run #222 passou no SHA anterior (4/6 AC PASS), runs #239/#240 em e08473d foram CANCELLED e #241/#242 em 36e1e366 foram interrompidos por rustfmt; run #243 em f0c31c1 falhou por Clippy `new_without_default` em `provider_configuration_file.rs:47`; run #244 permanecia IN_PROGRESS. AC-02/03 NOT_VERIFIED; revisão encontrou gap de reparse point/TOCTOU. |
+| M0007 | IN_PROGRESS (branch/PR remota) | PR #15 Draft; HEAD 6544d3e; novo teste de substituição/remoção adicionado. Run #222 passou no SHA anterior (4/6 AC PASS), runs #239/#240 em e08473d foram CANCELLED e #241/#242 em 36e1e366 foram interrompidos por rustfmt; run #243 no HEAD anterior falhou por Clippy `new_without_default`; run #244 terminou CANCELLED; run #245 no HEAD `6544d3e` estava IN_PROGRESS no job Windows x64. AC-02/03 NOT_VERIFIED; revisão encontrou gap de reparse point/TOCTOU. |
 | M0008 | RECONCILIATION_REQUIRED | Não reabrir; verificar evidência na worktree recente. |
 | M0009 | RECONCILIATION_REQUIRED | Não reabrir nem editar conteúdo histórico; localizar fechamento/evidência. |
 | M0010 | RECONCILIATION_REQUIRED | Preservar histórico; reconciliar com workspace. |

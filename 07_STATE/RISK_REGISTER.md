@@ -12,7 +12,7 @@
 | R-008 | Storage/migração perde dados | Média | Alto | Transação, backup/restore e testes | OPEN |
 | R-009 | Dependência/licença/supply chain incompatível | Média | Alto | Review, lockfile, audit e SBOM | OPEN |
 | R-010 | Distribuição não confiável | Média | Alto | Provenance, hash/assinatura e rollback | OPEN |
-| R-011 | Repositório remoto público apesar da DEC-004 aprovada para privado | Alta | Crítico | Tratar todo conteúdo como público; não versionar secrets/arquivos privados; responsável deve decidir e corrigir visibilidade por ação autorizada | OPEN |
+| R-011 | Repositório remoto público apesar da DEC-004 aprovada para privado | Alta | Crítico | Tratar todo conteúdo como público; bloquear novos dados privados/secrets; executar secret scan completo do histórico Git, revogar/rotacionar qualquer credencial exposta e corrigir visibilidade por ação autorizada | OPEN |
 | R-012 | Snapshot remoto da main e estado conversacional/local do projeto divergem (main aponta M0007 READY; PR #15 contém M0007 IN_PROGRESS; contexto recente do usuário relata avanço até M0012) | Alta | Alto | Reconciliar branch/worktree e ACs antes de escolher missão; ausência de PR/branch não prova ausência de trabalho local; preservar missões concluídas e não reabri-las | OPEN |
 | M0006-R1 | Compatibilidade fora do runner gráfico não comprovada | Média | Alto | Conclusão limitada ao Windows 11 ARM64 com app x64 emulado; Win10 e Windows 11 x64 nativo pendentes | OPEN |
 | M0006-R2 | Evidência de foco não equivale a teclado físico | Média | Médio | Documentado: Win32 PostMessage, `ForegroundActivationGranted=False`; validação física/assistiva futura | OPEN |

@@ -1,55 +1,66 @@
-# PROMPT DE CONTINUIDADE — CAPRI / INÍCIO M0007
+# PROMPT DE CONTINUIDADE — CAPRI / RECONCILIAR O ESTADO REAL
 
-Repositório: https://github.com/macrifilho13-netizen/Capri  
-Branch principal: `main`  
-HEAD confirmado na conclusão da M0006: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
-M0006: **DONE — 6/6 AC PASS**, PR #11 integrada; PR #10 encerrada sem merge.  
-Próxima missão: **M0007 — Configuração e ciclo de vida dos provedores (READY)**.
+Você está iniciando um chat novo. Não suponha acesso ao histórico anterior. Este prompt preserva o contexto conhecido, mas a primeira tarefa é reconciliar a cópia de trabalho real; não há missão de implementação selecionada antes dessa verificação.
 
-## Regras iniciais
+## Objetivo imediato
 
-1. No começo da sessão, conferir a referência atual `main`, SHA do HEAD, PRs abertas e estado remoto. Não assumir que o SHA registrado continua atual se houve novos commits.
-2. Confirmar working tree do ambiente de trabalho antes de editar; não afirmar que está limpa se o workspace local não estiver acessível. Preservar qualquer alteração existente.
-3. Ler integralmente as entradas obrigatórias listadas em `05_MISSIONS/M0007_CONFIGURACAO_E_CICLO_DE_VIDA_DOS_PROVEDORES.md`, incluindo `AI_RULES.md`, `AGENTS.md`, governança, baseline de produto, `OPEN_PRODUCT_DECISIONS.md`, arquitetura/ADRs e estado.
-4. Consultar especialmente `ADR-CAPRI-013-WINDOWS-CREDENTIAL-MANAGER.md` e decisões abertas relacionadas a provider/model, credenciais e persistência.
-5. Criar branch exclusiva da M0007 somente após confirmar o estado Git e o procedimento de execução.
+Localizar a branch/worktree usada nas sessões recentes e conferir o progresso até M0012 reportado pelo usuário. Não comece por M0001. Não reabra, reescreva, reinicie nem repita missão que já tenha sido concluída. O usuário explicitamente sinalizou que não deseja voltar a M0012.
 
-## Objetivo e escopo
+## Contexto do projeto
 
-Executar exclusivamente **M0007 — Configuração e ciclo de vida dos provedores**. Resultado esperado: provider gateway com cadastro, validação, conectividade, classificação de erros e gerenciamento seguro de credenciais.
+- Produto: Capri, aplicação desktop Rust + GPUI; Windows-first; núcleo em Rust.
+- Baseline: CAPRI-1.0-RB-0.1 aprovada por DEC-012.
+- Segurança: Policy Engine autoritativo e único Effect Dispatcher; deny-by-default; modelos apenas propõem chamadas; sem shell/scripts/código arbitrário sugerido pelo modelo; não enfraquecer essas proteções.
+- O usuário informou em conversas recentes de 2026-12-30 que o trabalho avançou até M0012. Trate isso como informação importante para localizar a branch e as evidências, não como algo a ignorar porque o GitHub remoto consultado não mostra novas PRs.
+- Exija evidência verificável para atualizar formalmente estado de AC/missão. Se a cópia de trabalho não estiver disponível, registre NOT_VERIFIED e peça somente o acesso mínimo ao workspace/repositório; não solicite que o usuário reconte o projeto.
 
-Tarefas:
-- definir conjunto explícito de providers/models da 1.0;
-- implementar configuração tipada, validada antes de persistir;
-- integrar secret storage aprovado;
-- criar provider adapter/gateway e capacidades declaradas;
-- classificar erros de autenticação, quota, rate limit, rede, timeout e endpoint;
-- criar testes de contrato com fakes e integração real opt-in;
-- expor status e ações de conectar/desconectar/remover sem revelar segredos.
+## Estado remoto conhecido em 2027-01-01
 
-## Critérios M0007
+- Repositório: https://github.com/macrifilho13-netizen/Capri
+- Visibilidade observada: PUBLIC (`private: false`), em divergência com DEC-004 (intenção aprovada: privado). Não versionar dados privados, segredos, tokens, arquivos pessoais ou conteúdo confidencial enquanto a configuração for pública. Alterar visibilidade exige autorização específica.
+- `main` observada: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`, snapshot de 2026-12-17.
+- Branch `mission/M0007-provider-lifecycle`: `60afa4000f4c8c6853c9815bcb7792cc25d2241c`.
+- PR #15 (M0007): aberta, Draft, sem merge. O snapshot da branch M0007 registra IN_PROGRESS, 0/6 AC PASS, com backend parcial e validações/configuração UI ainda pendentes naquela data. Isso pode estar superado pelo trabalho local posterior; verifique antes de retomar M0007.
+- PR #16 (documentação): aberta, Draft, sem merge; atualizar documentos não altera código do produto. Não fazer merge sem autorização.
+- A listagem remota consultada não continha branches/PRs M0008–M0012. Essa ausência não comprova ausência de commits locais ou de outra cópia de trabalho.
+- Worktree local: NOT_VERIFIED por esta auditoria.
 
-- AC-M0007-01: provider/model suportado enumerado e versionado.
-- AC-M0007-02: configuração inválida não salva/ativa silenciosamente.
-- AC-M0007-03: credencial ausente de logs, export e config em texto puro.
-- AC-M0007-04: falhas comuns classificadas com mensagem acionável.
-- AC-M0007-05: capabilities não presumidas nem inventadas.
-- AC-M0007-06: testes de contrato cobrem sucesso, erro, timeout e cancelamento quando suportado.
+## Decisões aprovadas
 
-Todos começam como NOT_VERIFIED; não antecipar PASS.
+- DEC-013: Ollama local + Qwen3.5:2b é o primeiro par provider/model a implementar e validar. O modelo não pode ficar hardcoded no adapter; enumerar e permitir trocar modelos compatíveis, validando antes e preservando a seleção anterior em falha. A decisão não aprova providers remotos, endpoints LAN/custom, download automático nem egress cloud.
+- DEC-014: persistência de credenciais no Windows Credential Manager deve usar `CRED_PERSIST_LOCAL_MACHINE` explicitamente; sem fallback SESSION/ENTERPRISE ou plaintext. Implementação e matriz de testes precisam de evidência.
+- DEC-004: repositório deveria ser privado, mas está publicamente visível no último estado remoto observado. Não assumir privacidade.
 
-## Restrições
+## Procedimento obrigatório antes de qualquer mudança
 
-- Não presumir provider/model ou credenciais autorizadas. Resolver as decisões pendentes e registrar aprovação/decisão antes de implementar escolhas de produto.
-- Não exibir, registrar, exportar ou persistir segredos em texto puro. Não usar fallback inseguro.
-- Não alterar baseline, arquitetura, permissões ou dependências críticas sem decisão/CR aprovada.
-- Não ampliar para conversas, ferramentas, Skills, agentes ou Computer Use.
-- Não fazer merge/publicação/ação sensível sem autorização conforme HUMAN_APPROVALS.md.
-- Para serviços/APIs mutáveis, consultar documentação oficial atual e testar a revisão realmente usada.
-- Não simular integração real com sucesso fictício.
+1. Inspecionar a cópia de trabalho que contém o progresso mais recente. Em PowerShell, começar com `git status --short --branch`, `git rev-parse HEAD`, `git log --oneline -25`, `git branch -avv` e `git remote -v`.
+2. Não executar checkout, reset, clean, rebase, cherry-pick, merge, push ou edição nessa etapa. Inventariar alterações locais, branches, commits não publicados, PRs e arquivos de evidência primeiro.
+3. Abrir `07_STATE/CURRENT_CONTEXT.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md`, `05_MISSIONS/INDEX.md`, handoffs recentes e `07_STATE/EVIDENCE/` na própria worktree; comparar com o snapshot remoto deste prompt.
+4. Localizar o fechamento de M0012 e verificar a evidência de cada missão M0007–M0012. Não editar o corpo dos documentos de missões já concluídas. Se houver inconsistência apenas em um índice, atualizar somente depois de identificar os artefatos reais.
+5. Verificar se PR #15 ou PR #16 já foram atualizadas/mescladas depois da data deste snapshot. Não assumir que os estados aqui continuam atuais.
+6. Depois da reconciliação, identificar a primeira missão realmente incompleta ou READY pela DAG e executar apenas essa missão, respeitando a regra de uma missão por chat e todas as aprovações humanas.
+7. Se o workspace não estiver acessível, interromper antes de escolher missão, registrar NOT_VERIFIED e solicitar apenas acesso ao workspace/repositório mais recente ou um arquivo atual da cópia de trabalho.
 
-## Validação e encerramento
+## Documentos obrigatórios de referência
 
-Trabalhar em passos pequenos; executar format/lint/testes antes de integração; validar fluxos positivos, negativos, limites, timeout e cancelamento; registrar comandos, resultados, ambiente, SHA e artefatos por AC. Atualizar relatório M0007, PROJECT_STATE, MISSION_BOARD, RISK_REGISTER, BACKLOG, DECISION_REGISTER e este prompt ao concluir.
+- `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `README.md`.
+- `01_GOVERNANCE/DECISION_LOG.md`, `CHANGE_CONTROL.md`, `SECURITY_RULES.md`, `HUMAN_APPROVALS.md`, `OPERATING_CONTRACT.md`.
+- `02_PRODUCT/REQUIREMENTS.md`, `REQUIREMENT_BASELINE_1_0.md`, `OPEN_PRODUCT_DECISIONS.md`, `ACCEPTANCE_TRACEABILITY.md`.
+- `03_ARCHITECTURE/ADRS/`, `PROVIDER_CONTRACT.md`, `SECURITY_BOUNDARIES.md`, `TOOL_EXECUTION_MODEL.md`.
+- `04_ROADMAP/ROADMAP.md`, `PHASE_GATES.md`, `05_MISSIONS/INDEX.md`.
+- `07_STATE/CURRENT_CONTEXT.md`, `PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md`, `DECISION_REGISTER.md`, `HANDOFFS/` e `EVIDENCE/`.
+- `06_WORKFLOW/CHAT_HANDOFF_PROTOCOL.md`, `MISSION_EXECUTION.md`, `VALIDATION_PROTOCOL.md`.
 
-M0006 está encerrada. Não reabrir essa missão nem alterar seus critérios. Iniciar exclusivamente M0007.
+## Restrições permanentes
+
+- Não executar novamente M0001 nem presumir M0007 como próxima missão sem reconciliar a worktree.
+- Não reabrir M0009, M0011 ou M0012 apenas porque faltam refs remotas nesta fotografia.
+- Não alterar decisões aprovadas, baseline, dependências, ACs globais ou níveis de autonomia sem Change Request e aprovação necessárias.
+- Não solicitar nem gravar segredos no chat, Markdown, issues, commits ou logs.
+- Não executar ações de alto impacto, merge, publicação, alteração de acesso, force push ou exclusão sem autorização explícita.
+- Preservar alterações locais e não descartar trabalho do usuário.
+- Diferenciar FEITO, TENTADO, FALHOU, NÃO EXECUTADO e NOT_VERIFIED.
+
+## Resultado esperado desta etapa
+
+Produzir uma fotografia confiável do estado real, confirmar quais missões estão concluídas sem modificá-las, identificar a missão realmente ativa ou a próxima liberada e deixar um handoff autocontido. Se o workspace não puder ser inspecionado, encerrar como RECONCILIATION_REQUIRED — não inventar uma próxima missão.

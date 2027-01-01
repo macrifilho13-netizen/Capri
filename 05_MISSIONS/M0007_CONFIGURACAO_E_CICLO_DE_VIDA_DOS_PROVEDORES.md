@@ -199,3 +199,10 @@ Foi adicionada a evidência `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSME
 **Decisão:** não adicionar dependência nem alterar código até existir uma interface auditada que valide atributos, identidade e link count no handle efetivamente usado. Manter R5 OPEN e AC-02/03 NOT_VERIFIED. Nenhum `unsafe` foi introduzido.
 
 Na CI #255 (HEAD documental `88cc43f79cac970b6e51b71963788f87313c17eb`), o job Ollama live terminou SUCCESS; Windows x64 e Windows 11 GUI ainda estavam IN_PROGRESS na última consulta. Não foram executados testes locais nem testes R5.
+
+
+## 15. Candidato adicional para R5 — 2027-01-01
+
+A avaliação técnica também examinou `arcforge-platform-fs 0.1.0` (MIT; Rust 1.100.1). A crate oferece funções Windows que trabalham com handles, identificam objetos e detectam reparse points. Contudo, a fonte `src/windows/filesystem.rs` consultada não apresenta verificação/exposição de `NumberOfLinks`; portanto, a identidade de arquivo não prova ausência de hard links. Sua abertura inicial de diretório por caminho também requer avaliação adicional. Não foi adicionada como dependência nem considerada solução completa para M0007-R5. Detalhamento na evidência `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`.
+
+R5 permanece OPEN; AC-M0007-02/03 permanecem NOT_VERIFIED. Nenhuma alteração Rust, build/teste R5 ou promoção de AC nesta atualização.

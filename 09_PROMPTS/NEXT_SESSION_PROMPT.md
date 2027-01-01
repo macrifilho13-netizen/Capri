@@ -1,3 +1,36 @@
+# SNAPSHOT PRIORITÁRIO — M0007 / R5 — 2027-01-01
+
+Repositório correto desta linha: https://github.com/macrifilho13-netizen/Capri
+Branch: `mission/M0007-provider-lifecycle`.
+HEAD observado antes das atualizações documentais: `e6434a1aba7fed72c3dc6bdaa5adc47542bdd67a`. Consultar HEAD real antes de qualquer escrita.
+PR #15 Draft/open, sem merge. Main `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` inalterada.
+M0007 IN_PROGRESS: 4/6 PASS (AC-01/04/05/06); AC-02/03 NOT_VERIFIED; M0008 BLOCKED; M0001–M0006 DONE, não reabrir.
+
+## CI
+- #252 SUCCESS 3/3 em HEAD antigo; não testa R5.
+- #255 (run 53191412108) terminou CANCELLED na tentativa 3. Tentativa 1 completou fmt/Clippy/testes do workspace em Windows 11 ARM64 host/x64 target com suites 19/14/3/17 sem falhas reportadas, mas cancelou antes do smoke GUI; tentativa 2 completou fmt/Clippy/arquitetura no Windows x64, porém testes workspace cancelados antes do resultado e sem Credential Manager; tentativa 3 cancelada durante setup/build/teste. Ollama live SUCCESS. Nenhuma tentativa valida R5.
+- Nesta sessão: somente leitura estática; nenhum comando cargo, build ou teste executado localmente.
+
+## Avaliação de bcode_confined_fs
+- Upstream BSteffaniak/bcode, pacote `bcode_confined_fs`, versão do workspace `0.0.1-alpha.1`, licença herdada MPL-2.0.
+- API oferece Dir/handles retidos, open_strict/open_dir/open_file, metadata, identidade, hard-link count, rename/remove/hard_link e as_file.
+- Backend Windows usa `SHARE_ALL`, que inclui `FILE_SHARE_DELETE`; API OpenOptions não fornece share_mode. Portanto não impede por si só rename/delete concorrente e não fecha R5.
+- A classificação documentada de reparse point abrange name-surrogate; é preciso provar recusa do atributo completo `FILE_ATTRIBUTE_REPARSE_POINT` via metadados do handle para toda abertura e caminho.
+- Licença MPL-2.0 + versão alpha exigem review de licença/supply chain. Não adicionar como dependência, nem considerar solução completa.
+- Uma API estável `MetadataExt::file_attributes()` pode complementar a verificação do atributo REPARSE_POINT no handle, mas ainda não foi integrada nem testada.
+- Evidência detalhada: `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`.
+
+## Próximo passo
+Investigar uma solução handle-relative com recusa de todos os reparse tags no handle, identity e link count do mesmo objeto, share mode que bloqueie rename/delete e substituição atômica sem TOCTOU. Testar em Windows: junction, outros reparse tags, hard links, rename/remove concorrente e falha fechada. Avaliar licença, MSRV, API, transitive deps, FFI encapsulado e CI antes de adicionar qualquer crate. Manter `#![forbid(unsafe_code)]` nas crates Capri e Policy Engine/deny-by-default. Não fazer merge nem alterar main; não iniciar M0008.
+
+## Limites
+- M0007-R5 OPEN; AC-02/03 NOT_VERIFIED.
+- Código de produção `provider_configuration_file.rs` continua baseado em Path; não foi alterado.
+- PR #15 segue Draft; nenhum merge, publicação, release ou mudança de permissões.
+- Working tree local e testes locais: NOT_VERIFIED.
+
+---
+
 # PROMPT DE CONTINUIDADE — CAPRI / M0007 EM ANDAMENTO
 
 Repositório oficial: https://github.com/macrifilho13-netizen/Capri

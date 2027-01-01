@@ -3,6 +3,7 @@
 Esta pasta contém o histórico persistente das transferências de contexto. Não sobrescrever handoffs históricos; a fotografia atual fica em `../CURRENT_CONTEXT.md`.
 
 | Handoff | Tipo | Missão de origem | Missão de destino | Data | Estado |
+| HANDOFF_RECONCILIATION_2027-01-01.md | PAUSED / RECONCILIATION_REQUIRED | M0007–M0012 | NOT_SELECTED | 2027-01-01 | Worktree NOT_VERIFIED; M0007 PR #15 IN_PROGRESS |
 |---|---|---|---|---|---|
 | HANDOFF_M0002_CLOSEOUT_01_2026-12-14.md | MISSION_COMPLETE | M0002 | M0003 | 2026-12-14 | M0002 DONE |
 | HANDOFF_M0003_CLOSEOUT_01_2026-12-15.md | MISSION_COMPLETE | M0003 | M0004 | 2026-12-15 | M0003 DONE |

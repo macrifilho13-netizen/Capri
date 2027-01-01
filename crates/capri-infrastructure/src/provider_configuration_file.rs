@@ -130,9 +130,7 @@ impl FileProviderConfigurationRepository {
                 Ok(Some(_)) => {
                     return Err(ProviderConfigurationError::RepositoryUnavailable);
                 }
-                Err(error)
-                    if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS =>
-                {
+                Err(error) if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS => {
                     thread::sleep(Duration::from_millis(50));
                     continue;
                 }
@@ -617,8 +615,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn exclusive_read_checks_owner_acl_and_observes_new_hard_links() {
-        use std::fs::OpenOptions;
         use rightkit_fs::{handle::link_count, private::verify_owner_only};
+        use std::fs::OpenOptions;
 
         let path = temporary_path();
         let repository = FileProviderConfigurationRepository::at_path(path.clone());

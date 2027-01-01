@@ -159,7 +159,8 @@ impl FileProviderConfigurationRepository {
             let metadata = file
                 .metadata()
                 .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-            if !metadata.is_file() || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            if !metadata.is_file() || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+            {
                 return Err(ProviderConfigurationError::RepositoryUnavailable);
             }
 

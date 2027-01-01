@@ -1,4 +1,4 @@
-# Registro de riscos vivo — Capri / estado após M0006
+# Registro de riscos vivo — Capri / auditoria documental 2027-01-01
 
 | ID | Risco | Prob. | Impacto | Mitigação | Estado |
 |---|---|---|---|---|---|
@@ -12,9 +12,11 @@
 | R-008 | Storage/migração perde dados | Média | Alto | Transação, backup/restore e testes | OPEN |
 | R-009 | Dependência/licença/supply chain incompatível | Média | Alto | Review, lockfile, audit e SBOM | OPEN |
 | R-010 | Distribuição não confiável | Média | Alto | Provenance, hash/assinatura e rollback | OPEN |
+| R-011 | Repositório remoto público apesar da DEC-004 aprovada para privado | Alta | Crítico | Tratar todo conteúdo como público; não versionar secrets/arquivos privados; responsável deve decidir e corrigir visibilidade por ação autorizada | OPEN |
+| R-012 | Snapshot remoto da main e estado conversacional/local do projeto divergem (main aponta M0007 READY; PR #15 contém M0007 IN_PROGRESS; contexto recente do usuário relata avanço até M0012) | Alta | Alto | Reconciliar branch/worktree e ACs antes de escolher missão; ausência de PR/branch não prova ausência de trabalho local; preservar missões concluídas e não reabri-las | OPEN |
 | M0006-R1 | Compatibilidade fora do runner gráfico não comprovada | Média | Alto | Conclusão limitada ao Windows 11 ARM64 com app x64 emulado; Win10 e Windows 11 x64 nativo pendentes | OPEN |
 | M0006-R2 | Evidência de foco não equivale a teclado físico | Média | Médio | Documentado: Win32 PostMessage, `ForegroundActivationGranted=False`; validação física/assistiva futura | OPEN |
 | M0006-R3 | DPI físico limitado ao runner de 96 DPI | Média | Médio | Escala 1,5× coberta apenas por teste simulado | OPEN |
 | M0006-R4 | CI pós-merge ainda precisa ser confirmado | Baixa | Alto | Resolvido: run #170 SUCCESS no merge commit `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`; job Windows x64 MSVC concluído | RESOLVED |
 
-M0006 foi encerrada com 6/6 critérios PASS. Riscos residuais de plataforma e método permanecem explicitamente abertos e não foram mascarados. Riscos de providers/segredos continuam pertinentes à M0007 e devem ser reavaliados durante essa missão.
+M0006 foi encerrada com 6/6 critérios PASS. Riscos residuais de plataforma e método permanecem explicitamente abertos e não foram mascarados. A auditoria de 2027-01-01 mantém os riscos R-011/R-012 abertos. O estado M0007 descrito nos artefatos remotos é um snapshot do PR #15; não substitui a reconciliação com o workspace mais recente do usuário.

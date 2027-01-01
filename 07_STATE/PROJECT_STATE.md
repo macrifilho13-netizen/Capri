@@ -41,7 +41,7 @@ Implementação documentada na branch:
 - Run #239, no SHA `e08473d`, evento push: **CANCELLED**; o job Windows x64 falhou na etapa de validação e foi cancelado; Ollama e GUI foram skipped pelo evento push.
 - Run #240, no SHA `e08473d`, evento pull_request: **CANCELLED** nos três jobs; passos de validação/build foram cancelados.
 - Run #241/#242, no SHA `36e1e366`, foram interrompidos por `rustfmt` na nova asserção de substituição/remoção.
-- HEAD atual avançou para `f0c31c194dba202d0ee9d4873cfa56c87049195a`, que adiciona `valid_configuration_can_be_replaced_and_removed`. Runs #243 (push) e #244 (pull_request) estavam IN_PROGRESS na última consulta; sem resultado final observado.
+- HEAD atual avançou para `f0c31c194dba202d0ee9d4873cfa56c87049195a`, que adiciona `valid_configuration_can_be_replaced_and_removed`. Run #243 (push) no HEAD `f0c31c1`: job Windows x64 falhou na etapa `validate-windows.ps1`; o log mostra Clippy `new_without_default` em `provider_configuration_file.rs:47` — `FileProviderConfigurationRepository::new()` é pública sem implementação `Default`. Exit code 101. Run #244 (pull_request) continuava IN_PROGRESS na última consulta; sem resultado final.
 - Não executar testes locais nesta sessão: não havia checkout nem terminal Windows/Rust disponível.
 
 Matriz conservadora no HEAD atual: AC-01/04/05/06 têm evidência PASS apenas no SHA anterior do run #222; a continuidade do código posterior não foi revalidada. AC-02 e AC-03 seguem NOT_VERIFIED. M0007 permanece IN_PROGRESS; não promover critério com base em run cancelado.

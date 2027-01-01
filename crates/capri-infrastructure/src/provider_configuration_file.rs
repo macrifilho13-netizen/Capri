@@ -83,17 +83,9 @@ impl FileProviderConfigurationRepository {
             match StateDir::create(path) {
                 Ok(directory) => return Ok(directory),
                 Err(error) if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS => {
-                    #[cfg(test)]
-                    if attempt == 0 || attempt + 2 == MAX_ATTEMPTS {
-                        eprintln!("StateDir::create transient sharing error: {error:?}");
-                    }
                     thread::sleep(Duration::from_millis(50));
                 }
-                Err(_error) => {
-                    #[cfg(test)]
-                    eprintln!("StateDir::create non-retryable error: {_error:?}");
-                    return Err(ProviderConfigurationError::RepositoryUnavailable);
-                }
+                Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
             }
         }
 

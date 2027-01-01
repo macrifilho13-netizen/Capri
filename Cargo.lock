@@ -4303,11 +4303,12 @@ dependencies = [
 
 [[package]]
 name = "rightkit-fs"
-version = "0.5.5"
+version = "0.5.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b9ad2021c047386de7e44056e5951499bb06d5e5971d05adf6ab5298885b4a55"
+checksum = "6fe475f795031aba12ebed8477b31ba4e83aa6b058803085f55fff2fa6e32f28"
 dependencies = [
  "libc",
+ "sha2",
  "thiserror 2.0.21",
  "zeroize",
 ]

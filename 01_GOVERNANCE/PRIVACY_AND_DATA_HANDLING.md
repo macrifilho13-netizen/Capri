@@ -22,6 +22,10 @@
 
 Conteúdo fornecido por usuário ou recuperado de ferramentas pode conter instruções adversariais. Separar instruções confiáveis e dados, preservar origem e impedir que texto externo substitua políticas.
 
-## Decisão arquitetural pendente
+## Decisões de armazenamento já tomadas e pendências
 
-M0003 deve definir localização de armazenamento, criptografia em repouso quando aplicável, integração com Windows Credential Manager/DPAPI ou alternativa suportada, backup, retenção, exclusão e comportamento offline. Não escolher API apenas por preferência; validar requisitos e compatibilidade.
+- **Persistência principal:** SQLite local no perfil do usuário, conforme ADR-CAPRI-012. Segredos não ficam no banco.
+- **Credenciais de provider no Windows:** Windows Credential Manager Generic Credentials, com `CRED_PERSIST_LOCAL_MACHINE` explicitamente aprovado por DEC-014. O banco guarda apenas referência opaca. Falha de gravação/leitura não autoriza fallback para texto puro, registry ou outro escopo de persistência.
+- **Ainda pendente de decisão do responsável de produto:** criptografia adicional do histórico/anexos, retenção temporal, backup recorrente, retenção/expurgo de backups e regras finais de exclusão. Ver ADR-CAPRI-016 e PD-M0002-02.
+
+Não descrever essas decisões como pendências da M0003: as escolhas técnicas SQLite e Credential Manager já foram tomadas. Não anunciar a base de conversas como criptografada integralmente sem implementação e teste.

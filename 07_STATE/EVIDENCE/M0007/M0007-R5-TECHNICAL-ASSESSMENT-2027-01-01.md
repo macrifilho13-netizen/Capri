@@ -79,3 +79,14 @@ Os testes devem afirmar que nenhuma leitura, gravação ou remoção escapa do d
 - Rust — `MetadataExt` Windows: https://doc.rust-lang.org/std/os/windows/fs/trait.MetadataExt.html
 - Rust — `OpenOptionsExt` Windows: https://doc.rust-lang.org/std/os/windows/fs/trait.OpenOptionsExt.html
 - Advisory GHSA-hp8f-xmx4-4qrg: https://github.com/bytecodealliance/cap-std/security/advisories/GHSA-hp8f-xmx4-4qrg
+
+
+## 8. Candidato adicional avaliado — arcforge-platform-fs 0.1.0
+
+Foi inspecionada a crate pública `arcforge-platform-fs 0.1.0` (MIT; MSRV declarado Rust 1.100.1), cujo código Windows implementa operações relativas a handles de arquivo/diretório. A API pública inclui identidade de arquivo por handle (`FileIdentity`), detecção de reparse point via `FILE_ATTRIBUTE_TAG_INFO` (`opened_link`), abertura sem seguir o reparse point final (`FILE_FLAG_OPEN_REPARSE_POINT`) e rename relativo ao handle do diretório (`replace_open_file`), encapsulando chamadas nativas em módulo Windows privado com `#[allow(unsafe_code)]`.
+
+**Limitação para M0007-R5:** a inspeção do módulo Windows `filesystem.rs` não encontrou verificação nem exposição de `NumberOfLinks/nNumberOfLinks`. A identidade de arquivo ajuda a confirmar o objeto, mas não substitui a prova de que o objeto não possui hard links adicionais. Também não foi demonstrado que a abertura inicial do diretório de configuração realize toda a caminhada de componentes a partir de uma raiz confiável sob handles fixos; `open_directory_security(path)` recebe um caminho e apenas abre o objeto final sem seguir reparse point.
+
+**Decisão:** não adotar `arcforge-platform-fs` como solução completa nem como dependência nesta etapa. É recém-publicada (0.1.0), tem uma grande superfície nativa para este uso estreito e não fecha hard links por evidência. Poderá servir como referência de implementação para uma futura revisão independente, com auditoria de licença, API, dependências, chamadas unsafe encapsuladas, limites de confiança e testes específicos. O requisito Capri de não introduzir `unsafe` nas próprias crates permanece.
+
+Referências públicas: https://crates.io/crates/arcforge-platform-fs/0.1.0 ; https://github.com/stokaro/arcforge/blob/main/crates/platform-fs/src/windows/filesystem.rs .

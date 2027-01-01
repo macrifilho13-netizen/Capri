@@ -635,6 +635,7 @@ dependencies = [
  "blocking",
  "capri-application",
  "capri-domain",
+ "dirs",
  "futures",
  "http",
  "gpui_http_client",

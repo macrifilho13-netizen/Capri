@@ -7,6 +7,7 @@
 
 pub mod local_ollama_http_client;
 pub mod ollama;
+pub mod provider_configuration_file;
 
 #[cfg(windows)]
 pub mod windows_credential_store;

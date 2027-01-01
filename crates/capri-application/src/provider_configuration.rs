@@ -56,8 +56,28 @@ pub enum ProviderConfigurationError {
     UnsupportedEndpoint,
     InvalidModelId,
     InvalidCredentialReference,
+    CorruptStoredConfiguration,
+    UnsupportedStorageVersion,
     RepositoryUnavailable,
 }
+
+impl std::fmt::Display for ProviderConfigurationError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let message = match self {
+            Self::UnsupportedProvider => "O provedor selecionado não é permitido.",
+            Self::InvalidProviderId => "O identificador do provedor é inválido.",
+            Self::UnsupportedEndpoint => "O endpoint do provedor não está na lista aprovada.",
+            Self::InvalidModelId => "O identificador do modelo é inválido.",
+            Self::InvalidCredentialReference => "A referência de credencial é inválida.",
+            Self::CorruptStoredConfiguration => "A configuração local do provedor está inválida ou corrompida.",
+            Self::UnsupportedStorageVersion => "A versão da configuração local do provedor não é suportada.",
+            Self::RepositoryUnavailable => "Não foi possível acessar a configuração local do provedor.",
+        };
+        formatter.write_str(message)
+    }
+}
+
+impl std::error::Error for ProviderConfigurationError {}
 
 impl ProviderConfiguration {
     /// Valida todos os campos antes de qualquer chamada ao repositório.

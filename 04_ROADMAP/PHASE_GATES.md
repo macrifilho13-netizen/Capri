@@ -47,4 +47,6 @@ Checklist fechado, release notes, known issues, matriz real de suporte e aprova�
 - Tarefas sobrevivem a restart e troca de provider, com checkpoints locais e reconciliação de resultados UNKNOWN antes de retry.
 - Acesso a arquivos/sistema exige grants por recurso e operação, respeita ACL Windows e resiste a traversal, reparse points e TOCTOU.
 - A autonomia controlada só é liberada com Change Request aprovada; LOW_RISK fica dentro de grants/budgets, SENSITIVE/DESTRUCTIVE exigem approval, kill switch e audit passam em testes.
+- Kaggle Notebooks (M0023), se aprovado, é executor remoto de jobs versionados, não endpoint de chat ou servidor permanente; quota, acelerador, termos e visibilidade são verificados dinamicamente.
+- Upload de notebooks/inputs e download de outputs exigem grants/approval, manifest, hashes, validação dos artefatos e reconciliação de estado UNKNOWN.
 - Nenhuma execução arbitrária de shell/scripts/código do modelo, bypass de quota, UAC ou controles de segurança.

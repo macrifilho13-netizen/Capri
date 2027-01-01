@@ -6,7 +6,7 @@
 ## Estado remoto verificável
 
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` (snapshot de 2026-12-17).
-- M0007 branch: `mission/M0007-provider-lifecycle` em `856f3bbd0928084800aff96de971b6b1daf30ce3`.
+- M0007 branch: `mission/M0007-provider-lifecycle` em `eaf3fb73d345f1750a8847555c0e816acf296237` (código Rust inalterado desde `6544d3e`).
 - PR #15 (M0007): aberta, Draft, sem merge; M0007 IN_PROGRESS.
 - PR #16 (auditoria documental): aberta, Draft, sem merge; não integrada em main.
 - Worktree local: NOT_VERIFIED. O usuário informou avanço até M0012; não se descarta esse avanço nem se reabrem missões concluídas.
@@ -21,7 +21,7 @@
 | M0004 | DONE | PR #8 integrada; preservar. |
 | M0005 | DONE | PR #9 integrada; 6/6 PASS no fechamento; preservar. |
 | M0006 | DONE | PR #11 integrada; 6/6 AC PASS; limitações registradas; preservar. |
-| M0007 | IN_PROGRESS (branch/PR remota) | PR #15 Draft; HEAD 856f3bb; commits recentes atualizaram documentação/evidências AC-02/03, sem alterar código Rust. Run #222 passou no SHA anterior (4/6 AC PASS), runs #239/#240 em e08473d foram CANCELLED e #241/#242 em 36e1e366 foram interrompidos por rustfmt; run #243 no HEAD anterior falhou por Clippy `new_without_default`; run #244 terminou CANCELLED; run #245 no SHA `6544d3e` permanecia IN_PROGRESS no job Windows x64 (outros jobs skipped no push); #246/#247 foram CANCELLED; #248 no HEAD `856f3bb` estava IN_PROGRESS nos três jobs PR (Windows x64, Ollama, GUI). AC-02/03 NOT_VERIFIED; revisão encontrou gap de reparse point/TOCTOU. |
+| M0007 | IN_PROGRESS (branch/PR remota) | PR #15 Draft; HEAD eaf3fb7 (código 6544d3e); commits recentes atualizaram documentação/evidências AC-02/03, sem alterar código Rust. Run #222 passou no SHA anterior (4/6 AC PASS), runs #239/#240 em e08473d foram CANCELLED e #241/#242 em 36e1e366 foram interrompidos por rustfmt; run #243 no HEAD anterior falhou por Clippy `new_without_default`; run #244 terminou CANCELLED; run #245 no SHA `6544d3e` permanecia IN_PROGRESS no job Windows x64 (outros jobs skipped no push); #246/#247 foram CANCELLED; #248 no HEAD `856f3bb` estava IN_PROGRESS nos três jobs PR (Windows x64, Ollama, GUI). AC-02/03 NOT_VERIFIED; revisão encontrou gap de reparse point/TOCTOU. |
 | M0008 | RECONCILIATION_REQUIRED | Não reabrir; verificar evidência na worktree recente. |
 | M0009 | RECONCILIATION_REQUIRED | Não reabrir nem editar conteúdo histórico; localizar fechamento/evidência. |
 | M0010 | RECONCILIATION_REQUIRED | Preservar histórico; reconciliar com workspace. |
@@ -43,3 +43,7 @@
 ## Próxima ação
 
 Inventariar o checkout mais recente e reconciliar missões M0007–M0012 antes de selecionar qualquer missão subsequente.
+
+## Última reconciliação de CI — 2027-01-01, 19:30 BRT
+
+HEAD documental da PR #15: `eaf3fb7`; código permanece `6544d3e`. #245 (push) segue IN_PROGRESS no job Windows x64. #248 tentativa 1 foi CANCELLED; tentativa 2 parcial iniciou somente Ollama live, enquanto Windows x64 e GUI continuam CANCELLED. Não há validação completa do HEAD.

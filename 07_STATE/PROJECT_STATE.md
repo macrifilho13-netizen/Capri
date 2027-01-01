@@ -12,7 +12,7 @@
 | Repositório | https://github.com/macrifilho13-netizen/Capri |
 | Visibilidade | **Público** (`private: false`) em 2027-01-01; diverge da DEC-004 (privado). Tratar conteúdo como público. |
 | `main` | `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` — snapshot de 2026-12-17. |
-| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`. |
+| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `856f3bbd0928084800aff96de971b6b1daf30ce3`. |
 | PR #15 | Aberta, Draft, sem merge; M0007 IN_PROGRESS. |
 | Branch documental | `docs/operational-capabilities-mission-refresh` — PR #16, aberta e Draft. |
 | Worktree local | **NOT_VERIFIED** — não disponível nesta sessão. |
@@ -27,7 +27,7 @@
 
 ## M0007 — implementação e validação remota
 
-PR #15 HEAD: `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+PR #15 HEAD: `856f3bbd0928084800aff96de971b6b1daf30ce3`.
 
 Implementação documentada na branch:
 - seleção/catálogo de modelos Ollama e snapshots de requisição;
@@ -41,7 +41,7 @@ Implementação documentada na branch:
 - Run #239, no SHA `e08473d`, evento push: **CANCELLED**; o job Windows x64 falhou na etapa de validação e foi cancelado; Ollama e GUI foram skipped pelo evento push.
 - Run #240, no SHA `e08473d`, evento pull_request: **CANCELLED** nos três jobs; passos de validação/build foram cancelados.
 - Run #241/#242, no SHA `36e1e366`, foram interrompidos por `rustfmt` na nova asserção de substituição/remoção.
-- O commit `f0c31c194dba202d0ee9d4873cfa56c87049195a` acrescentou o teste `valid_configuration_can_be_replaced_and_removed`. Run #243 (push), nesse HEAD, falhou no job Windows x64 durante `validate-windows.ps1`: Clippy `new_without_default` em `provider_configuration_file.rs:47` porque `FileProviderConfigurationRepository::new()` não tinha `Default`; exit code 101. O commit atual `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183` adicionou a implementação `Default`. Run #244 (pull_request), no HEAD anterior, terminou CANCELLED nos três jobs. Run #245 (push), no SHA atual `6544d3e`, estava IN_PROGRESS no job Windows x64; os jobs Ollama e GUI foram SKIPPED pelo evento push. Resultado final de #245 ainda não observado.
+- O commit `f0c31c194dba202d0ee9d4873cfa56c87049195a` acrescentou `valid_configuration_can_be_replaced_and_removed`. O commit `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183` adicionou `Default` após a falha Clippy `new_without_default` do run #243 (exit code 101). Os commits `b904205`, `1a3a35f` e `856f3bb` atualizaram a descrição da M0007 e as evidências AC-02/AC-03; não alteraram código Rust. Run #244 (pull_request, SHA f0c31c1) terminou CANCELLED. Run #245 (push, SHA 6544d3e) ainda estava IN_PROGRESS apenas no job Windows x64; Ollama e GUI foram SKIPPED pelo evento push. Run #246 (pull_request, SHA 6544d3e) terminou CANCELLED; run #247 (pull_request, SHA 1a3a35f) também terminou CANCELLED. Run #248 (pull_request, HEAD atual `856f3bb`) estava IN_PROGRESS nos três jobs: Windows x64, Ollama live e Windows 11 GUI smoke. Nenhum resultado final de #245 ou #248 foi presumido.
 - Testes locais NÃO EXECUTADOS: o checkout não pôde ser clonado porque a resolução DNS de `github.com` falhou; o ambiente também não disponibiliza `cargo`, `rustc` ou PowerShell. A validação disponível é a CI remota, ainda pendente para o HEAD atual.
 
 Matriz conservadora: AC-01/04/05/06 têm evidência PASS apenas no SHA antigo do run #222; commits posteriores ainda precisam de validação no HEAD atual. AC-02 e AC-03 seguem NOT_VERIFIED. M0007 permanece IN_PROGRESS; não promover critério com base em run cancelado.

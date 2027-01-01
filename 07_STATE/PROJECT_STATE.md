@@ -12,7 +12,7 @@
 | Repositório | https://github.com/macrifilho13-netizen/Capri |
 | Visibilidade | **Público** (`private: false`) em 2027-01-01; diverge da DEC-004 (privado). Tratar conteúdo como público. |
 | `main` | `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` — snapshot de 2026-12-17. |
-| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `856f3bbd0928084800aff96de971b6b1daf30ce3`. |
+| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `eaf3fb73d345f1750a8847555c0e816acf296237` (últimos commits apenas documentais; código permanece em `6544d3e`). |
 | PR #15 | Aberta, Draft, sem merge; M0007 IN_PROGRESS. |
 | Branch documental | `docs/operational-capabilities-mission-refresh` — PR #16, aberta e Draft. |
 | Worktree local | **NOT_VERIFIED** — não disponível nesta sessão. |
@@ -74,3 +74,15 @@ Comentário de revisão registrado na PR #15 (review id `6585542684`). É um blo
 5. Só depois da reconciliação selecionar a primeira missão incompleta/liberada pela DAG.
 
 **Não houve merge, mudança de visibilidade, alteração de código ou teste local nesta atualização.**
+
+
+## Atualização remota — retomada 2027-01-01 (19:30 BRT)
+
+- PR #15 permanece aberta/Draft e não foi mesclada. HEAD da branch: `eaf3fb73d345f1750a8847555c0e816acf296237`.
+- Os dois commits mais recentes da M0007 branch (`04d1939` e `eaf3fb7`) alteram somente Markdown: adicionam risco específico M0007-R5 ao relatório da missão e ao registro de riscos. Código Rust permanece no SHA `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+- Run #245 (push, code SHA `6544d3e`) continuava IN_PROGRESS no job Windows x64; Ollama e GUI foram SKIPPED pelo evento push.
+- Run #248 (PR, SHA `856f3bb`) foi cancelado na tentativa 1. A tentativa 2 foi parcialmente aceita: Ollama live está em execução; Windows x64 e Windows 11 GUI continuam CANCELLED. Não há matriz completa aprovada.
+- AC-01/04/05/06 têm PASS somente no SHA antigo do run #222. AC-02/03 seguem NOT_VERIFIED.
+- O risco M0007-R5 descreve reparse points/junctions, hard links e TOCTOU no repositório de configuração; permanece OPEN e bloqueia AC-02/03.
+- Cap-std 4.0.3 é apenas uma alternativa técnica a avaliar: fornece operações filesystem relativas a um `Dir` aberto e documenta suporte Windows, mas ainda requer revisão de dependências/MSRV/licença e testes específicos; não foi adicionada ao Cargo.toml nem validada nesta sessão.
+- A worktree local permanece NOT_VERIFIED; não foram executados cargo fmt/clippy/test/build locais.

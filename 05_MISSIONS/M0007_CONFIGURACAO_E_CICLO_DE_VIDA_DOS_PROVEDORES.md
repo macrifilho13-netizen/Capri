@@ -190,3 +190,12 @@ A revisão estática de provider_configuration_file.rs apontou que symlink_metad
 - Limites restantes: corrigir a fronteira de filesystem usando handle/identidade do objeto e operações relativas ao diretório fixado; testes Windows para junction/reparse point, hard link e substituição/remoção concorrente; inspeção end-to-end de config/log/export; fluxo UI de credenciais; isolamento entre usuários e reinício completo; Windows 10 22H2 e hardware x64 físico.
 - O run #246 no código anterior foi cancelado; o run #245 push foi bem-sucedido, e o run #252 é a validação PR completa do HEAD 07c4f9b.
 - Estado: 4/6 AC PASS, 0 FAIL, 2 NOT_VERIFIED; M0007 IN_PROGRESS. M0008 continua BLOCKED. Nenhuma missão concluída foi reaberta, nenhum merge foi executado e main não foi alterada.
+
+
+## 14. Avaliação técnica do bloqueio M0007-R5 — 2027-01-01
+
+Foi adicionada a evidência `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`. A inspeção confirma que o código atual ainda usa operações por caminho. A documentação de `cap-std 4.0.3` sustenta o uso de diretório aberto para operações relativas e registra a condição Windows de não compartilhar delete no handle de diretório, mas não comprova o controle de hard links exigido por R5. A API estável Rust consultada também não expõe `MetadataExt::number_of_links` no toolchain estável fixado.
+
+**Decisão:** não adicionar dependência nem alterar código até existir uma interface auditada que valide atributos, identidade e link count no handle efetivamente usado. Manter R5 OPEN e AC-02/03 NOT_VERIFIED. Nenhum `unsafe` foi introduzido.
+
+Na CI #255 (HEAD documental `88cc43f79cac970b6e51b71963788f87313c17eb`), o job Ollama live terminou SUCCESS; Windows x64 e Windows 11 GUI ainda estavam IN_PROGRESS na última consulta. Não foram executados testes locais nem testes R5.

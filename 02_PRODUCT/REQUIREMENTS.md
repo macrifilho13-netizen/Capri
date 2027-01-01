@@ -1,7 +1,7 @@
 # Requisitos de produto e sistema — Capri 1.0
 
 **Baseline aprovada:** `CAPRI-1.0-RB-0.1` (ratificada em 2026-12-14 por aprovação do AC-M0002-07).  
-**Regra:** nenhum requisito descrito aqui conta como implementado apenas por estar documentado. O status de implementação permanece 0,0% no snapshot remoto auditado em M0001.
+**Regra:** nenhum requisito descrito aqui conta como implementado apenas por estar documentado. Este arquivo define a baseline funcional, não acompanha o progresso corrente. O status de cada requisito e missão deve ser obtido em `07_STATE/` e validado contra o commit/evidência mais recentes; o registro de 0,0% de M0001 é apenas histórico e não deve ser apresentado como métrica atual.
 
 ## 1. Requisitos funcionais
 
@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | FR-001 | Must | Iniciar e encerrar a aplicação previsivelmente | Startup válido abre shell; falha apresenta erro acionável; shutdown não perde estado confirmado | M0005 |
 | FR-002 | Must | Shell e navegação consistentes | Rotas previstas abrem; foco/teclado funcionam; estados vazio/loading/error são distintos | M0006 |
-| FR-003 | Must | Configurar provider/model suportado | Ao menos um par real é enumerado/testado; config inválida não ativa; capabilities são verificadas | M0007 |
+| FR-003 | Must | Configurar provider/model suportado e trocar o modelo ativo | O par inicial é enumerado/testado; catálogo permite selecionar outro modelo disponível no provider; troca valida o destino, preserva o modelo anterior se falhar e vale para novas requisições sem redirecionar as em andamento; capabilities são verificadas por modelo | M0007 |
 | FR-004 | Must | Criar conversa e trocar mensagens | Mensagens mantêm ordem; resposta completa ou streaming válido aparece sem duplicação | M0008 |
 | FR-005 | Must | Persistir e excluir histórico local | Conversas sobrevivem a restart e exclusão alcança conteúdo/derivados previstos na política | M0008 |
 | FR-006 | Must | Cancelar geração/operação | Cancelamento é propagado; conclusão tardia/indeterminada não é reportada como parada confirmada | M0008 |
@@ -44,7 +44,7 @@
 
 ## 3. Cenários de aceitação mínimos
 
-- **FR-003:** Given configuração sem credencial ou inválida, When o usuário tenta ativar, Then Capri informa o erro e não marca o provider como conectado.
+- **FR-003:** Given configuração sem credencial ou inválida, When o usuário tenta ativar, Then Capri informa o erro e não marca o provider como conectado. Given dois modelos disponíveis, When o usuário seleciona outro modelo e a validação é concluída, Then a nova seleção vale para as próximas requisições, enquanto as já iniciadas mantêm seu snapshot; se a validação falhar, o modelo anteriormente ativo permanece selecionado.
 - **FR-004/006:** Given uma geração em andamento, When o usuário cancela, Then UI mostra estado de cancelamento; resposta incompleta não recebe status de conclusão.
 - **FR-005:** Given conversa confirmada e persistida, When aplicação reinicia, Then ordem e conteúdo permanecem; após exclusão, os dados definidos pela política deixam de aparecer e não são reintroduzidos por índice/backup derivado sem aviso.
 - **FR-008/009:** Given tool desconhecida, schema inválido ou approval ausente, When o modelo solicita execução, Then chamada é negada antes de efeito externo.

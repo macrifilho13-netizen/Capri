@@ -16,7 +16,7 @@ Você está iniciando um chat novo. Não presuma acesso ao histórico anterior. 
 Repo: https://github.com/macrifilho13-netizen/Capri
 - Visibilidade observada em 2027-01-01: público (`private:false`), divergindo de DEC-004 (privado). Tratar conteúdo como público; não adicionar segredos/dados privados.
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` (snapshot de 2026-12-17).
-- PR #15 / M0007: aberta, Draft, branch `mission/M0007-provider-lifecycle`, HEAD `f0c31c194dba202d0ee9d4873cfa56c87049195a`.
+- PR #15 / M0007: aberta, Draft, branch `mission/M0007-provider-lifecycle`, HEAD `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
 - PR #16 / documentação: aberta, Draft, branch `docs/operational-capabilities-mission-refresh`; esta revisão documental não está integrada em main.
 - Checkout/worktree mais recente do usuário: NOT_VERIFIED nesta sessão.
 
@@ -34,8 +34,8 @@ CI:
 - Run #239 no SHA e08473d, evento push: CANCELLED; validação Windows x64 falhou/foi cancelada e Ollama/GUI skipped pelo evento.
 - Run #240 no mesmo SHA: CANCELLED nos 3 jobs.
 - Runs #241/#242 no SHA 36e1e366 foram interrompidos por rustfmt.
-- HEAD atual f0c31c1 inclui teste de preferência substituída/removida. Run #243 (push): falhou por Clippy `new_without_default` em `provider_configuration_file.rs:47` porque `FileProviderConfigurationRepository::new()` não implementa `Default`; exit code 101. Run #244 (pull_request) estava IN_PROGRESS na última consulta; consultar seu estado atual antes de declarar PASS.
-- Testes locais nesta sessão: NÃO EXECUTADOS (sem checkout/terminal local).
+- HEAD atual f0c31c1 inclui teste de preferência substituída/removida. Run #243 (push), no HEAD anterior `f0c31c1`: FAILURE por Clippy `new_without_default` em `provider_configuration_file.rs:47`, exit code 101. O commit atual `6544d3e` implementa `Default`. Run #244 (pull_request): CANCELLED nos três jobs. Run #245 (push), no SHA `6544d3e`: IN_PROGRESS no job Windows x64; Ollama e GUI foram SKIPPED por evento push. Consultar o resultado final de #245 e iniciar validação PR/GUI/Ollama no HEAD atual após a conclusão adequada.
+- Testes locais nesta sessão: NÃO EXECUTADOS; clone falhou por DNS de `github.com` e não há `cargo`, `rustc` ou PowerShell disponíveis.
 
 Revisão de segurança:
 - Comentário de revisão #6585542684 na PR #15 identificou que `symlink_metadata/is_symlink` não prova bloqueio de todos os Windows reparse points e que a separação entre verificação por caminho e abertura/rename deixa uma janela TOCTOU. Corrigir com operações por handle adequadas ao Windows e testes para junctions/reparse points e corridas. Não afrouxar segurança. AC-02/03 não podem ser promovidos com base nos runs cancelados.

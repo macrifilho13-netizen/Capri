@@ -31,7 +31,7 @@ Domain não depende de outras crates internas. Application depende de Domain. In
 ADR-CAPRI-010: modular monolith e quatro boundaries.  
 ADR-CAPRI-011: Policy Engine e Effect Dispatcher único.  
 ADR-CAPRI-012: SQLite local.  
-ADR-CAPRI-013: Windows Credential Manager para segredos de provider.  
+ADR-CAPRI-013: Windows Credential Manager para segredos de provider, com `CRED_PERSIST_LOCAL_MACHINE` aprovado por DEC-014; a implementação continua sujeita a testes.  
 ADR-CAPRI-014: GPUI isolada na apresentação; pin em M0004.  
 ADR-CAPRI-015: UI Automation em worker COM MTA.  
 ADR-CAPRI-016: criptografia/retention/backup do histórico — PROPOSED, exige decisão do responsável de produto.

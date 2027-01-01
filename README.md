@@ -15,6 +15,8 @@ Este repositório reúne o código-fonte da aplicação desktop **Capri** e o pl
 - Branch por missão, Pull Request e merge somente com aprovação humana.
 - Windows 10 22H2 como alvo histórico/de compatibilidade a validar; Windows 11 secundário.
 - Painel próprio de desenvolvimento/operação integrado à Capri.
+- DEC-013: Ollama local + Qwen3.5:2b como primeiro par provider/model; seleção posterior de modelos compatíveis deve ser substituível, sem autorizar provider remoto/download automático.
+- DEC-014: `CRED_PERSIST_LOCAL_MACHINE` explícito no Windows Credential Manager, sem fallback permissivo.
 - Playbook exclusivamente Markdown.
 
 ## Avisos técnicos

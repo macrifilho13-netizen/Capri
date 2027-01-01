@@ -1,6 +1,6 @@
 # Capri — AI Development Playbook
 
-**Versão documental:** 2.1.0  
+**Versão documental:** 2.2.0  
 **Natureza:** manual operacional, especificação de trabalho e memória persistente para IA  
 **Formato:** Markdown puro. **Não é software, não possui CLI, banco de dados ou automação executável.**
 
@@ -11,7 +11,7 @@ Este repositório é o manual que orienta uma IA a conduzir o desenvolvimento da
 - Produto desktop Capri; escopo deste playbook: Capri 1.0.
 - Produto implementado em Rust + GPUI.
 - IA de desenvolvimento: ChatGPT no navegador.
-- Repositório privado no GitHub; integração direta quando disponível e autorizada.
+- DEC-004 determina repositório privado. A consulta ao GitHub em 2027-01-01 observou `private: false` (público); até correção autorizada, tratar todo o conteúdo como público e não enviar segredos/dados confidenciais.
 - Branch por missão, Pull Request e merge somente com aprovação humana.
 - Windows 10 22H2 como alvo histórico/de compatibilidade a validar; Windows 11 secundário.
 - Painel próprio de desenvolvimento/operação integrado à Capri.
@@ -33,10 +33,10 @@ O suporte regular geral do Windows 10 terminou em 14/10/2025 para as edições a
 **Uma missão ativa por vez. Nenhuma conclusão sem evidências.**
 
 ## Estrutura
-`00_START_HERE/` início; `01_GOVERNANCE/` governança; `02_PRODUCT/` produto; `03_ARCHITECTURE/` arquitetura; `04_ROADMAP/` roadmap; `05_MISSIONS/` 19 missões; `06_WORKFLOW/` processos; `07_STATE/` estado/handoffs; `08_TEMPLATES/` modelos; `09_PROMPTS/` prompts; `10_REFERENCES/` fontes.
+`00_START_HERE/` início; `01_GOVERNANCE/` governança; `02_PRODUCT/` produto; `03_ARCHITECTURE/` arquitetura; `04_ROADMAP/` roadmap; `05_MISSIONS/` 22 missões (19 da baseline 1.0 e 3 propostas P07 pós-1.0); `06_WORKFLOW/` processos; `07_STATE/` estado/handoffs; `08_TEMPLATES/` modelos; `09_PROMPTS/` prompts; `10_REFERENCES/` fontes.
 
 ## Limites
-Este pacote não implementa Capri, não prova acesso ao GitHub e não afirma que testes do produto passaram. É um guia documental. A primeira missão deve descobrir o estado real antes de qualquer mudança.
+Este pacote não implementa Capri, não prova acesso ao GitHub e não afirma que testes do produto passaram. É um guia documental. O início de cada sessão deve descobrir e reconciliar o estado real antes de qualquer mudança. M0001 só é executada se a evidência indicar que o diagnóstico inicial ainda não foi concluído.
 
 ## Continuidade entre chats
 O usuário abre novo chat após cada missão. Nenhuma missão depende do histórico anterior. Ao encerrar, atualizar CURRENT_CONTEXT, criar handoff histórico e regenerar NEXT_SESSION_PROMPT como prompt completo, preenchido e pronto para colar. Para missão incompleta, gerar prompt de retomada. Não escrever apenas “continue de onde paramos”.

@@ -1,5 +1,14 @@
 # Changelog do playbook
 
+## 2.2.0 — 2027-01-01
+- Auditoria documental transversal e correção de divergências entre decisões, ADRs, requisitos, arquitetura e registros de estado.
+- Registro de DEC-013 (Ollama + Qwen3.5:2b, com seleção substituível) e DEC-014 (`CRED_PERSIST_LOCAL_MACHINE`) sem confundir aprovação com validação funcional.
+- Correção dos prompts de entrada para não reiniciar pela M0001 quando o projeto já está em andamento.
+- Separação entre IDs de decisões `DEC-*` e ADRs `ADR-CAPRI-*`; atualização dos índices e gates para a expansão P07.
+- Registro da divergência entre DEC-004 (privado) e visibilidade pública observada no GitHub; nenhum ajuste de permissões ou visibilidade realizado.
+- Identificação de divergência entre snapshots remotos e o progresso recente reportado; missões concluídas não foram reabertas.
+- Nenhuma alteração de código, baseline 1.0 ou controle de segurança.
+
 ## 2.1.0
 - Handoff obrigatório entre chats independentes, com uma missão por chat.
 - Cápsula persistente de contexto, histórico de handoffs e template de transferência.

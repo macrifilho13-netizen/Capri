@@ -1,34 +1,47 @@
 # Quadro de missões — Capri
 
-**Atualizado:** 2026-12-17  
-**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
-**M0006:** DONE — merge commit `f1e99da`; PR #11 integrada.  
-**PR #10:** fechada sem merge; SUPERSEDED.  
-**Próxima missão:** M0007 — READY.
+**Atualizado:** 2027-01-01 (America/Sao_Paulo)
+**Estado do quadro:** RECONCILIATION_REQUIRED — não selecionar missão até confrontar o workspace atual.
 
-| ID | Fase | Estado | Progresso | Dependência | Observação |
-|---|---|---|---:|---|---|
-| M0001 | P00 | DONE | 100% (6/6) | — | Diagnóstico |
-| M0002 | P00 | DONE | 100% (7/7) | M0001 | Baseline |
-| M0003 | P00 | DONE | 100% (7/7 documental) | M0002 | Arquitetura/ADRs |
-| M0004 | P01 | DONE | 100% (6/6) | M0003 | PR #8 |
-| M0005 | P01 | DONE | 100% (6/6 PASS) | M0004 | PR #9 |
-| **M0006** | P02 | **DONE** | **100% (6/6 AC PASS)** | M0005 | PR #11 merged; CI #169 pré-merge e #170 pós-merge SUCCESS |
-| **M0007** | P02 | **READY** | **0%** | M0005, M0003 | Próxima missão; ainda não iniciada |
-| M0008 | P02 | BLOCKED | 0% | M0006, M0007 | Aguarda M0007 |
-| M0009–M0019 | P03–P06 | BLOCKED | 0% | Conforme missão | Não iniciar |
+## Evidência remota acessível nesta auditoria
 
-## Fechamento M0006
+- main: 0b805d71ac73e3bd6a1b22853a8bda08132be8f1 (último commit observado em 2026-12-17).
+- Branch mission/M0007-provider-lifecycle: 60afa4000f4c8c6853c9815bcb7792cc25d2241c.
+- PR #15 — M0007: aberta, Draft, sem merge. O último estado persistido na branch registra M0007 IN_PROGRESS, 0/6 AC PASS e 6 NOT_VERIFIED.
+- PR #16 — documentação operacional: aberta, Draft, sem merge. Esta revisão continua documental.
+- A listagem remota consultada não apresentou branches/PRs para M0008–M0012. Isso não prova ausência de trabalho em checkout local ou em outra sessão.
+- A worktree local do usuário não foi acessada nesta auditoria: NOT_VERIFIED.
 
-- PR #11: https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.
-- Commit de integração da implementação M0006: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
-- PR #13 (documentação de fechamento): merged; registrou este quadro, as seis evidências e a liberação da M0007.
-- PR #10: https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, identificada como SUPERSEDED.
-- Run #169: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — pull_request SUCCESS, ambos os jobs; inclui smoke gráfico e seis arquivos de artefato inspecionados.
-- Run #170: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — push SUCCESS no merge commit; Windows x64 MSVC job aprovado. Job de desktop gráfico SKIPPED por condição de evento; smoke gráfico permanece comprovado pelo #169 no mesmo tree de código.
-- ACs: 6/6 PASS. Relatório completo em `07_STATE/EVIDENCE/M0006/CLOSEOUT.md`.
-- Limites de plataforma, DPI e método continuam registrados no risco; não foram convertidos em cobertura não testada.
+## Estado por missão
 
-## Seleção M0007
+| ID | Estado neste quadro | Evidência/observação |
+|---|---|---|
+| M0001 | DONE | Diagnóstico remoto e fechamento registrados. |
+| M0002 | DONE | Baseline CAPRI-1.0-RB-0.1 aprovada por DEC-012. |
+| M0003 | DONE | Arquitetura/ADRs documentais e evidências 7/7. |
+| M0004 | DONE | PR #8 integrada; toolchain smoke documentado. |
+| M0005 | DONE | PR #9 integrada; 6/6 PASS conforme fechamento registrado. |
+| M0006 | DONE | PR #11 integrada; 6/6 AC PASS; limites de plataforma/método permanecem registrados. |
+| M0007 | IN_PROGRESS (último estado remoto conhecido) | PR #15 Draft; backend parcial descrito na branch; 0/6 AC PASS no último snapshot de 2026-12-17. Pode ter sido superado por trabalho local posterior. |
+| M0008 | RECONCILIATION_REQUIRED | O contexto recente do usuário indica que o projeto avançou; localizar relatório/evidências no workspace. |
+| M0009 | RECONCILIATION_REQUIRED | Não reabrir nem modificar seu conteúdo histórico; verificar somente o estado e as evidências. |
+| M0010 | RECONCILIATION_REQUIRED | Verificar no workspace atual; não inferir bloqueio a partir de main antiga. |
+| M0011 | RECONCILIATION_REQUIRED | Preservar seu histórico; localizar evidência de fechamento se concluída. |
+| M0012 | RECONCILIATION_REQUIRED | O usuário informou avanço até esta missão; localizar evidências sem reabrir ou reescrever seu documento. |
+| M0013–M0019 | RECONCILIATION_REQUIRED | Estado depende da sincronização real de M0007–M0012; não selecionar por snapshots antigos. |
+| M0020–M0022 | PROPOSED — P07 | Expansões pós-1.0. M0022 exige Change Request de autonomia aprovada. |
 
-M0005 e M0003 estão DONE e são as dependências definidas para M0007. Pela regra de executar uma missão por vez e selecionar a menor ordem/ID READY, M0007 fica como próxima missão única. Nenhum trabalho de implementação M0007 começou neste commit documental.
+> RECONCILIATION_REQUIRED é um marcador de consistência documental, não um novo estado formal de missão. Não substitui READY, IN_PROGRESS, DONE, BLOCKED ou DEFERRED.
+
+## Regras de continuidade
+
+1. Não executar M0001 novamente: está concluída por evidência.
+2. Não reabrir nem reescrever M0009, M0011 ou M0012 apenas porque não aparecem na listagem remota atual.
+3. Primeiro localizar o checkout/branch usado nas sessões recentes, confirmar git status, HEAD, histórico, PRs e diretório de evidências.
+4. Reconciliar cada missão com critérios e provas; somente depois atualizar estados e selecionar a próxima missão pela DAG.
+5. Se a worktree não estiver acessível, manter a situação como NOT_VERIFIED e pedir apenas a conexão/acesso mínimo necessário, sem pedir ao usuário para recontar o histórico.
+6. PR #15 e PR #16 permanecem Draft; nenhum merge foi executado ou autorizado por esta atualização.
+
+## Próxima ação
+
+**Recuperar o workspace e a branch mais recentes e localizar a evidência de encerramento de M0012.** A missão de implementação seguinte ainda não está selecionada neste quadro.

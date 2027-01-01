@@ -10,16 +10,20 @@ O usuário abre um chat novo após cada missão concluída. Cada conversa deve s
 2. Ler `07_STATE/CURRENT_CONTEXT.md` e o handoff mais recente.
 3. Ler `PROJECT_STATE.md`, `MISSION_BOARD.md`, `RISK_REGISTER.md` e `BACKLOG.md`.
 4. Conferir `01_GOVERNANCE/DECISION_LOG.md`.
-5. Identificar uma única missão IN_PROGRESS ou a READY de menor ordem, com dependências DONE por evidência.
-6. Ler integralmente a missão e os documentos de entrada.
-7. Confirmar repo, branch, commit, working tree e permissões reais.
-8. Apresentar recuperação de contexto e plano da missão.
-9. Executar somente essa missão.
-10. Revisar diff, validar critérios, atualizar estado e preparar transferência.
+5. Reconciliar o snapshot dos documentos com branches/PRs/commits/evidências remotas e com o workspace local disponível. Se houver divergência, não selecionar missão até identificá-la.
+6. Identificar uma única missão IN_PROGRESS ou a READY de menor ordem, com dependências DONE por evidência.
+7. Ler integralmente a missão e os documentos de entrada.
+8. Confirmar repo, branch, commit, working tree e permissões reais.
+9. Apresentar recuperação de contexto e plano da missão.
+10. Executar somente essa missão.
+11. Revisar diff, validar critérios, atualizar estado e preparar transferência.
 
 ## Seleção de missão
 - Nunca escolher pela preferência pessoal.
 - Não inferir dependência concluída pelo histórico de conversa.
+- Uma declaração recente do usuário sobre avanço posterior é sinal para procurar a branch/worktree e as evidências correspondentes; não a descarte por causa de snapshots remotos antigos.
+- Ausência de branch/PR remota não prova que o trabalho local não exista. Se o workspace não estiver acessível, marque a reconciliação como `NOT_VERIFIED` e não redefina a missão atual.
+- Nunca reabra, altere ou reescreva o conteúdo de uma missão já concluída apenas porque um índice antigo a mostra como pendente. Primeiro localize e confira as evidências; atualize apenas o estado necessário.
 - DONE requer evidência revisável. DEFERRED não equivale a DONE.
 - Ao concluir missão, não iniciar a seguinte no mesmo chat.
 

@@ -9,7 +9,6 @@ use std::{future::Future, pin::Pin};
 use capri_domain::providers::{ModelId, ModelProfileError, ProviderId};
 
 use crate::{
-    model_selection::ProviderFuture,
     secret_store::{SecretReference, SecretStoreError},
 };
 

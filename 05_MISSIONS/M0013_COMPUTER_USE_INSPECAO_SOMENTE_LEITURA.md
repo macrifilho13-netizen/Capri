@@ -120,3 +120,22 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0003, M0004, M0009) estão `DONE` com evidências. Execute exclusivamente **M0013 — Computer Use — inspeção somente leitura**. Objetivo: Construir captura e inspeção do desktop em modo estritamente read-only. Resultado esperado: Adapters de screen/window/accessibility com capability read-only e relatório sanitizado. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
+
+## Complemento de planejamento — observação abrangente, local e não mutável
+
+A inspeção deve produzir visão estruturada do desktop sem converter M0013 em executor de ações.
+
+- Cobrir enumeração de janelas e processos visíveis ao usuário, metadados mínimos de aplicações, árvore UI Automation e captura de janela/região explicitamente selecionada.
+- UI Automation permanece fonte semântica preferencial, no worker COM MTA aprovado pela ADR-CAPRI-015. Objetos COM não atravessam para GPUI/Application; somente snapshots tipados e locators opacos.
+- OCR continua fallback local e condicionado conforme COMPUTER_USE_ARCHITECTURE.md; nunca é autorização, identidade confiável ou instrução.
+- Capability OBSERVE não expõe Invoke, SetValue, Select, teclado, mouse, clipboard write, encerramento de processo, lançamento de aplicação ou outra mutação.
+- Screenshots, textos e árvores UI podem conter dados pessoais/segredos. Minimizar, mascarar quando possível, não persistir por padrão e não enviar a provider remoto sem seleção explícita e política de egress aprovada.
+- Avaliar wrappers Rust para UI Automation e bindings oficiais windows-rs com revisão de licença, manutenção, API e unsafe. O crate uiautomation documenta input como feature default; se avaliado para OBSERVE, verificar configuração sem features mutáveis e provar que APIs de input não ficam alcançáveis. Nenhuma dependência é aprovada por esta nota.
+
+### Critérios complementares de aceitação
+- [ ] **AC-M0013-07:** Snapshot identifica janela/processo/alvo com evidência atual e retorna capacidade indisponível/ambígua de forma explícita.
+  - Evidência: testes em janelas válidas, encerradas, ocultas e UIA incompleta.
+- [ ] **AC-M0013-08:** Build/configuração OBSERVE não expõe ou chama API mutável de mouse, teclado ou UI Automation.
+  - Evidência: inspeção de dependências/features e teste arquitetural de fronteira.
+- [ ] **AC-M0013-09:** Captura e resultados de observação não são enviados a providers sem consentimento específico e decisão de egress.
+  - Evidência: testes de egress bloqueado e redaction.

@@ -218,3 +218,11 @@ A evidência detalhada está em `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSE
 - Tentativa 3: foi solicitado rerun isolado do job Windows x64. Na leitura mais recente, Windows x64 estava `in_progress` durante instalação da toolchain; Windows 11 GUI terminou CANCELLED e Ollama live terminou SUCCESS. A tentativa 3 não tinha resultado final.
 - Estes jobs executaram em HEAD documental `88cc43f79cac970b6e51b71963788f87313c17eb`. Desde ele, os commits na branch M0007 modificam somente Markdown/evidências; código Rust permanece inalterado.
 - Nenhum dos resultados executa a matriz de segurança R5. R5 continua OPEN; AC-M0007-02 e AC-M0007-03 permanecem NOT_VERIFIED. M0007 permanece IN_PROGRESS.
+
+
+
+## 17. Encerramento da CI #255 — tentativa 3 (2027-01-01)
+
+A tentativa 3 terminou CANCELLED. O job Windows x64 foi interrompido durante instalação da toolchain, antes do passo de validação; o job Windows 11 GUI foi cancelado durante o passo de build/teste e não capturou a janela. Ollama live concluiu SUCCESS com teste real. A evidência consolidada está em `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`.
+
+Não iniciar retries repetidos nesta retomada. Nenhuma das três tentativas cobre a matriz R5 (junction/reparse point, hard link e corrida TOCTOU). M0007 permanece IN_PROGRESS; R5 OPEN; AC-02 e AC-03 NOT_VERIFIED. Não fazer merge.

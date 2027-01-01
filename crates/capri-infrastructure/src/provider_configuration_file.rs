@@ -3,12 +3,17 @@
 //! A configuração fica separada do banco de conversas da M0008. O arquivo contém
 //! somente IDs tipados, endpoint allowlisted e referência opaca do Credential
 //! Manager. Nunca recebe nem serializa o valor de uma credencial.
+//!
+//! O diretório é ancorado por um handle; leituras recusam reparse points e
+//! hard links adicionais no handle efetivamente aberto. Saves usam publicação
+//! atômica relativa ao mesmo diretório.
 
 use std::{
-    fs::{self, File, OpenOptions},
-    io::Write,
+    io::Read,
     path::{Path, PathBuf},
-    sync::atomic::{AtomicU64, Ordering},
+    sync::Arc,
+    thread,
+    time::Duration,
 };
 
 use blocking::unblock;
@@ -16,13 +21,15 @@ use capri_application::provider_configuration::{
     ProviderConfiguration, ProviderConfigurationError, ProviderConfigurationFuture,
     ProviderConfigurationInput, ProviderConfigurationRepository,
 };
+use rightkit_fs::{
+    handle::ReadOptions,
+    state::{EntryKind, StateDir},
+};
 use serde::{Deserialize, Serialize};
 
 const STORAGE_VERSION: u32 = 1;
 const MAX_CONFIGURATION_BYTES: u64 = 16 * 1024;
 const CONFIGURATION_FILE: &str = "providers.json";
-
-static TEMP_FILE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -38,7 +45,7 @@ struct StoredProviderConfiguration {
 /// Persistência atômica da configuração de provider em LocalAppData/Capri/config.
 #[derive(Debug, Clone)]
 pub struct FileProviderConfigurationRepository {
-    file_path: Option<PathBuf>,
+    state_dir: Option<Arc<StateDir>>,
 }
 
 impl Default for FileProviderConfigurationRepository {
@@ -48,62 +55,89 @@ impl Default for FileProviderConfigurationRepository {
 }
 
 impl FileProviderConfigurationRepository {
-    /// Resolve LocalAppData through the Windows Known Folder API via the safe dirs API.
-    /// On path-resolution failure the app still starts, but config operations fail closed.
+    /// Resolve LocalAppData através da API de Known Folders fornecida por dirs.
+    /// Falhas de resolução ou de pinning deixam o repositório indisponível (fail-closed).
     pub fn new() -> Self {
-        let file_path = dirs::data_local_dir()
-            .and_then(|local_app_data| Self::resolve_file_path(local_app_data).ok());
-        Self { file_path }
+        let state_dir = dirs::data_local_dir()
+            .and_then(|local_app_data| Self::resolve_state_dir(local_app_data).ok())
+            .map(Arc::new);
+        Self { state_dir }
     }
 
-    fn resolve_file_path(local_app_data: PathBuf) -> Result<PathBuf, ProviderConfigurationError> {
-        let local_root = fs::canonicalize(&local_app_data)
-            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-        let app_root = local_app_data.join("Capri");
-        fs::create_dir_all(&app_root)
-            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-        let canonical_app_root = fs::canonicalize(&app_root)
-            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-        if !canonical_app_root.starts_with(&local_root) {
-            return Err(ProviderConfigurationError::RepositoryUnavailable);
-        }
-
-        let config_dir = canonical_app_root.join("config");
-        fs::create_dir_all(&config_dir)
-            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-        let canonical_config_dir = fs::canonicalize(&config_dir)
-            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-        if !canonical_config_dir.starts_with(&canonical_app_root) {
-            return Err(ProviderConfigurationError::RepositoryUnavailable);
-        }
-
-        let file_path = canonical_config_dir.join(CONFIGURATION_FILE);
-        reject_reparse_or_non_file(&file_path)?;
-        Ok(file_path)
+    fn resolve_state_dir(
+        local_app_data: PathBuf,
+    ) -> Result<StateDir, ProviderConfigurationError> {
+        // Não canonicalizar nem voltar a usar um caminho depois de estabelecer a capability:
+        // StateDir percorre os componentes e recusa symlink/reparse point em cada abertura.
+        let state_path = local_app_data.join("Capri").join("config");
+        Self::create_state_dir(&state_path)
     }
 
-    #[cfg(test)]
-    fn at_path(file_path: PathBuf) -> Self {
-        Self {
-            file_path: Some(file_path),
+    /// A versão publicada 0.5.5 pode responder ERROR_SHARING_VIOLATION quando processos
+    /// concorrentes criam/pinam a mesma pasta. Repetimos somente esse erro transitório,
+    /// com limite fixo; qualquer outra falha permanece fail-closed.
+    fn create_state_dir(path: &Path) -> Result<StateDir, ProviderConfigurationError> {
+        const MAX_ATTEMPTS: u8 = 20;
+
+        for attempt in 0..MAX_ATTEMPTS {
+            match StateDir::create(path) {
+                Ok(directory) => return Ok(directory),
+                Err(error)
+                    if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS =>
+                {
+                    thread::sleep(Duration::from_millis(50));
+                }
+                Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
+            }
         }
+
+        Err(ProviderConfigurationError::RepositoryUnavailable)
     }
 
-    fn load_from_path(
-        path: &Path,
+    #[cfg(windows)]
+    fn is_sharing_violation(error: &rightkit_fs::error::FsError) -> bool {
+        matches!(
+            error,
+            rightkit_fs::error::FsError::Io { source, .. }
+                if source.raw_os_error() == Some(32)
+        )
+    }
+
+    #[cfg(not(windows))]
+    fn is_sharing_violation(_error: &rightkit_fs::error::FsError) -> bool {
+        false
+    }
+
+    fn load_from_state(
+        state_dir: &StateDir,
     ) -> Result<Option<ProviderConfiguration>, ProviderConfigurationError> {
-        reject_reparse_or_non_file(path)?;
-        let metadata = match fs::metadata(path) {
-            Ok(metadata) => metadata,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        // O handle que será lido é o mesmo usado para validar tipo e link count.
+        // No Windows, share_read_only também impede escrita, rename e delete concorrentes.
+        let mut file = match state_dir.open_read(
+            CONFIGURATION_FILE,
+            &ReadOptions::new()
+                .require_single_link(true)
+                .share_read_only(true),
+        ) {
+            Ok(file) => file,
+            Err(error) if error.is_not_found() => return Ok(None),
             Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
         };
-        if !metadata.is_file() || metadata.len() > MAX_CONFIGURATION_BYTES {
+
+        let metadata = file
+            .metadata()
+            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
+        if metadata.len() > MAX_CONFIGURATION_BYTES {
             return Err(ProviderConfigurationError::CorruptStoredConfiguration);
         }
 
-        let bytes =
-            fs::read(path).map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
+        // Lê um byte além do limite para cobrir crescimento inesperado em plataformas
+        // sem compartilhamento obrigatório de leitura.
+        let mut bytes = Vec::with_capacity(usize::try_from(metadata.len()).unwrap_or(0));
+        (&mut file)
+            .take(MAX_CONFIGURATION_BYTES.saturating_add(1))
+            .read_to_end(&mut bytes)
+            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
         if bytes.len() as u64 > MAX_CONFIGURATION_BYTES {
             return Err(ProviderConfigurationError::CorruptStoredConfiguration);
         }
@@ -126,17 +160,10 @@ impl FileProviderConfigurationRepository {
             .map_err(|_| ProviderConfigurationError::CorruptStoredConfiguration)
     }
 
-    fn save_to_path(
-        path: &Path,
+    fn save_to_state(
+        state_dir: &StateDir,
         configuration: &ProviderConfiguration,
     ) -> Result<(), ProviderConfigurationError> {
-        let parent = path
-            .parent()
-            .ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
-        fs::create_dir_all(parent)
-            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-        reject_reparse_or_non_file(path)?;
-
         let stored = StoredProviderConfiguration {
             schema_version: STORAGE_VERSION,
             provider_id: configuration.provider_id().as_str().to_owned(),
@@ -155,69 +182,42 @@ impl FileProviderConfigurationRepository {
             return Err(ProviderConfigurationError::CorruptStoredConfiguration);
         }
 
-        let counter = TEMP_FILE_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let file_name = path
-            .file_name()
-            .ok_or(ProviderConfigurationError::RepositoryUnavailable)?
-            .to_string_lossy();
-        let temp_path = parent.join(format!(
-            ".{file_name}.{}.{}.tmp",
-            std::process::id(),
-            counter
-        ));
-
-        let write_result = atomic_replace(path, &temp_path, &bytes);
-        if write_result.is_err() {
-            let _ = fs::remove_file(&temp_path);
-        }
-        write_result
+        // StateDir cria o temporário owner-only e publica por rename handle-relative.
+        state_dir
+            .write(CONFIGURATION_FILE, &bytes)
+            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)
     }
 
-    fn delete_from_path(path: &Path) -> Result<(), ProviderConfigurationError> {
-        reject_reparse_or_non_file(path)?;
-        match fs::remove_file(path) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(_) => Err(ProviderConfigurationError::RepositoryUnavailable),
+    fn delete_from_state(
+        state_dir: &StateDir,
+    ) -> Result<(), ProviderConfigurationError> {
+        // A remoção aceita somente arquivo regular. A chamada remove() é relativa ao
+        // handle; no Windows, a abertura final também recusa qualquer reparse point.
+        match state_dir.stat(CONFIGURATION_FILE) {
+            Ok(None) => return Ok(()),
+            Ok(Some(entry)) if entry.kind == EntryKind::File => {}
+            Ok(Some(_)) | Err(_) => {
+                return Err(ProviderConfigurationError::RepositoryUnavailable);
+            }
+        }
+
+        state_dir
+            .remove(CONFIGURATION_FILE)
+            .map(|_| ())
+            .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)
+    }
+
+    #[cfg(test)]
+    fn at_path(file_path: PathBuf) -> Self {
+        let directory = file_path
+            .parent()
+            .expect("test configuration path must have a parent");
+        let state_dir = Self::create_state_dir(directory)
+            .expect("test state directory must be pinned successfully");
+        Self {
+            state_dir: Some(Arc::new(state_dir)),
         }
     }
-}
-
-fn reject_reparse_or_non_file(path: &Path) -> Result<(), ProviderConfigurationError> {
-    match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => {
-            Err(ProviderConfigurationError::RepositoryUnavailable)
-        }
-        Ok(metadata) if !metadata.is_file() => {
-            Err(ProviderConfigurationError::RepositoryUnavailable)
-        }
-        Ok(_) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(_) => Err(ProviderConfigurationError::RepositoryUnavailable),
-    }
-}
-
-fn atomic_replace(
-    destination: &Path,
-    temporary: &Path,
-    bytes: &[u8],
-) -> Result<(), ProviderConfigurationError> {
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(temporary)
-        .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-    write_and_sync(&mut file, bytes)?;
-    drop(file);
-
-    fs::rename(temporary, destination)
-        .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)
-}
-
-fn write_and_sync(file: &mut File, bytes: &[u8]) -> Result<(), ProviderConfigurationError> {
-    file.write_all(bytes)
-        .and_then(|()| file.sync_all())
-        .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)
 }
 
 impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
@@ -228,11 +228,11 @@ impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
         Result<Option<ProviderConfiguration>, ProviderConfigurationError>,
     > {
         Box::pin(async move {
-            let path = self
-                .file_path
+            let state_dir = self
+                .state_dir
                 .clone()
                 .ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
-            unblock(move || Self::load_from_path(&path)).await
+            unblock(move || Self::load_from_state(&state_dir)).await
         })
     }
 
@@ -241,12 +241,12 @@ impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
         configuration: &'a ProviderConfiguration,
     ) -> ProviderConfigurationFuture<'a, Result<(), ProviderConfigurationError>> {
         Box::pin(async move {
-            let path = self
-                .file_path
+            let state_dir = self
+                .state_dir
                 .clone()
                 .ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
             let configuration = configuration.clone();
-            unblock(move || Self::save_to_path(&path, &configuration)).await
+            unblock(move || Self::save_to_state(&state_dir, &configuration)).await
         })
     }
 
@@ -254,11 +254,11 @@ impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
         &'a self,
     ) -> ProviderConfigurationFuture<'a, Result<(), ProviderConfigurationError>> {
         Box::pin(async move {
-            let path = self
-                .file_path
+            let state_dir = self
+                .state_dir
                 .clone()
                 .ok_or(ProviderConfigurationError::RepositoryUnavailable)?;
-            unblock(move || Self::delete_from_path(&path)).await
+            unblock(move || Self::delete_from_state(&state_dir)).await
         })
     }
 }
@@ -266,7 +266,13 @@ impl ProviderConfigurationRepository for FileProviderConfigurationRepository {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::AtomicU64;
+    use std::{
+        fs,
+        sync::{
+            atomic::{AtomicU64, Ordering},
+            Barrier,
+        },
+    };
 
     static TEST_COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -307,6 +313,8 @@ mod tests {
         assert!(stored.contains("\"schema_version\": 1"));
         assert!(stored.contains("credref-provider-01"));
         assert!(!stored.contains("actual-provider-secret"));
+
+        drop(repository);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
@@ -320,6 +328,8 @@ mod tests {
             None
         );
         futures::executor::block_on(repository.delete()).unwrap();
+
+        drop(repository);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
@@ -350,6 +360,8 @@ mod tests {
             futures::executor::block_on(repository.load()).unwrap(),
             None
         );
+
+        drop(repository);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
@@ -368,6 +380,8 @@ mod tests {
             futures::executor::block_on(repository.load()),
             Err(ProviderConfigurationError::UnsupportedStorageVersion)
         );
+
+        drop(repository);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
@@ -386,6 +400,8 @@ mod tests {
             futures::executor::block_on(repository.load()),
             Err(ProviderConfigurationError::CorruptStoredConfiguration)
         );
+
+        drop(repository);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
@@ -413,6 +429,157 @@ mod tests {
             Err(ProviderConfigurationError::UnsupportedEndpoint)
         );
         assert_eq!(fs::read(&path).unwrap(), before);
+
+        drop(service);
         let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn load_rejects_configuration_with_multiple_hard_links() {
+        let path = temporary_path();
+        let repository = FileProviderConfigurationRepository::at_path(path.clone());
+        futures::executor::block_on(repository.save(&valid_configuration())).unwrap();
+
+        let alias = path.parent().unwrap().join("providers-alias.json");
+        fs::hard_link(&path, &alias).unwrap();
+        assert_eq!(
+            futures::executor::block_on(repository.load()),
+            Err(ProviderConfigurationError::RepositoryUnavailable)
+        );
+
+        drop(repository);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn replacing_a_hard_linked_entry_does_not_mutate_the_other_link() {
+        let path = temporary_path();
+        let repository = FileProviderConfigurationRepository::at_path(path.clone());
+        let first = valid_configuration();
+        let second = ProviderConfiguration::validate(ProviderConfigurationInput {
+            provider_id: "ollama".to_owned(),
+            endpoint: "http://127.0.0.1:11434".to_owned(),
+            model_id: Some("qwen3.5:0.8b".to_owned()),
+            credential_reference: None,
+            enabled: true,
+        })
+        .unwrap();
+
+        futures::executor::block_on(repository.save(&first)).unwrap();
+        let alias = path.parent().unwrap().join("providers-alias.json");
+        fs::hard_link(&path, &alias).unwrap();
+        let original_bytes = fs::read(&alias).unwrap();
+
+        futures::executor::block_on(repository.save(&second)).unwrap();
+        assert_eq!(fs::read(&alias).unwrap(), original_bytes);
+        assert_eq!(
+            futures::executor::block_on(repository.load()).unwrap(),
+            Some(second)
+        );
+
+        drop(repository);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn concurrent_state_directory_creation_is_bounded_and_recovers() {
+        const WORKERS: usize = 8;
+        let path = temporary_path().parent().unwrap().to_path_buf();
+        let barrier = Arc::new(Barrier::new(WORKERS));
+        let workers = (0..WORKERS)
+            .map(|_| {
+                let path = path.clone();
+                let barrier = Arc::clone(&barrier);
+                thread::spawn(move || {
+                    barrier.wait();
+                    FileProviderConfigurationRepository::create_state_dir(&path)
+                })
+            })
+            .collect::<Vec<_>>();
+
+        let results = workers
+            .into_iter()
+            .map(|worker| worker.join().unwrap())
+            .collect::<Vec<_>>();
+        assert!(results.iter().all(Result::is_ok), "{results:?}");
+        drop(results);
+        let _ = fs::remove_dir_all(path);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn read_handle_blocks_write_rename_and_new_hard_link() {
+        use std::fs::OpenOptions;
+
+        let path = temporary_path();
+        let repository = FileProviderConfigurationRepository::at_path(path.clone());
+        futures::executor::block_on(repository.save(&valid_configuration())).unwrap();
+
+        let directory = repository.state_dir.as_ref().unwrap();
+        let read_handle = directory
+            .open_read(
+                CONFIGURATION_FILE,
+                &ReadOptions::new()
+                    .require_single_link(true)
+                    .share_read_only(true),
+            )
+            .unwrap();
+
+        assert!(OpenOptions::new().write(true).open(&path).is_err());
+        assert!(fs::rename(&path, path.with_file_name("providers-renamed.json")).is_err());
+        assert!(fs::hard_link(&path, path.with_file_name("providers-alias.json")).is_err());
+
+        drop(read_handle);
+        drop(repository);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn directory_reparse_component_is_refused() {
+        use std::os::windows::fs::symlink_dir;
+
+        let junction = temporary_path().parent().unwrap().to_path_buf();
+        let outside = junction.with_file_name(format!(
+            "capri-provider-config-outside-{}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&outside).unwrap();
+        symlink_dir(&outside, &junction).expect("Windows CI must permit creation of a test reparse point");
+
+        assert!(FileProviderConfigurationRepository::create_state_dir(&junction).is_err());
+
+        let _ = fs::remove_dir(&junction);
+        let _ = fs::remove_dir_all(outside);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn final_file_reparse_point_is_refused_without_touching_target() {
+        use std::os::windows::fs::symlink_file;
+
+        let path = temporary_path();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let outside = path.parent().unwrap().with_file_name(format!(
+            "capri-provider-config-target-{}",
+            std::process::id()
+        ));
+        let outside_bytes = b"external-target-must-remain-unchanged";
+        fs::write(&outside, outside_bytes).unwrap();
+        symlink_file(&outside, &path)
+            .expect("Windows CI must permit creation of a test file reparse point");
+
+        let repository = FileProviderConfigurationRepository::at_path(path.clone());
+        assert_eq!(
+            futures::executor::block_on(repository.load()),
+            Err(ProviderConfigurationError::RepositoryUnavailable)
+        );
+        assert!(futures::executor::block_on(repository.save(&valid_configuration())).is_err());
+        assert!(futures::executor::block_on(repository.delete()).is_err());
+        assert_eq!(fs::read(&outside).unwrap(), outside_bytes);
+
+        drop(repository);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+        let _ = fs::remove_file(outside);
     }
 }

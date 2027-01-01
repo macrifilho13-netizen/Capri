@@ -14,7 +14,7 @@ RECONCILIATION_REQUIRED é um sinal documental, não um novo estado formal de mi
 - Se várias estiverem READY, selecionar menor ordem/ID salvo bloqueio documentado.
 - `DEFERRED` não libera dependente automaticamente.
 - Mudança de dependência requer Change Request e aprovação humana.
-- `M0001` é read-only e deve preceder qualquer alteração no produto.
+- `M0001` é read-only e corresponde ao diagnóstico inicial histórico. Não deve preceder novamente alterações posteriores quando já estiver DONE por evidência; sempre reconciliar o estado antes de escolher a missão.
 
 ## Catálogo
 
@@ -38,7 +38,7 @@ RECONCILIATION_REQUIRED é um sinal documental, não um novo estado formal de mi
 | M0016 | P05 | Voz e avatar: decisão de inclusão | M0002, M0007, M0008 | RECONCILIATION_REQUIRED — validar dependências e estado após sincronização |
 | M0017 | P06 | Auditoria geral, segurança e testes de sistema | M0012, M0014, M0015, M0016 | RECONCILIATION_REQUIRED — validar dependências e estado após sincronização |
 | M0018 | P06 | Empacotamento, instalação e documentação | M0004, M0005, M0017 | RECONCILIATION_REQUIRED — validar dependências e estado após sincronização |
-| M0019 | P06 | Release Capri 1.0 e encerramento | M0018 | BLOCKED |
+| M0019 | P06 | Release Capri 1.0 e encerramento | M0018 | RECONCILIATION_REQUIRED — validar dependências e evidências após sincronização |
 
 `* ` Se M0016 decidir `DEFER`, deve ser aprovado Change Request para remover a dependência funcional de M0017, mantendo M0016 concluída como decisão documental. Não marcar voz/avatar como implementada.
 

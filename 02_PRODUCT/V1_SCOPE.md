@@ -6,7 +6,7 @@
 ## Inclusões Must aprovadas
 
 - Aplicação desktop local em Rust + GPUI, com ciclo de vida e shell/navegação.
-- Configuração de pelo menos um provider/model real, enumerado e testado em M0007; a lista nominal permanece pendente de decisão.
+- Configuração de pelo menos um provider/model real, enumerado e testado em M0007. O primeiro par aprovado por DEC-013 é Ollama local + Qwen3.5:2b; a seleção deve ser substituível por outros modelos compatíveis disponíveis, sem hardcode do Qwen no adapter. A decisão não autoriza providers remotos, endpoints LAN/custom ou downloads automáticos.
 - Conversa, respostas completas/streaming conforme capability real, cancelamento e histórico persistente local.
 - Registry de tools, schemas validados, policy central, confirmação de ações sensíveis e auditoria sanitizada.
 - Skills com manifesto, origem/integridade, inspeção, aprovação, revogação; importar/listar nunca executa.
@@ -54,7 +54,7 @@
 
 ## Decisões que permanecem pendentes
 
-A lista nominal de providers, mecanismo de storage/cripto, ferramentas nativas iniciais, limites numéricos de agents, subset browser/MCP, nível de ação de Computer Use, voz/avatar, embalagem e atualização automática estão em `OPEN_PRODUCT_DECISIONS.md`. Este documento não registra uma proposta como aprovação.
+O par inicial Ollama local + Qwen3.5:2b está aprovado por DEC-013; a implementação e as capabilities reais ainda precisam de validação em M0007. Continuam pendentes em `OPEN_PRODUCT_DECISIONS.md`: criptografia/retention/backup do histórico, catálogo inicial de ferramentas, limites numéricos de agents, subset browser/MCP, voz/avatar, embalagem e atualização automática. Providers remotos e egress cloud continuam fora da aprovação atual. Este documento não registra uma proposta como aprovação.
 
 ## Critério de mudança de escopo
 

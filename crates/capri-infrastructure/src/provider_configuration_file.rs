@@ -21,10 +21,16 @@ use capri_application::provider_configuration::{
     ProviderConfiguration, ProviderConfigurationError, ProviderConfigurationFuture,
     ProviderConfigurationInput, ProviderConfigurationRepository,
 };
-use rightkit_fs::{
-    handle::ReadOptions,
-    state::{EntryKind, StateDir},
-};
+use rightkit_fs::state::{EntryKind, StateDir};
+
+#[cfg(not(windows))]
+use rightkit_fs::handle::ReadOptions;
+
+#[cfg(windows)]
+use rightkit_fs::{file_key::FileKey, handle::link_count};
+
+#[cfg(windows)]
+use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
 use serde::{Deserialize, Serialize};
 
 const STORAGE_VERSION: u32 = 1;
@@ -104,19 +110,102 @@ impl FileProviderConfigurationRepository {
         false
     }
 
+    #[cfg(windows)]
+    fn open_exclusive_configuration_file(
+        state_dir: &StateDir,
+    ) -> Result<Option<std::fs::File>, ProviderConfigurationError> {
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0000_0400;
+        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+        const ERROR_SHARING_VIOLATION: i32 = 32;
+        const MAX_ATTEMPTS: u8 = 20;
+
+        let shown = state_dir.path().join(CONFIGURATION_FILE);
+
+        for attempt in 0..MAX_ATTEMPTS {
+            let entry = match state_dir.stat(CONFIGURATION_FILE) {
+                Ok(Some(entry)) if entry.kind == EntryKind::File => entry,
+                Ok(None) => return Ok(None),
+                Ok(Some(_)) | Err(_) => {
+                    return Err(ProviderConfigurationError::RepositoryUnavailable);
+                }
+            };
+            let expected = FileKey {
+                volume: entry.dev,
+                index: entry.ino,
+            };
+
+            let file = match std::fs::OpenOptions::new()
+                .read(true)
+                // Windows documents that a handle opened without sharing prevents
+                // another process from creating a hard link to the open file.
+                .share_mode(0)
+                // Open the final reparse point itself so its attributes can be rejected.
+                .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+                .open(&shown)
+            {
+                Ok(file) => file,
+                Err(error)
+                    if error.raw_os_error() == Some(ERROR_SHARING_VIOLATION)
+                        && attempt + 1 < MAX_ATTEMPTS =>
+                {
+                    thread::sleep(Duration::from_millis(50));
+                    continue;
+                }
+                Err(_) => {
+                    return Err(ProviderConfigurationError::RepositoryUnavailable);
+                }
+            };
+
+            let metadata = file
+                .metadata()
+                .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
+            if !metadata.is_file()
+                || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+            {
+                return Err(ProviderConfigurationError::RepositoryUnavailable);
+            }
+
+            let actual = FileKey::of_file(&file, &shown)
+                .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
+            if actual != expected {
+                return Err(ProviderConfigurationError::RepositoryUnavailable);
+            }
+
+            if link_count(&file)
+                .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?
+                != 1
+            {
+                return Err(ProviderConfigurationError::RepositoryUnavailable);
+            }
+
+            return Ok(Some(file));
+        }
+
+        Err(ProviderConfigurationError::RepositoryUnavailable)
+    }
+
     fn load_from_state(
         state_dir: &StateDir,
     ) -> Result<Option<ProviderConfiguration>, ProviderConfigurationError> {
-        // O handle que será lido é o mesmo usado para validar tipo e link count.
-        // No Windows, share_read_only também impede escrita, rename e delete concorrentes.
+        // Unix: a abertura relativa ao StateDir e a contagem de links são feitas
+        // no mesmo handle que será lido.
+        #[cfg(not(windows))]
         let mut file = match state_dir.open_read(
             CONFIGURATION_FILE,
-            &ReadOptions::new()
-                .require_single_link(true)
-                .share_read_only(true),
+            &ReadOptions::new().require_single_link(true),
         ) {
             Ok(file) => file,
             Err(error) if error.is_not_found() => return Ok(None),
+            Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
+        };
+
+        // Windows: share_mode(0) é necessário para impedir hard links criados depois da
+        // checagem. A identidade obtida por StateDir::stat ancora a segunda abertura ao
+        // mesmo objeto; o handle exclusivo é validado novamente e é o único usado para ler.
+        #[cfg(windows)]
+        let mut file = match Self::open_exclusive_configuration_file(state_dir) {
+            Ok(Some(file)) => file,
+            Ok(None) => return Ok(None),
             Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
         };
 
@@ -510,14 +599,10 @@ mod tests {
         futures::executor::block_on(repository.save(&valid_configuration())).unwrap();
 
         let directory = repository.state_dir.as_ref().unwrap();
-        let read_handle = directory
-            .open_read(
-                CONFIGURATION_FILE,
-                &ReadOptions::new()
-                    .require_single_link(true)
-                    .share_read_only(true),
-            )
-            .unwrap();
+        let read_handle =
+            FileProviderConfigurationRepository::open_exclusive_configuration_file(directory)
+                .unwrap()
+                .unwrap();
 
         assert!(OpenOptions::new().write(true).open(&path).is_err());
         assert!(fs::rename(&path, path.with_file_name("providers-renamed.json")).is_err());

@@ -12,6 +12,7 @@ Localizar a branch/worktree usada nas sessões recentes e conferir o progresso a
 - Baseline: CAPRI-1.0-RB-0.1 aprovada por DEC-012.
 - Segurança: Policy Engine autoritativo e único Effect Dispatcher; deny-by-default; modelos apenas propõem chamadas; sem shell/scripts/código arbitrário sugerido pelo modelo; não enfraquecer essas proteções.
 - O usuário informou em conversas recentes de 2026-12-30 que o trabalho avançou até M0012. Trate isso como informação importante para localizar a branch e as evidências, não como algo a ignorar porque o GitHub remoto consultado não mostra novas PRs.
+- A expansão P07 agora identifica **Kaggle Notebooks** como ambiente externo pretendido para executar jobs de IA/computação, especificado em M0023 e `03_ARCHITECTURE/KAGGLE_EXECUTION_ADAPTER.md`. É distinto de Gemini API/M0020 (inferência remota), Colab e computação alugada.
 - Exija evidência verificável para atualizar formalmente estado de AC/missão. Se a cópia de trabalho não estiver disponível, registre NOT_VERIFIED e peça somente o acesso mínimo ao workspace/repositório; não solicite que o usuário reconte o projeto.
 
 ## Estado remoto conhecido em 2027-01-01
@@ -24,6 +25,13 @@ Localizar a branch/worktree usada nas sessões recentes e conferir o progresso a
 - PR #16 (documentação): aberta, Draft, sem merge; atualizar documentos não altera código do produto. Não fazer merge sem autorização.
 - A listagem remota consultada não continha branches/PRs M0008–M0012. Essa ausência não comprova ausência de commits locais ou de outra cópia de trabalho.
 - Worktree local: NOT_VERIFIED por esta auditoria.
+
+## P07 planejado — Kaggle Notebooks (sem autorização operacional nesta etapa)
+
+- M0023 está PROPOSED, pós-1.0, depende de M0011/M0017/M0019/M0021 e exige CR de egress/execução remota.
+- Kaggle é executor de notebooks/jobs versionados; não é endpoint de chat, servidor always-on, acesso remoto ao PC nem substituto do Provider Gateway.
+- Não enviar notebooks/inputs, conectar conta, criar jobs ou executar testes reais até dependências e CR serem aprovadas. A quota GPU/TPU e os aceleradores são dinâmicos e devem ser consultados na hora; nunca fixar horas/GPU como garantia.
+- Núcleo Domain/Application permanece Rust; nada de Python no core, shell arbitrário, scripts gerados pelo modelo, tunnel ou servidor alugado. M0022 não concede egress: cada job/input exige grant e approval específicos.
 
 ## Decisões aprovadas
 

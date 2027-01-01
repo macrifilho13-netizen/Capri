@@ -9,7 +9,7 @@
 
 - Repositório `macrifilho13-netizen/Capri`; visibilidade pública observada, divergente de DEC-004.
 - `main` observada em `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
-- PR #15 M0007 continua aberta/Draft, HEAD `e08473d26cac00bd2cfdeb95846aeed30da980dd`.
+- PR #15 M0007 continua aberta/Draft, HEAD `f0c31c194dba202d0ee9d4873cfa56c87049195a`.
 - PR #16 documentação, branch `docs/operational-capabilities-mission-refresh`, HEAD observado antes desta atualização `a2f2a5dff754737175de8acedbd07cc7665d516f`.
 - M0001–M0006 permanecem DONE; nenhum documento de missão concluída foi alterado.
 - O usuário informou avanço até M0012; sem checkout local, manter M0008–M0012 em RECONCILIATION_REQUIRED, sem reabertura.
@@ -17,7 +17,7 @@
 ## M0007
 
 - Run #222 em SHA anterior `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: SUCCESS 3/3; AC-01/04/05/06 PASS, AC-02/03 NOT_VERIFIED.
-- Runs #239 e #240 em `e08473d26cac00bd2cfdeb95846aeed30da980dd`: CANCELLED; não provam testes concluídos.
+- Runs #239 e #240 em `e08473d`: CANCELLED; #241/#242 em `36e1e366` foram interrompidos por rustfmt. HEAD avançou para `f0c31c1`, adicionando teste de substituição/remoção; #243/#244 estavam IN_PROGRESS na última consulta.
 - Revisão estática encontrou possível falha na rejeição de Windows reparse points e corrida TOCTOU em `provider_configuration_file.rs`; comentário #6585542684 na PR #15.
 - M0007 permanece IN_PROGRESS. PR Draft; não mesclar.
 

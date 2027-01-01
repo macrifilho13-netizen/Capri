@@ -1,3 +1,18 @@
+# Snapshot complementar — M0007 / R5 — 2027-01-01
+
+- Repositório de trabalho confirmado nesta continuação: `macrifilho13-netizen/Capri`; não usar o repositório antigo `lmacrifilho-prog/Capri` para esta linha.
+- Branch: `mission/M0007-provider-lifecycle`. HEAD antes desta atualização documental: `e6434a1aba7fed72c3dc6bdaa5adc47542bdd67a`. PR #15 permanece Draft/open; main `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` permanece inalterada.
+- Missão ativa: M0007; M0001–M0006 DONE e não reabrir; M0008 BLOCKED.
+- M0007: 4/6 AC PASS (01,04,05,06); AC-02/03 NOT_VERIFIED; 0 FAIL.
+- CI #252 foi SUCCESS 3/3 no HEAD antigo `07c4f9b2...`, mas não exercitou R5. CI #255 terminou CANCELLED na tentativa 3; os resultados parciais de fmt/Clippy/testes descritos na evidência não equivalem a workflow verde; nenhum job executou a matriz R5.
+- R5: o arquivo `provider_configuration_file.rs` continua baseado em operações por caminho. A pesquisa do candidato `bcode_confined_fs 0.0.1-alpha.1` encontrou operações relativas a handles, identidade e hard-link count, mas backend Windows usa `SHARE_ALL` incluindo `FILE_SHARE_DELETE`, não expõe share_mode exclusivo, classifica como links somente reparse tags name-surrogate e herda MPL-2.0. Não adotar como solução completa.
+- A consulta estável `MetadataExt::file_attributes()` pode ser uma verificação complementar do atributo `FILE_ATTRIBUTE_REPARSE_POINT` no handle, mas deve ser provada em toda abertura; não é validação já executada.
+- Nenhum código Rust/Cargo.toml/Cargo.lock foi alterado nesta sessão. Nenhum teste local ou teste Windows R5 foi executado. Working tree local do usuário: NOT_VERIFIED.
+- Próximo passo: avaliar uma primitiva que permita abrir relativamente a handles com share mode que bloqueie delete/rename durante validação/uso, consultar identidade/link count e recusar todos os reparse points por metadados do handle; construir testes Windows de rename/remove/hardlink concorrente antes de adotar dependência.
+- Preservar Rust + GPUI, `#![forbid(unsafe_code)]` nas crates Capri, Policy Engine único, deny-by-default e ausência de execução arbitrária de scripts. Não fazer merge, não alterar main e não promover ACs.
+
+---
+
 # Contexto atual da Capri — M0007 em andamento
 
 **Atualizado:** 2027-01-01 (America/Sao_Paulo), após CI #252.

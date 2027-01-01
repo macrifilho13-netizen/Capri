@@ -147,7 +147,7 @@ Antes do validador, o workflow instala explicitamente Rust `1.100.1` com perfil 
 - `CARGO_HOME` e `RUSTUP_HOME` pertencem ao perfil do usuário; não os copiar para o repositório.
 - `target/`, `build/`, `dist/`, `artifacts/`, logs e estado local do Visual Studio ficam ignorados pelo Git.
 - O workflow não configura action de cache, secrets próprios, upload de artefatos nem egress a provider. O checkout recebe um `GITHUB_TOKEN` efêmero com escopo `contents: read`; `persist-credentials: false` impede sua persistência no repositório local. Nenhum secret de produto é passado ao script.
-- Credenciais futuras de providers permanecem no Windows Credential Manager conforme ADR-CAPRI-013, não em variável de ambiente permanente.
+- Credenciais de providers permanecem no Windows Credential Manager conforme ADR-CAPRI-013, com `CRED_PERSIST_LOCAL_MACHINE` explícito por DEC-014; não usar variável de ambiente permanente nem fallback de persistência. A implementação e os testes de logoff/login/isolamento continuam vinculados à M0007.
 
 ## 7. Matriz Windows e lifecycle
 

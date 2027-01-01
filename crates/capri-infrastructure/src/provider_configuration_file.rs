@@ -127,9 +127,16 @@ impl FileProviderConfigurationRepository {
             let entry = match state_dir.stat(CONFIGURATION_FILE) {
                 Ok(Some(entry)) if entry.kind == EntryKind::File => entry,
                 Ok(None) => return Ok(None),
-                Ok(Some(_)) | Err(_) => {
+                Ok(Some(_)) => {
                     return Err(ProviderConfigurationError::RepositoryUnavailable);
                 }
+                Err(error)
+                    if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS =>
+                {
+                    thread::sleep(Duration::from_millis(50));
+                    continue;
+                }
+                Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
             };
             let expected = FileKey {
                 volume: entry.dev,
@@ -140,8 +147,13 @@ impl FileProviderConfigurationRepository {
             // handle is open. Verify the file object's owner-only DACL first: a
             // different SID cannot obtain a source handle to create such a link.
             // The identity comparison below binds this ACL result to the handle read.
-            verify_owner_only(&shown)
-                .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
+            if let Err(error) = verify_owner_only(&shown) {
+                if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS {
+                    thread::sleep(Duration::from_millis(50));
+                    continue;
+                }
+                return Err(ProviderConfigurationError::RepositoryUnavailable);
+            }
 
             let file = match std::fs::OpenOptions::new()
                 .read(true)

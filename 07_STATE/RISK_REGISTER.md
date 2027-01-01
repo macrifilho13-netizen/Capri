@@ -1,4 +1,4 @@
-# Registro de riscos vivo — Capri / estado após M0006
+# Registro de riscos vivo — Capri / M0007
 
 | ID | Risco | Prob. | Impacto | Mitigação | Estado |
 |---|---|---|---|---|---|
@@ -12,9 +12,11 @@
 | R-008 | Storage/migração perde dados | Média | Alto | Transação, backup/restore e testes | OPEN |
 | R-009 | Dependência/licença/supply chain incompatível | Média | Alto | Review, lockfile, audit e SBOM | OPEN |
 | R-010 | Distribuição não confiável | Média | Alto | Provenance, hash/assinatura e rollback | OPEN |
-| M0006-R1 | Compatibilidade fora do runner gráfico não comprovada | Média | Alto | Conclusão limitada ao Windows 11 ARM64 com app x64 emulado; Win10 e Windows 11 x64 nativo pendentes | OPEN |
-| M0006-R2 | Evidência de foco não equivale a teclado físico | Média | Médio | Documentado: Win32 PostMessage, `ForegroundActivationGranted=False`; validação física/assistiva futura | OPEN |
-| M0006-R3 | DPI físico limitado ao runner de 96 DPI | Média | Médio | Escala 1,5× coberta apenas por teste simulado | OPEN |
-| M0006-R4 | CI pós-merge ainda precisa ser confirmado | Baixa | Alto | Resolvido: run #170 SUCCESS no merge commit `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`; job Windows x64 MSVC concluído | RESOLVED |
-
-M0006 foi encerrada com 6/6 critérios PASS. Riscos residuais de plataforma e método permanecem explicitamente abertos e não foram mascarados. Riscos de providers/segredos continuam pertinentes à M0007 e devem ser reavaliados durante essa missão.
+| M0006-R1 | Compatibilidade fora do runner gráfico não comprovada | Média | Alto | Windows 11 ARM64/x64 emulado; Win10/x64 nativo pendentes | OPEN |
+| M0006-R2 | Evidência de foco não equivale a teclado físico | Média | Médio | Mensagens Win32 documentadas; validação física/assistiva futura | OPEN |
+| M0006-R3 | DPI físico limitado ao runner de 96 DPI | Média | Médio | Escala 1,5× simulada | OPEN |
+| M0007-R1 | Adapter ou seleção pode ficar acoplado ao Qwen3.5:2b e impedir troca futura | Média | Alto | CI #252 comprovou catálogo Ollama live, capabilities do Qwen3.5:2b, troca para qwen3.5:0.8b, snapshot imutável e inferência real; a UI persiste a preferência sem ativação automática. | MITIGATED — núcleo verificado |
+| M0007-R2 | Persistência local selecionada pode não ser aplicada ou persistir incorretamente em todos os cenários Windows aprovados | Média | Alto | CI #252 comprovou gravação, recuperação em processo separado com novo token de logon do mesmo SID e exclusão. Outro SID, reinício completo, perfil ausente e falhas específicas continuam pendentes. | MITIGATED — matriz incompleta |
+| M0007-R3 | Endpoint custom/local pode expor dados a host indevido | Média | Crítico | Loopback-only para adapter local; HTTPS/origin guard para remoto; custom deny-by-default | OPEN |
+| M0007-R4 | Capabilities/cancelamento/rate limits variam por modelo e versão | Alta | Alto | Discover/test por par endpoint/model/version; unknown = unsupported | OPEN |
+| M0007-R5 | Repositório de configuração pode seguir reparse points/junctions ou sofrer troca de caminho entre verificação e uso; hard links ainda não estão cobertos | Média | Alto | Corrigir para handles fixos; validar atributos `FILE_ATTRIBUTE_REPARSE_POINT`, identidade e link count no handle; share mode deve impedir a corrida rename/remove. Candidato `bcode_confined_fs 0.0.1-alpha.1` não adotado: MPL-2.0/alpha e `SHARE_ALL` inclui FILE_SHARE_DELETE; testes upstream não provam a matriz adversarial Capri. Manter testes Windows obrigatórios. | OPEN — bloqueia AC-02/AC-03 |

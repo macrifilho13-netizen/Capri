@@ -13,8 +13,13 @@ path = "src/main.rs"
 
 [dependencies]
 capri-application = { path = "../../crates/capri-application" }
+capri-domain = { path = "../../crates/capri-domain" }
+capri-infrastructure = { path = "../../crates/capri-infrastructure" }
+futures = { workspace = true }
 gpui = { workspace = true }
 gpui_platform = { workspace = true }
+http_client = { workspace = true }
+serde_json = { workspace = true }
 
 [dev-dependencies]
 gpui = { version = "=0.3.0", features = ["test-support"] }

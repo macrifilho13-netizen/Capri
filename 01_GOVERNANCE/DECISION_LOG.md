@@ -51,3 +51,30 @@ Registrar: ID, data, solicitante, contexto, opções, trade-offs, decisão, cons
 - **Limite da aprovação:** a aprovação ratifica o conteúdo e os limites de produto descritos na baseline. Não transforma decisões de implementação ainda abertas (provider/model nominal, mecanismo de storage, catálogo inicial de tools, formato de pacote, etc.) em escolhas concluídas. Restrições já expressas na baseline — por exemplo, ausência de execução arbitrária de scripts por padrão, integração externa desabilitada por padrão, Computer Use em modos delimitados e telemetria de conteúdo desativada por padrão — passam a ser requisitos aprovados. Qualquer exceção ou alteração de Must/escopo continua sujeita a Change Request e aprovação específica.
 - **Consequência:** documentos de requisitos, matriz, evidência e estado devem identificar a baseline como aprovada. M0002 permanece em `IN_REVIEW` enquanto a PR #4 não for integrada; merge exige autorização humana separada.
 - **Estado:** APPROVED.
+
+
+## DEC-013 — Provider/model inicial e seleção substituível
+
+- **Data:** 2026-12-17 (America/Sao_Paulo).
+- **Solicitante/aprovação:** usuário; aprovação explícita: “Eu aprovo, mas como eu disse quero que o sistema possa mudar o modelo carregado depois.”
+- **Contexto:** PD-M0002-01 requeria selecionar um par nominal inicial para a Capri 1.0. A proposta avaliada foi Ollama local + Qwen3.5:2b.
+- **Decisão aprovada:** adotar **Ollama local + Qwen3.5:2b como primeiro par provider/model suportado a implementar e validar**. Essa aprovação estabelece o ponto de partida, não um modelo exclusivo, permanente ou embutido no código.
+- **Requisito explícito de evolução:** a Capri deve permitir enumerar modelos disponíveis no provider, selecionar outro modelo compatível e trocar o modelo ativo posteriormente sem recompilar a aplicação nem alterar o domínio. O adapter Ollama não pode conter lógica específica do Qwen; o identificador do modelo deve ser configuração/dado de perfil.
+- **Semântica da troca:** validar o modelo de destino e descobrir suas capabilities antes da ativação; ativar a nova seleção atomicamente; em caso de falha, manter o modelo anterior. Requisições já iniciadas permanecem vinculadas ao provider/model/configuração com que começaram; a troca vale para novas requisições e não retargeta silenciosamente uma geração em curso.
+- **Limites:** o escopo inicial selecionado é local via Ollama; não aprova provider remoto, endpoint LAN/custom, download automático de modelos nem envio de conteúdo para serviço cloud. Modelos não instalados devem ser identificados como indisponíveis; eventual download/instalação exige ação explícita e política própria. Capabilities continuam verificadas por modelo, revisão e endpoint, nunca presumidas pelo nome.
+- **Consequências:** atualizar PROVIDER_CONTRACT.md, FR-003, PD-M0002-01, M0007 e evidências para tornar catálogo/seleção/troca requisitos verificáveis. Nenhum AC passa apenas por esta decisão; implementação e testes continuam necessários.
+- **Decisões ainda abertas:** CREDENTIALW.Persist em ADR-CAPRI-013 permanece sem escolha. A aprovação de DEC-013 não autoriza credenciais remotas nem altera política de persistência.
+- **Estado:** APPROVED.
+
+## DEC-014 — Persistência local de credenciais no Windows
+
+- **Data:** 2026-12-17 (America/Sao_Paulo).
+- **Solicitante/aprovação:** usuário responsável pelo produto; aprovação explícita recebida: “Aprovo.”, em resposta direta à proposta de CRED_PERSIST_LOCAL_MACHINE.
+- **Contexto:** ADR-CAPRI-013 já havia selecionado Windows Credential Manager Generic Credentials, mas deixava o campo CREDENTIALW.Persist em aberto.
+- **Decisão aprovada:** definir explicitamente CREDENTIALW.Persist = CRED_PERSIST_LOCAL_MACHINE para as credenciais que a Capri armazenar no Windows Credential Manager.
+- **Escopo documentado:** a credencial persiste para sessões de logon futuras do mesmo usuário no mesmo computador. Não fica disponível às sessões desse usuário em outros computadores. Não escolher SESSION ou ENTERPRISE como fallback.
+- **Requisitos de implementação:** passar o valor explicitamente em toda gravação, sem depender do default de wrapper; tratar falhas/políticas de armazenamento com erro acionável; fail-closed se a persistência solicitada não puder ser aplicada; nunca gravar segredo em arquivo, SQLite, log, export, clipboard ou prompt.
+- **Validação obrigatória:** create/read/update/delete, mesma sessão, reinício do app, logoff/login, reinício do Windows, isolamento de outro usuário, perfil ausente/resetado e erro de armazenamento/política. A aprovação desta política não significa que o adapter esteja implementado ou testado.
+- **Limites:** aplica-se ao Windows Credential Manager; não aprova providers remotos, não autoriza fornecer ou armazenar segredo em chat e não altera os limites de egress da DEC-013.
+- **Fonte técnica:** Microsoft Learn, CREDENTIALW.Persist: https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw.
+- **Estado:** APPROVED.

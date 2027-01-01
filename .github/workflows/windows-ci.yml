@@ -50,6 +50,72 @@ jobs:
         shell: pwsh
         run: ./scripts/dev/validate-windows.ps1
 
+      - name: Verify Credential Manager across fresh same-user logon sessions
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD "target\x86_64-pc-windows-msvc\release\capri-secretstore-probe.exe"
+          ./scripts/dev/test-secretstore-logon.ps1 -ExecutablePath $exe
+
+  ollama_live:
+    if: github.event_name == 'pull_request'
+    name: Ollama live integration / Qwen3.5
+    runs-on: windows-2022
+    timeout-minutes: 120
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout validated branch head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain
+        shell: pwsh
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
+
+      - name: Download and verify pinned Ollama Windows runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $archive = Join-Path $env:RUNNER_TEMP "ollama-windows-amd64.zip"
+          $install = Join-Path $env:RUNNER_TEMP "ollama-live"
+          Invoke-WebRequest -Uri "https://github.com/ollama/ollama/releases/download/v0.40.23/ollama-windows-amd64.zip" -OutFile $archive -TimeoutSec 1800
+          $actualHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = "c43626a8ce01eb4c7b87cc2feca472871ce4acf040c8a3ddccde176e02af8358"
+          if ($actualHash -ne $expectedHash) { throw "Ollama archive SHA-256 mismatch." }
+          Expand-Archive -LiteralPath $archive -DestinationPath $install -Force
+          $ollama = Get-ChildItem -LiteralPath $install -Filter "ollama.exe" -File -Recurse | Select-Object -First 1
+          if ($null -eq $ollama) { throw "ollama.exe was not found in the verified archive." }
+          Add-Content -Path $env:GITHUB_ENV -Value ("OLLAMA_EXECUTABLE={0}" -f $ollama.FullName)
+
+      - name: Build Capri Ollama live smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          cargo +1.100.1 build --release --locked --target x86_64-pc-windows-msvc -p capri-desktop --bin capri-ollama-smoke
+          if ($LASTEXITCODE -ne 0) { throw "Capri Ollama smoke binary build failed." }
+
+      - name: Run real Ollama catalog, model-switch and inference checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $smoke = Join-Path $PWD "target\x86_64-pc-windows-msvc\release\capri-ollama-smoke.exe"
+          ./scripts/dev/test-ollama-live.ps1 -OllamaExecutablePath $env:OLLAMA_EXECUTABLE -SmokeExecutablePath $smoke
+
+      - name: Upload Ollama live evidence and server logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: capri-ollama-live-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}\capri-ollama-live-evidence.txt
+            ${{ runner.temp }}\capri-ollama-server.*.log
+          if-no-files-found: warn
+          retention-days: 7
+
   windows_11_desktop:
     if: github.event_name == 'pull_request'
     name: Windows 11 Enterprise desktop / native GUI smoke

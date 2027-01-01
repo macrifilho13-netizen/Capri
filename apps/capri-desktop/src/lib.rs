@@ -5,11 +5,17 @@
 
 #![forbid(unsafe_code)]
 
-use capri_application::ApplicationRuntime;
+use std::sync::Arc;
+
+use capri_application::{
+    ApplicationRuntime,
+    provider_presentation::{ActiveProviderModel, ProviderModelOption, ProviderPresentationPort},
+};
 use gpui::prelude::*;
 use gpui::{
     App, Bounds, Context, Div, FocusHandle, KeyBinding, QuitMode, Render, Role, ScrollHandle,
-    SharedString, TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, rgb, size,
+    SharedString, StatefulInteractiveElement, TitlebarOptions, Window, WindowBounds, WindowOptions,
+    div, px, rgb, size,
 };
 
 gpui::actions!(
@@ -425,6 +431,17 @@ impl ViewState {
 /// View raiz que mantém apenas o estado de navegação da apresentação.
 pub struct CapriRootView {
     runtime: ApplicationRuntime,
+    provider_service: Option<Arc<dyn ProviderPresentationPort>>,
+    provider_models: Vec<ProviderModelOption>,
+    selected_model_id: Option<String>,
+    active_model_snapshot: Option<ActiveProviderModel>,
+    provider_loading: bool,
+    provider_loaded: bool,
+    provider_error: Option<String>,
+    provider_status: Option<String>,
+    saved_model_id: Option<String>,
+    provider_connection_checked: bool,
+    provider_connected: bool,
     active_route: AppRoute,
     view_state: ViewState,
     navigation_focus: [FocusHandle; 8],
@@ -439,6 +456,17 @@ impl CapriRootView {
     pub fn new(runtime: ApplicationRuntime, cx: &mut Context<Self>) -> Self {
         Self {
             runtime,
+            provider_service: None,
+            provider_models: Vec::new(),
+            selected_model_id: None,
+            active_model_snapshot: None,
+            provider_loading: false,
+            provider_loaded: false,
+            provider_error: None,
+            provider_status: None,
+            saved_model_id: None,
+            provider_connection_checked: false,
+            provider_connected: false,
             active_route: AppRoute::Overview,
             view_state: ViewState::Empty,
             navigation_focus: std::array::from_fn(|index| {
@@ -451,6 +479,16 @@ impl CapriRootView {
             content_scroll: ScrollHandle::new(),
             focused_route: Some(AppRoute::Overview),
         }
+    }
+
+    fn new_with_provider(
+        runtime: ApplicationRuntime,
+        provider_service: Option<Arc<dyn ProviderPresentationPort>>,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let mut view = Self::new(runtime, cx);
+        view.provider_service = provider_service;
+        view
     }
 
     fn product_name(&self) -> &'static str {
@@ -466,7 +504,219 @@ impl CapriRootView {
         self.view_state = ViewState::Empty;
         self.navigation_scroll
             .scroll_to_item(route.navigation_item_index());
+        if route == AppRoute::Providers && !self.provider_loaded && !self.provider_loading {
+            self.refresh_provider_models(cx);
+        }
         cx.notify();
+    }
+
+    fn refresh_provider_models(&mut self, cx: &mut Context<Self>) {
+        let Some(service) = self.provider_service.clone() else {
+            self.provider_error =
+                Some("O serviço local de modelos não foi inicializado nesta execução.".to_owned());
+            cx.notify();
+            return;
+        };
+        self.provider_loading = true;
+        self.provider_error = None;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let result = service.list_models().await;
+            let saved_result = service.load_saved_model().await;
+            this.update(cx, |view, cx| {
+                view.provider_loading = false;
+                view.provider_connection_checked = true;
+                match result {
+                    Ok(models) => {
+                        view.provider_connected = true;
+                        let saved_model = match saved_result {
+                            Ok(saved) => {
+                                view.saved_model_id = saved.clone();
+                                saved
+                            }
+                            Err(error) => {
+                                view.provider_status = Some(format!(
+                                    "Não foi possível carregar a preferência salva: {error}"
+                                ));
+                                None
+                            }
+                        };
+                        let selected_is_available =
+                            view.selected_model_id.as_ref().is_some_and(|selected| {
+                                models.iter().any(|profile| {
+                                    profile.is_installed() && profile.model_id() == selected
+                                })
+                            });
+                        if !selected_is_available {
+                            let saved_id = saved_model.filter(|saved| {
+                                models.iter().any(|profile| {
+                                    profile.is_installed() && profile.model_id() == saved
+                                })
+                            });
+                            let active_id = view
+                                .active_model_snapshot
+                                .as_ref()
+                                .map(|snapshot| snapshot.model().model_id().to_owned());
+                            view.selected_model_id = saved_id
+                                .or_else(|| active_id.filter(|active| {
+                                    models.iter().any(|profile| {
+                                        profile.is_installed() && profile.model_id() == active
+                                    })
+                                }))
+                                .or_else(|| {
+                                    models
+                                        .iter()
+                                        .find(|profile| {
+                                            profile.is_installed()
+                                                && profile.model_id() == "qwen3.5:2b"
+                                        })
+                                        .map(|profile| profile.model_id().to_owned())
+                                })
+                                .or_else(|| {
+                                    models
+                                        .iter()
+                                        .find(|profile| profile.is_installed())
+                                        .map(|profile| profile.model_id().to_owned())
+                                });
+                        }
+                        view.provider_models = models;
+                        view.provider_loaded = true;
+                        view.provider_error = None;
+                        if view.provider_status.is_none() {
+                            view.provider_status = Some(match view.saved_model_id.as_deref() {
+                                Some(model) => format!(
+                                    "Preferência salva: {model}. Ela será pré-selecionada, nunca ativada sem confirmação."
+                                ),
+                                None => "Nenhuma preferência de modelo foi salva.".to_owned(),
+                            });
+                        }
+                    }
+                    Err(error) => {
+                        view.provider_connected = false;
+                        view.provider_loaded = false;
+                        view.provider_error = Some(error);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn save_selected_configuration(&mut self, cx: &mut Context<Self>) {
+        let Some(service) = self.provider_service.clone() else {
+            self.provider_error =
+                Some("O serviço local de configuração não foi inicializado.".to_owned());
+            cx.notify();
+            return;
+        };
+        let Some(model_id) = self.selected_model_id.clone() else {
+            self.provider_error =
+                Some("Selecione um modelo instalado antes de salvar a preferência.".to_owned());
+            cx.notify();
+            return;
+        };
+        self.provider_loading = true;
+        self.provider_error = None;
+        self.provider_status = None;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let result = service.save_selected_model(&model_id).await;
+            this.update(cx, |view, cx| {
+                view.provider_loading = false;
+                match result {
+                    Ok(()) => {
+                        view.saved_model_id = Some(model_id.clone());
+                        view.provider_status = Some(format!(
+                            "Preferência salva para próximas inicializações: {model_id}. O modelo não foi ativado automaticamente."
+                        ));
+                        view.provider_error = None;
+                    }
+                    Err(error) => {
+                        view.provider_error = Some(error);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn remove_saved_configuration(&mut self, cx: &mut Context<Self>) {
+        let Some(service) = self.provider_service.clone() else {
+            self.provider_error =
+                Some("O serviço local de configuração não foi inicializado.".to_owned());
+            cx.notify();
+            return;
+        };
+        self.provider_loading = true;
+        self.provider_error = None;
+        self.provider_status = None;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let result = service.remove_saved_configuration().await;
+            this.update(cx, |view, cx| {
+                view.provider_loading = false;
+                match result {
+                    Ok(()) => {
+                        view.saved_model_id = None;
+                        view.provider_status = Some(
+                            "Preferência removida. A seleção atual da sessão não foi alterada."
+                                .to_owned(),
+                        );
+                        view.provider_error = None;
+                    }
+                    Err(error) => {
+                        view.provider_error = Some(error);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn activate_selected_model(&mut self, cx: &mut Context<Self>) {
+        let Some(service) = self.provider_service.clone() else {
+            self.provider_error =
+                Some("O serviço local de modelos não foi inicializado nesta execução.".to_owned());
+            cx.notify();
+            return;
+        };
+        let Some(model_id) = self.selected_model_id.clone() else {
+            self.provider_error =
+                Some("Selecione um modelo instalado antes de ativá-lo.".to_owned());
+            cx.notify();
+            return;
+        };
+        self.provider_loading = true;
+        self.provider_error = None;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let result = service.activate_model(&model_id).await;
+            this.update(cx, |view, cx| {
+                view.provider_loading = false;
+                match result {
+                    Ok(snapshot) => {
+                        view.active_model_snapshot = Some(snapshot);
+                        view.provider_error = None;
+                    }
+                    Err(error) => {
+                        view.provider_error = Some(error.to_string());
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     #[cfg(test)]
@@ -744,7 +994,11 @@ impl CapriRootView {
                     .bg(rgb(design_tokens::STATUS_SURFACE))
                     .text_size(px(10.))
                     .text_color(rgb(design_tokens::STATUS_TEXT))
-                    .child("LOCAL · SEM CONEXÕES"),
+                    .child(if self.active_model_snapshot.is_some() {
+                        "LOCAL · OLLAMA ATIVO"
+                    } else {
+                        "LOCAL · SEM MODELO"
+                    }),
             )
     }
 
@@ -853,7 +1107,346 @@ impl CapriRootView {
             )
     }
 
-    fn render_content(&self) -> Div {
+    fn render_providers(&self, cx: &mut Context<Self>) -> Div {
+        let mut page = div()
+            .flex()
+            .flex_col()
+            .gap_6()
+            .w_full()
+            .child(Self::page_heading(
+                "PROVEDOR LOCAL",
+                "Provedores",
+                "Consulte os modelos instalados no Ollama e escolha qual será usado nas próximas requisições. A Capri não baixa modelos automaticamente.",
+            ));
+
+        page = page.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .p_4()
+                .rounded_lg()
+                .bg(rgb(design_tokens::STATUS_SURFACE))
+                .child(
+                    div()
+                        .text_size(px(10.))
+                        .text_color(rgb(design_tokens::STATUS_TEXT))
+                        .child(if !self.provider_connection_checked {
+                            "OLLAMA · LOOPBACK — NÃO VERIFICADO"
+                        } else if self.provider_connected {
+                            "OLLAMA · LOOPBACK — CONECTADO"
+                        } else {
+                            "OLLAMA · LOOPBACK — INDISPONÍVEL"
+                        }),
+                )
+                .child(
+                    div()
+                        .text_size(px(15.))
+                        .text_color(rgb(design_tokens::TEXT_PRIMARY))
+                        .child("http://127.0.0.1:11434"),
+                )
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                        .child("Somente o serviço local deste computador é consultado. Endpoints remotos e de rede local não são aceitos."),
+                ),
+        );
+
+        let refresh = div()
+            .id("capri.providers.refresh")
+            .role(Role::Button)
+            .focusable()
+            .tab_stop(true)
+            .aria_label("Atualizar catálogo de modelos instalados")
+            .on_click(cx.listener(|view, _, _, cx| {
+                view.refresh_provider_models(cx);
+            }))
+            .px_4()
+            .py_3()
+            .rounded_lg()
+            .bg(rgb(design_tokens::SURFACE_ACTIVE))
+            .text_color(rgb(design_tokens::TEXT_PRIMARY))
+            .text_size(px(12.))
+            .child("Atualizar catálogo");
+
+        let activate = div()
+            .id("capri.providers.activate")
+            .role(Role::Button)
+            .focusable()
+            .tab_stop(true)
+            .aria_label("Ativar o modelo selecionado para novas requisições")
+            .on_click(cx.listener(|view, _, _, cx| {
+                view.activate_selected_model(cx);
+            }))
+            .px_4()
+            .py_3()
+            .rounded_lg()
+            .bg(rgb(design_tokens::ACCENT))
+            .text_color(rgb(design_tokens::CANVAS))
+            .text_size(px(12.))
+            .child("Ativar modelo selecionado");
+
+        let save_preference = div()
+            .id("capri.providers.save-preference")
+            .role(Role::Button)
+            .focusable()
+            .tab_stop(true)
+            .aria_label("Salvar o modelo selecionado como preferência para próximas inicializações")
+            .on_click(cx.listener(|view, _, _, cx| {
+                view.save_selected_configuration(cx);
+            }))
+            .px_4()
+            .py_3()
+            .rounded_lg()
+            .bg(rgb(design_tokens::SURFACE_ACTIVE))
+            .text_color(rgb(design_tokens::TEXT_PRIMARY))
+            .text_size(px(12.))
+            .child("Salvar preferência");
+
+        let remove_preference = div()
+            .id("capri.providers.remove-preference")
+            .role(Role::Button)
+            .focusable()
+            .tab_stop(true)
+            .aria_label("Remover a preferência persistida do provider")
+            .on_click(cx.listener(|view, _, _, cx| {
+                view.remove_saved_configuration(cx);
+            }))
+            .px_4()
+            .py_3()
+            .rounded_lg()
+            .bg(rgb(design_tokens::SURFACE))
+            .text_color(rgb(design_tokens::TEXT_SECONDARY))
+            .text_size(px(12.))
+            .child("Remover preferência");
+
+        page = page.child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_3()
+                .child(refresh)
+                .child(activate)
+                .child(save_preference)
+                .child(remove_preference),
+        );
+
+        if let Some(snapshot) = &self.active_model_snapshot {
+            page = page.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .p_4()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::OVERVIEW_SURFACE))
+                    .child(
+                        div()
+                            .text_size(px(10.))
+                            .text_color(rgb(design_tokens::OVERVIEW_ACCENT))
+                            .child("MODELO ATIVO PARA NOVAS REQUISIÇÕES"),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(16.))
+                            .text_color(rgb(design_tokens::TEXT_PRIMARY))
+                            .child(snapshot.model().display_name().to_owned()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(design_tokens::OVERVIEW_TEXT))
+                            .child(snapshot.model().model_id().to_owned()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(11.))
+                            .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                            .child(format!(
+                                "Geração de seleção {} · snapshots de requisições anteriores permanecem inalterados.",
+                                snapshot.selection_generation()
+                            )),
+                    ),
+            );
+        } else {
+            page = page.child(
+                div()
+                    .p_4()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::SURFACE))
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                    .child("Nenhum modelo foi ativado. A lista de modelos não altera o modelo ativo até você confirmar a seleção."),
+            );
+        }
+
+        if self.provider_loading {
+            page = page.child(
+                div()
+                    .p_3()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::LOADING_SURFACE))
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::LOADING_ACCENT))
+                    .child("Consultando ou validando o modelo local…"),
+            );
+        }
+
+        if let Some(status) = &self.provider_status {
+            page = page.child(
+                div()
+                    .p_3()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::STATUS_SURFACE))
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::STATUS_TEXT))
+                    .child(status.clone()),
+            );
+        }
+
+        if let Some(error) = &self.provider_error {
+            page = page.child(
+                div()
+                    .p_4()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::ERROR_SURFACE))
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::FEEDBACK_DESCRIPTION))
+                    .child(error.clone()),
+            );
+        }
+
+        let mut model_list = div().flex().flex_col().gap_2().w_full();
+        for profile in self.provider_models.iter() {
+            let model_id = profile.model_id().to_owned();
+            let stable_model_element_id =
+                SharedString::from(format!("capri.providers.model.{model_id}"));
+            let selected = self.selected_model_id.as_ref() == Some(&model_id);
+            let installed = profile.is_installed();
+            let active = self
+                .active_model_snapshot
+                .as_ref()
+                .is_some_and(|snapshot| snapshot.model().model_id() == model_id.as_str());
+            let display_name = profile.display_name().to_owned();
+            let model_tag = model_id.clone();
+            let revision = profile
+                .revision()
+                .map(str::to_owned)
+                .unwrap_or_else(|| "revisão não informada".to_owned());
+            let status = if active {
+                "ATIVO"
+            } else if !installed {
+                "NÃO INSTALADO"
+            } else if selected {
+                "SELECIONADO"
+            } else {
+                "INSTALADO"
+            };
+            let row_background = if selected {
+                design_tokens::SURFACE_ACTIVE
+            } else {
+                design_tokens::SURFACE
+            };
+            let status_color = if active {
+                design_tokens::STATUS_TEXT
+            } else if installed {
+                design_tokens::TEXT_SECONDARY
+            } else {
+                design_tokens::WARNING
+            };
+
+            let mut row = div()
+                .id(stable_model_element_id.clone())
+                .accessibility_id(stable_model_element_id)
+                .role(Role::Button)
+                .focusable()
+                .tab_stop(true)
+                .aria_label(SharedString::from(format!("{} — {}", display_name, status)))
+                .px_4()
+                .py_3()
+                .rounded_lg()
+                .bg(rgb(row_background))
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            div()
+                                .text_size(px(14.))
+                                .text_color(rgb(design_tokens::CARD_TITLE))
+                                .child(display_name),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(10.))
+                                .text_color(rgb(status_color))
+                                .child(status),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                        .child(model_tag),
+                )
+                .child(
+                    div()
+                        .text_size(px(10.))
+                        .text_color(rgb(design_tokens::MUTED))
+                        .child(revision),
+                );
+
+            if installed {
+                row = row.on_click(cx.listener(move |view, _, _, cx| {
+                    view.selected_model_id = Some(model_id.clone());
+                    cx.notify();
+                }));
+            }
+
+            model_list = model_list.child(row);
+        }
+
+        if self.provider_loading && self.provider_models.is_empty() {
+            page = page.child(
+                div()
+                    .p_4()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::SURFACE))
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                    .child("Carregando o catálogo local…"),
+            );
+        } else if self.provider_models.is_empty() && self.provider_error.is_none() {
+            page = page.child(
+                div()
+                    .p_4()
+                    .rounded_lg()
+                    .bg(rgb(design_tokens::SURFACE))
+                    .text_size(px(12.))
+                    .text_color(rgb(design_tokens::TEXT_SECONDARY))
+                    .child("Nenhum modelo instalado foi encontrado. Instale um modelo pelo Ollama e atualize o catálogo; a Capri não inicia downloads."),
+            );
+        } else if !self.provider_models.is_empty() {
+            page = page
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(design_tokens::SECTION_TITLE))
+                        .child("MODELOS INSTALADOS"),
+                )
+                .child(model_list);
+        }
+
+        page
+    }
+
+    fn render_content(&self, cx: &mut Context<Self>) -> Div {
         let mut page = div().flex().flex_col().gap_6().w_full();
 
         if self.active_route == AppRoute::Overview {
@@ -933,6 +1526,8 @@ impl CapriRootView {
                                 .child("Provedores, conversas, ferramentas e automações serão liberados por missões independentes, com validações próprias."),
                         ),
                 );
+        } else if self.active_route == AppRoute::Providers {
+            page = self.render_providers(cx);
         } else {
             let mission = self.active_route.owner_mission().unwrap_or("M0006");
             page = page
@@ -1021,7 +1616,7 @@ impl Render for CapriRootView {
                             .overflow_y_scroll()
                             .track_scroll(&self.content_scroll)
                             .p_8()
-                            .child(self.render_content()),
+                            .child(self.render_content(cx)),
                     ),
             )
     }
@@ -1038,9 +1633,18 @@ fn bind_shell_keys(cx: &mut App) {
 
 /// Inicializa o runtime e executa o ciclo de vida da aplicação GPUI.
 pub fn run() {
+    run_inner(None);
+}
+
+/// Inicia a apresentação com um contrato de provider fornecido pelo composition root.
+pub fn run_with_provider(provider: Arc<dyn ProviderPresentationPort>) {
+    run_inner(Some(provider));
+}
+
+fn run_inner(provider_service: Option<Arc<dyn ProviderPresentationPort>>) {
     gpui_platform::application()
         .with_quit_mode(QuitMode::LastWindowClosed)
-        .run(|cx: &mut App| {
+        .run(move |cx: &mut App| {
             bind_shell_keys(cx);
 
             let runtime = ApplicationRuntime::start();
@@ -1060,7 +1664,8 @@ pub fn run() {
 
             cx.open_window(window_options, move |window, cx| {
                 cx.new(|cx| {
-                    let view = CapriRootView::new(runtime, cx);
+                    let view =
+                        CapriRootView::new_with_provider(runtime, provider_service.clone(), cx);
                     window.focus(&view.navigation_focus[0], cx);
                     view
                 })

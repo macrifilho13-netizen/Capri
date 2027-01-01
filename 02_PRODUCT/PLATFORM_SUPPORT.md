@@ -1,7 +1,7 @@
 # Matriz de plataforma e suporte
 
 **Baseline aprovada:** `CAPRI-1.0-RB-0.1`.  
-**Verificação de lifecycle:** 2026-12-14.
+**Verificação de lifecycle:** 2027-01-01 (America/Sao_Paulo).
 
 ## 1. Alvos aprovados
 
@@ -12,12 +12,13 @@
 
 ## 2. Lifecycle e ESU — situação verificada
 
-O suporte regular do Windows 10 para as edições alcançadas terminou em **14 de outubro de 2025**. O programa Extended Security Updates (ESU) fornece updates críticos/importantes de segurança para dispositivos Windows 10 22H2 elegíveis; ele não restaura suporte geral, novas funcionalidades ou suporte técnico regular.
+O suporte regular do Windows 10 para as edições alcançadas terminou em **14 de outubro de 2025**. O programa Extended Security Updates (ESU) fornece apenas atualizações de segurança classificadas como Critical/Important para dispositivos Windows 10 22H2 elegíveis e inscritos, quando disponíveis. ESU não estende o ciclo de vida original, não fornece novas funcionalidades, correções não relacionadas à segurança nem suporte técnico geral.
 
-A página oficial Microsoft para consumidores informa que o ESU de consumidor pode continuar até **12 de outubro de 2027**, sujeito à elegibilidade e aos pré-requisitos. A oferta de consumidor não se aplica a determinados cenários comerciais/gerenciados. O programa comercial tem regras próprias e não deve ser inferido a partir da elegibilidade de consumidor.
+A página oficial Microsoft para consumidores, verificada novamente em **01/01/2027**, informa cobertura até **12 de outubro de 2027** para dispositivos elegíveis e inscritos. A elegibilidade de consumidor não deve ser inferida para dispositivos gerenciados/comerciais; o programa comercial tem licenciamento e pré-requisitos próprios. ESU não equivale a suporte padrão nem a uma declaração de segurança geral.
 
-Fontes oficiais verificadas em 2026-12-14:
+Fontes oficiais verificadas em 2027-01-01:
 - Microsoft Learn — [Extended Security Updates (ESU) program for Windows 10](https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates).
+- Microsoft Learn — [Product Lifecycle FAQ: Extended Security Updates](https://learn.microsoft.com/en-us/lifecycle/faq/extended-security-updates/), inclusive limites do programa e ausência de suporte técnico geral.
 - Microsoft — [Windows 10 Consumer Extended Security Updates](https://www.microsoft.com/en-us/windows/extended-security-updates).
 
 Capri não deve tentar detectar ou declarar automaticamente que um dispositivo está inscrito no ESU sem mecanismo e permissão verificados. A aplicação deve comunicar a diferença entre compatibilidade e estado de suporte do SO.

@@ -20,7 +20,7 @@ Credenciais de providers, histórico, attachments, prompt/context, arquivos loca
 | Prompt injection | separar instruções/dados; não elevar conteúdo externo |
 | Tool call não autorizado | schema + policy + approval + backend recheck |
 | Secret leak | secure storage, masking, secret scan e payload minimization |
-| Path traversal | normalização/canonicalização e allowlist de diretórios |
+| Path traversal / TOCTOU | grants por operação + resolução/revalidação por handles; bloquear traversal, junctions, symlinks, reparse points, hard links e troca de objeto entre check/use; canonicalização isolada não é suficiente |
 | Command injection | APIs estruturadas; evitar shell string; escape não é policy |
 | Replay de aprovação | token de uso único, escopo de ação, expiração e nonce |
 | Skill maliciosa | inspeção, assinatura/hash, sandbox, menor privilégio |

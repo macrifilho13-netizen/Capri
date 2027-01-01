@@ -25,7 +25,9 @@ Ao concluir missão, não iniciar a próxima no mesmo chat. Atualizar CURRENT_CO
 
 ## Extensão opcional para agendamento de prompts
 - **Agent Continue — Background Prompt Scheduler:** [instalação na Chrome Web Store](https://chromewebstore.google.com/detail/agent-continue-background/jgjoeiidbnpmgbbhhmphicehbcdgbhga).
-- **Código-fonte do desenvolvedor:** [1235357/agent-continue](https://github.com/1235357/agent-continue).
+- **Código-fonte upstream (endereço canônico atual):** [Spartina-Technology/agent-continue](https://github.com/Spartina-Technology/agent-continue). O endereço anterior [1235357/agent-continue](https://github.com/1235357/agent-continue) redireciona para esse repositório.
 - Ferramenta de terceiros, opcional e independente do produto Capri; não é dependência de build nem componente da arquitetura Rust/GPUI.
-- A listagem descreve o agendamento/envio de prompts em uma conversa selecionada, com filas e intervalos. Não documenta criação automática de uma nova conversa para cada transferência de missão; o handoff continua sendo preparado em `09_PROMPTS/NEXT_SESSION_PROMPT.md`.
-- Não habilitar a integração opcional de controle do Windows/Bridge nem conceder permissões adicionais sem necessidade e revisão específica. Consulte a [política de privacidade](https://github.com/1235357/agent-continue/blob/main/PRIVACY.md) antes de ativar recursos opcionais.
+- O projeto upstream descreve agendamento multi-aba para várias conversas/serviços de chat. Isso não deve ser tratado como garantia de criação automática de novas conversas do ChatGPT; o handoff oficial da Capri continua em `09_PROMPTS/NEXT_SESSION_PROMPT.md`.
+- **Separar os dois componentes:** o agendador do navegador funciona sem o Windows Bridge. O Bridge é um runtime local separado, com superfícies para PowerShell, arquivos, SSH e, quando habilitado, controle da área de trabalho. Não instalar, parear nem habilitar o Bridge como parte da instalação básica da extensão.
+- Não conceder permissões opcionais, acesso a arquivos/PowerShell, SSH, desktop ou aprovações automáticas sem revisão de segurança e autorização específica. A integração do Bridge não é uma sandbox e atua com os privilégios da conta Windows autorizada.
+- Consultar a [política de privacidade](https://github.com/Spartina-Technology/agent-continue/blob/main/PRIVACY.md) e a [política de segurança](https://github.com/Spartina-Technology/agent-continue/blob/main/SECURITY.md) antes de ativar recursos além do agendador.

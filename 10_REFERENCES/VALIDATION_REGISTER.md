@@ -8,6 +8,8 @@ Registrar consulta real por missão. Não preencher com data inventada.
 | Rust MSVC | Rust Reference | stable docs | 2026-12-14 | Windows 10+ no target; isso não prova compatibilidade da aplicação | M0004 |
 | GPUI | Upstream repository | main snapshot | 2026-12-14 | Pré-1.0; fixar tag/commit e validar APIs | M0003/M0004/M0005 |
 | UI Automation | Microsoft Learn | current docs | 2026-12-14 | Validar padrões e disponibilidade no alvo real | M0013 |
+| Kaggle Notebooks / API | Kaggle official documentation | docs snapshot consulted 2027-01-01 | 2027-01-01 | Notebooks são ambientes de computação por sessão/job; validar autenticação, termos, recursos, disponibilidade e limites na data de implementação | M0023 |
+| Kaggle CLI — kernels and quota | Kaggle/kaggle-cli official repository | kernels, status/logs/outputs, quota references consulted 2027-01-01 | 2027-01-01 | A CLI documenta ciclo de vida de kernels e consulta de quota GPU/TPU; quota pode variar ou não estar disponível. Não fixar limites numéricos como garantia | M0023 |
 
 ## Modelo de nova entrada
 - Tecnologia:

@@ -226,3 +226,13 @@ A evidência detalhada está em `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSE
 A tentativa 3 terminou CANCELLED. O job Windows x64 foi interrompido durante instalação da toolchain, antes do passo de validação; o job Windows 11 GUI foi cancelado durante o passo de build/teste e não capturou a janela. Ollama live concluiu SUCCESS com teste real. A evidência consolidada está em `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`.
 
 Não iniciar retries repetidos nesta retomada. Nenhuma das três tentativas cobre a matriz R5 (junction/reparse point, hard link e corrida TOCTOU). M0007 permanece IN_PROGRESS; R5 OPEN; AC-02 e AC-03 NOT_VERIFIED. Não fazer merge.
+
+
+
+## 18. Avaliação adicional de filesystem — bcode_confined_fs — 2027-01-01
+
+Foi inspecionada a API e a implementação Windows de `bcode_confined_fs 0.0.1-alpha.1`, do repositório BSteffaniak/bcode. A API oferece diretórios retidos por handle, operações relativas, identidade de arquivo e `Metadata::link_count()`; por isso é um candidato para prototipagem. O backend Windows, entretanto, usa `SHARE_ALL`, que inclui `FILE_SHARE_DELETE`, e a API pública não expõe modo de compartilhamento exclusivo. Sua classificação de reparse points também cobre explicitamente name-surrogate; tags adicionais exigem inspeção da flag `FILE_ATTRIBUTE_REPARSE_POINT` no handle real.
+
+O pacote herda MPL-2.0 e é alpha. Não foi adicionado ao projeto. O uso de `FILE_SHARE_DELETE` e a falta de prova contra rename/remove concorrente impedem considerá-lo solução R5. A avaliação detalhada e a matriz de testes pendentes estão em `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md`.
+
+**Resultado:** somente pesquisa estática; nenhum código/manifesto/lockfile alterado e nenhum teste R5 executado. M0007 segue IN_PROGRESS (4/6 PASS), R5 OPEN e AC-02/03 NOT_VERIFIED.

@@ -24,7 +24,7 @@
 - PR #15: Draft, aberta, sem merge; implementação de backend e probes de validação adicionados.
 - Par inicial aprovado em DEC-013: Ollama local + Qwen3.5:2b.
 - Requisito adicional explícito: permitir enumerar e trocar modelos disponíveis sem hardcode do Qwen; validar a troca, preservar seleção anterior se falhar e não redirecionar requisições em curso.
-- ACs: 0 PASS, 0 FAIL, 6 NOT_VERIFIED; evidências individuais AC-M0007-01 a AC-M0007-06 criadas.
+- ACs após run #222: 4 PASS (01, 04, 05, 06), 0 FAIL e 2 NOT_VERIFIED (02, 03); fichas individuais atualizadas.
 - Persistência selecionada em DEC-014: CRED_PERSIST_LOCAL_MACHINE; implementação backend existe, mas novos logons, isolamento entre usuários e restart permanecem sem prova.
 
 

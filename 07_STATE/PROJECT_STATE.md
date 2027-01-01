@@ -13,10 +13,10 @@
 |---|---|
 | Shell | Oito áreas em quatro grupos; testes de catálogo e smoke visual aprovados |
 | Arquitetura | Fronteiras verificadas; GPUI somente em Desktop; unsafe_code proibido nas raízes de crate |
-| M0007 provider gateway | Backend parcial implementado na PR #15: catálogo/troca de modelos, adapter Ollama loopback e SecretStore Windows; UI/configuração persistente e validação live pendentes |
-| Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; IDs são dados de perfil; probe live pendente após falha de bootstrap do script na run #196 |
-| Troca posterior de modelo | Backend implementado: catálogo dinâmico, validação de disponibilidade/capabilities, troca atômica e snapshot imutável; UI não conectada e probe live pendente |
-| SecretStore | Backend implementado com modificador Local explícito, confirmação de metadata, redaction e probes; novos logons/isolamento/Windows restart ainda sem prova |
+| M0007 provider gateway | CI #222 validou Ollama live, troca/inferência, contratos, Credential Manager same-SID logon e GUI smoke; 4/6 AC PASS; configuração persistente/UI pendentes |
+| Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; run #222 validou catálogo, /api/show, troca para qwen3.5:0.8b e inferência real |
+| Troca posterior de modelo | Run #222 confirmou troca real, snapshots imutáveis e inferência; UI ainda não conectada |
+| SecretStore | Run #222 confirmou redaction e persistência Local entre processos com novos tokens do mesmo SID; outros usuários e reboot completo não testados |
 | Configuração persistente | Ainda não implementada; permanece gap de AC-M0007-02 e entregável da missão |
 | Windows 10 22H2 | Não executado para M0007 |
 | Windows 11 x64 nativo | Não comprovado para M0007 |
@@ -30,8 +30,8 @@
 
 ## Próxima execução M0007
 
-- Concluir a CI atualizada: Windows x64, Windows 11 GUI, Credential Manager entre tokens de logon e integração live Ollama (catálogo, metadata, troca e inferência).
-- Corrigir falhas encontradas na CI e inspecionar individualmente logs, screenshots e artefatos.
+- CI #222 concluída com sucesso em 3/3 jobs; não repetir integração live sem mudança de código.
+- Pendência de validação: recuperar/revisar o ZIP de evidência Ollama (API não listou o artefato embora o log registre upload).
 - Implementar configuração tipada/persistente e conectar o serviço às ações de Providers na UI, sem aceitar endpoint remoto/custom não aprovado.
 - Expandir a validação de credenciais para isolamento entre usuários e cenários de reinício/logoff/login do ADR-CAPRI-013.
 - Manter endpoints não aprovados deny-by-default, segredos fora de config/log/export e capabilities não presumidas.

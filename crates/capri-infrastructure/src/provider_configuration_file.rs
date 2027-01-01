@@ -23,17 +23,11 @@ use capri_application::provider_configuration::{
 };
 use rightkit_fs::state::{EntryKind, StateDir};
 
-use rightkit_fs::handle::link_count;
-
-#[cfg(not(windows))]
-use rightkit_fs::handle::ReadOptions;
-
-#[cfg(windows)]
-use rightkit_fs::{file_key::FileKey, private::verify_owner_only};
+use rightkit_fs::handle::{link_count, ReadOptions};
 use serde::{Deserialize, Serialize};
 
 #[cfg(windows)]
-use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+use rightkit_fs::{file_key::FileKey, private::verify_owner_only};
 
 const STORAGE_VERSION: u32 = 1;
 const MAX_CONFIGURATION_BYTES: u64 = 16 * 1024;
@@ -113,12 +107,9 @@ impl FileProviderConfigurationRepository {
     }
 
     #[cfg(windows)]
-    fn open_exclusive_configuration_file(
+    fn open_checked_configuration_file(
         state_dir: &StateDir,
     ) -> Result<Option<std::fs::File>, ProviderConfigurationError> {
-        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0000_0400;
-        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
-        const ERROR_SHARING_VIOLATION: i32 = 32;
         const MAX_ATTEMPTS: u8 = 20;
 
         let shown = state_dir.path().join(CONFIGURATION_FILE);
@@ -141,10 +132,9 @@ impl FileProviderConfigurationRepository {
                 index: entry.ino,
             };
 
-            // NTFS can create a hard link through FileLinkInformation while a file
-            // handle is open. Verify the file object's owner-only DACL first: a
-            // different SID cannot obtain a source handle to create such a link.
-            // The identity comparison below binds this ACL result to the handle read.
+            // The pinned StateDir rejects every reparse point on the opened handle and
+            // opens the child relative to its retained directory handle. Verify the ACL
+            // and bind that path result to the exact file identity opened below.
             if let Err(error) = verify_owner_only(&shown) {
                 if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS {
                     thread::sleep(Duration::from_millis(50));
@@ -153,34 +143,19 @@ impl FileProviderConfigurationRepository {
                 return Err(ProviderConfigurationError::RepositoryUnavailable);
             }
 
-            let file = match std::fs::OpenOptions::new()
-                .read(true)
-                // Prevent concurrent opens for writing or delete/rename while reading.
-                .share_mode(0)
-                // Open the final reparse point itself so its attributes can be rejected.
-                .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
-                .open(&shown)
-            {
+            let file = match state_dir.open_read(
+                CONFIGURATION_FILE,
+                &ReadOptions::new()
+                    .require_single_link(true)
+                    .share_read_only(true),
+            ) {
                 Ok(file) => file,
-                Err(error)
-                    if error.raw_os_error() == Some(ERROR_SHARING_VIOLATION)
-                        && attempt + 1 < MAX_ATTEMPTS =>
-                {
+                Err(error) if Self::is_sharing_violation(&error) && attempt + 1 < MAX_ATTEMPTS => {
                     thread::sleep(Duration::from_millis(50));
                     continue;
                 }
-                Err(_) => {
-                    return Err(ProviderConfigurationError::RepositoryUnavailable);
-                }
+                Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
             };
-
-            let metadata = file
-                .metadata()
-                .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-            if !metadata.is_file() || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
-            {
-                return Err(ProviderConfigurationError::RepositoryUnavailable);
-            }
 
             let actual = FileKey::of_file(&file, &shown)
                 .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
@@ -215,11 +190,10 @@ impl FileProviderConfigurationRepository {
             Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
         };
 
-        // Windows: a ACL owner-only impede outro SID de obter um handle do arquivo.
-        // A identidade obtida por StateDir::stat ancora a abertura ao mesmo objeto;
-        // share_mode(0) também bloqueia novas aberturas para escrita, remoção e rename.
+        // Windows: ACL owner-only impede outro SID de obter um handle da origem; a
+        // abertura relativa a StateDir fixa o objeto e bloqueia escrita, rename e delete.
         #[cfg(windows)]
-        let mut file = match Self::open_exclusive_configuration_file(state_dir) {
+        let mut file = match Self::open_checked_configuration_file(state_dir) {
             Ok(Some(file)) => file,
             Ok(None) => return Ok(None),
             Err(_) => return Err(ProviderConfigurationError::RepositoryUnavailable),
@@ -625,7 +599,7 @@ mod tests {
         verify_owner_only(&path).unwrap();
         let directory = repository.state_dir.as_ref().unwrap();
         let read_handle =
-            FileProviderConfigurationRepository::open_exclusive_configuration_file(directory)
+            FileProviderConfigurationRepository::open_checked_configuration_file(directory)
                 .unwrap()
                 .unwrap();
 

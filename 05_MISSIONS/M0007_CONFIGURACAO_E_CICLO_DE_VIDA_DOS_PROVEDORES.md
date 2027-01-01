@@ -168,3 +168,12 @@ HEAD remoto observado: 6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183.
 A revisão estática de provider_configuration_file.rs apontou que symlink_metadata/is_symlink não comprova a rejeição de todos os reparse points do Windows e que operações por caminho deixam uma janela de substituição entre verificação e uso. O comentário #6585542684 foi registrado na PR #15 quando o HEAD era e08473d; o código de persistência observado em 6544d3e ainda mantém a mesma abordagem por caminho. Risco M0007-R5 permanece OPEN. É necessário adotar operações por handle com proteção de diretório e arquivo, testar junctions/reparse points e concorrência, e então repetir CI.
 
 **Matriz conservadora:** AC-01/04/05/06 têm PASS apenas no SHA 60afa400 (run #222); AC-02 e AC-03 seguem NOT_VERIFIED; nenhum critério é promovido com base em runs cancelados, falhos ou ainda em execução. M0007 permanece IN_PROGRESS.
+
+
+## Addendum — CI após M0007-R5 (2027-01-01, 19:32 BRT)
+
+- HEAD da branch documental da missão antes deste addendum: `4142356025855a84359a57c7a3397c58980d3b99`; o código de produção permanece no SHA `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+- Run #245 (push, code SHA `6544d3e`) continua retornando `IN_PROGRESS` para o job Windows x64; `updated_at` não avançou desde 19:22:40 e o endpoint de logs ainda não forneceu arquivo. Não declarar PASS/FAIL.
+- Run #248 (PR, SHA `856f3bb`) terminou `CANCELLED` na tentativa 1 e também na tentativa 2. Na tentativa 2, os jobs Ollama live, Windows x64 e Windows 11 GUI terminaram CANCELLED.
+- O HEAD `4142356` e os commits documentais seguintes não alteram Rust. A ausência de execução dos testes no novo código é mantida como pendência de evidência, não como falha de teste.
+- AC-02/AC-03 continuam `NOT_VERIFIED`; M0007 continua `IN_PROGRESS`.

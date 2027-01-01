@@ -1,26 +1,48 @@
-# Contexto atual da Capri — próxima missão M0007
+# Contexto atual da Capri — reconciliação obrigatória
 
-**Atualizado:** 2026-12-17 (America/Sao_Paulo)  
-**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
-**M0006:** DONE — 6/6 AC PASS, PR #11 integrada.  
-**PR #11:** https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.  
-**PR #10:** https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, SUPERSEDED.  
-**PR #13:** documentação formal de fechamento integrada.
-**Próxima missão:** M0007 — Configuração e ciclo de vida dos provedores (`READY`).
+**Atualizado:** 2027-01-01 (America/Sao_Paulo)
+**Estado da sessão:** RECONCILIATION_REQUIRED / PAUSED.
+**Missão ativa:** NOT_VERIFIED — não selecionar nem iniciar missão até reconciliar o workspace mais recente.
+**Playbook:** 2.2.0. **Baseline produto:** CAPRI-1.0-RB-0.1 APPROVED (DEC-012).
 
-## Fechamento M0006
+## Contexto de progresso informado pelo usuário
 
-- Merge commit e HEAD da main: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
-- Run #169 pré-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — SUCCESS nos jobs Windows x64 MSVC e Windows 11 Enterprise desktop; smoke gráfico completo.
-- Artefato #169: `capri-windows11-desktop-50055526644`, cinco PNGs e métricas, baixados e inspecionados. SHA-256: `693eece58866514884c441cb1ade8ae855e1c022af7f33469c9152a106a4ec57`.
-- Run #170 pós-merge: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — SUCCESS no Windows x64 MSVC, mesmo merge commit. Job gráfico SKIPPED por filtro de evento push; GUI foi coberta pelo #169 na mesma árvore de código.
-- Capturas/métricas: bounds 1040×759 inicial, 811×592 menor, 1019×744 maior; DPI 96→96; foco e rota ativa em Painel operacional; Enter ativou a rota.
-- Limites: runner gráfico Windows 11 Enterprise ARM64 com binário x64 emulado; DPI físico só 96; `ForegroundActivationGranted=False`; mensagens Win32 não são teclado físico nem auditoria completa de leitor de tela.
+As conversas recentes de 2026-12-30 indicam que o trabalho de desenvolvimento avançou até M0012 e que o usuário não quer voltar a missões já concluídas, especialmente M0012. Essa informação deve ser preservada e usada para localizar o estado correto. Ela não foi descartada por falta de branches públicas, mas a worktree/checkout que contém esse progresso não estava acessível nesta auditoria; portanto, a confirmação formal das missões M0007–M0012 permanece NOT_VERIFIED nesta cópia documental.
 
-## Estado das missões
+**Regra:** não reabrir, reescrever, reiniciar ou reexecutar missão concluída por causa de uma fotografia antiga da main. Procurar primeiro o checkout, branch, handoffs e evidências mais recentes. Não declarar DONE sem provas nem declarar pendente apenas porque o trabalho não aparece no remoto consultado.
 
-M0001–M0006 DONE. M0007 READY e é a próxima missão única pela ordem. M0008 permanece BLOCKED até M0007. Consultar o quadro mestre em `07_STATE/MISSION_BOARD.md`.
+## Repositório e refs observados no GitHub
 
-## Próximo passo
+- Repositório: https://github.com/macrifilho13-netizen/Capri
+- Visibilidade observada pela API em 2027-01-01: **público** (`private: false`). Isso diverge da DEC-004, que aprova repositório privado. Nenhuma alteração de visibilidade foi executada. Tratar todo o conteúdo como público até correção autorizada.
+- `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` (último commit remoto observado em 2026-12-17).
+- `mission/M0007-provider-lifecycle`: `60afa4000f4c8c6853c9815bcb7792cc25d2241c`.
+- PR #15: M0007, aberta, Draft, sem merge. A branch registra M0007 IN_PROGRESS, 0/6 AC PASS e 6 NOT_VERIFIED no último snapshot persistido em 2026-12-17.
+- PR #16: atualização documental operacional, aberta, Draft, sem merge. Não contém implementação de código.
+- Não foram encontradas branches/PRs remotas para M0008–M0012 na lista consultada. Isso não prova que o trabalho local ou em outro workspace não exista.
+- Worktree local do usuário: NOT_VERIFIED; não foi acessada nesta sessão.
 
-Iniciar exclusivamente M0007 em branch própria após confirmar `main`, working tree e todos os documentos de entrada. Examinar `02_PRODUCT/OPEN_PRODUCT_DECISIONS.md`, `03_ARCHITECTURE/ADRS/ADR-CAPRI-013-WINDOWS-CREDENTIAL-MANAGER.md` e requisitos de segurança antes de selecionar providers/models ou tocar em segredos. Não implementar decisões de produto sem aprovação/registro.
+## Decisões aprovadas relevantes
+
+- DEC-013: Ollama local + Qwen3.5:2b é o primeiro par provider/model a implementar e validar. Seleção de modelos deve ser substituível, dinâmica e desacoplada do ID Qwen. Sem download automático, providers remotos, endpoints LAN/custom ou egress cloud aprovados por essa decisão.
+- DEC-014: Windows Credential Manager usa `CRED_PERSIST_LOCAL_MACHINE` explicitamente em todas as gravações. Não usar SESSION/ENTERPRISE como fallback nem plaintext. A aprovação não significa que os testes de persistência/isolamento estejam concluídos.
+- DEC-004: repositório privado continua sendo a decisão aprovada; a configuração pública observada é uma divergência aberta.
+- Policy Engine e Effect Dispatcher únicos, deny-by-default, sem scripts/shell arbitrário nem bypass de segurança continuam obrigatórios.
+
+## Último estado funcional remoto conhecido
+
+- M0001–M0006: DONE conforme commits, PRs e evidências já registradas.
+- M0007: backend parcial descrito na PR #15 (catálogo/troca de modelos, adapter Ollama e SecretStore); configuração persistente, integração UI e verificações live ainda constavam pendentes no snapshot da branch. 0/6 AC PASS naquele snapshot.
+- M0008–M0012: progresso até M0012 reportado pelo usuário, mas a worktree/evidências atuais precisam ser localizadas e reconciliadas. Não editar conteúdo dessas missões nesta revisão.
+- M0013–M0019: estado de execução não determinado nesta auditoria; depende da reconciliação de M0007–M0012.
+- M0020–M0022: propostas P07 pós-1.0; M0022 exige Change Request de autonomia aprovada.
+
+## Próximo passo obrigatório
+
+1. Acessar a cópia de trabalho usada nas sessões recentes e obter branch, HEAD, `git status`, histórico, refs, PRs e artefatos de M0007–M0012.
+2. Inspecionar o registro de encerramento/evidências de M0012 sem reabrir ou modificar sua missão.
+3. Confirmar quais commits e documentos já estão integrados, quais PRs permanecem pendentes e qual é a primeira missão realmente incompleta/liberada pela DAG.
+4. Atualizar este contexto, o quadro e o índice somente depois da reconciliação baseada em evidência.
+5. Manter PR #15 e PR #16 sem merge, e não alterar visibilidade/permissões do GitHub, até aprovação humana específica.
+
+**Auditoria documental:** nenhuma alteração de código, build ou teste funcional foi executada. As missões concluídas não foram reabertas.

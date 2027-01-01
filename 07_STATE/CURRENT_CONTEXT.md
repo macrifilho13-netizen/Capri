@@ -3,7 +3,7 @@
 **Atualizado:** 2027-01-01 (America/Sao_Paulo)
 **Estado da sessão:** RECONCILIATION_REQUIRED / PAUSED para seleção de missão posterior a M0012.
 **Missão remota verificável:** M0007 IN_PROGRESS na PR #15; não é possível concluir que seja a missão ativa do workspace local mais recente.
-**Baseline:** CAPRI-1.0-RB-0.1 APPROVED (DEC-012). **Playbook:** 2.2.0.
+**Baseline:** CAPRI-1.0-RB-0.1 APPROVED (DEC-012). **Playbook:** 2.3.0.
 
 ## Prioridade de continuidade
 
@@ -18,7 +18,7 @@ O usuário informou que o desenvolvimento avançou até M0012 e não deseja volt
 - Repositório: https://github.com/macrifilho13-netizen/Capri
 - Visibilidade da API: **público** (`private:false`), divergente da DEC-004. Não adicionar segredos, arquivos privados ou dados confidenciais.
 - `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
-- M0007 branch: `mission/M0007-provider-lifecycle`, HEAD `f0c31c194dba202d0ee9d4873cfa56c87049195a`.
+- M0007 branch: `mission/M0007-provider-lifecycle`, HEAD `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
 - PR #15: aberta, Draft, sem merge.
 - PR #16: documentação, aberta, Draft, sem merge.
 - Worktree/checkout local mais recente: **NOT_VERIFIED**.
@@ -36,8 +36,8 @@ Validação:
 - Run #239 no SHA `e08473d`: CANCELLED; etapa Windows x64 terminou com failure e job cancelado; Ollama/GUI skipped pelo evento push.
 - Run #240 no SHA `e08473d`: CANCELLED nos três jobs.
 - Runs #241/#242 no SHA `36e1e366`: interrupção por rustfmt no teste de substituição/remoção.
-- HEAD atual `f0c31c1` acrescenta teste de substituição e remoção de preferência. Run #243 (push): job Windows x64 falhou; log confirma Clippy `new_without_default` em `provider_configuration_file.rs:47`, porque o construtor público `new()` não tem `Default`; exit code 101. Run #244 (pull_request) continuava IN_PROGRESS na última consulta.
-- Testes locais: NÃO EXECUTADOS nesta sessão; não houve acesso a checkout/terminal local.
+- HEAD atual `f0c31c1` acrescenta teste de substituição e remoção de preferência. Run #243 (push), no HEAD anterior `f0c31c1`, falhou no Windows x64 por Clippy `new_without_default` em `provider_configuration_file.rs:47` (exit code 101). O HEAD atual `6544d3e` implementa `Default` para o repositório de configuração. Run #244 (pull_request) terminou CANCELLED nos três jobs. Run #245 (push), no SHA `6544d3e`, estava IN_PROGRESS no job Windows x64; os jobs Ollama e GUI foram SKIPPED pelo evento push.
+- Testes locais: NÃO EXECUTADOS. Clone Git falhou por resolução DNS de `github.com`; `cargo`, `rustc` e PowerShell não estão disponíveis neste ambiente.
 
 Comentário de revisão #6585542684 publicado na PR #15 sobre reparse points Windows e TOCTOU em `provider_configuration_file.rs`. Corrigir com operação por handle e testes Windows específicos antes de considerar a persistência segura.
 

@@ -21,7 +21,7 @@
 | M0004 | DONE | PR #8 integrada; preservar. |
 | M0005 | DONE | PR #9 integrada; 6/6 PASS no fechamento; preservar. |
 | M0006 | DONE | PR #11 integrada; 6/6 AC PASS; limitações registradas; preservar. |
-| M0007 | IN_PROGRESS (branch/PR remota) | PR #15 Draft; HEAD e08473d. Run #222 passou no SHA anterior (4/6 AC PASS), mas runs #239 e #240 no HEAD atual foram CANCELLED. AC-02/03 NOT_VERIFIED; revisão encontrou gap de reparse point/TOCTOU. |
+| M0007 | IN_PROGRESS (branch/PR remota) | PR #15 Draft; HEAD f0c31c1; novo teste de substituição/remoção adicionado. Run #222 passou no SHA anterior (4/6 AC PASS), runs #239/#240 em e08473d foram CANCELLED e #241/#242 em 36e1e366 foram interrompidos por rustfmt; runs #243/#244 em f0c31c1 estavam IN_PROGRESS na última consulta. AC-02/03 NOT_VERIFIED; revisão encontrou gap de reparse point/TOCTOU. |
 | M0008 | RECONCILIATION_REQUIRED | Não reabrir; verificar evidência na worktree recente. |
 | M0009 | RECONCILIATION_REQUIRED | Não reabrir nem editar conteúdo histórico; localizar fechamento/evidência. |
 | M0010 | RECONCILIATION_REQUIRED | Preservar histórico; reconciliar com workspace. |

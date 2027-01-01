@@ -588,7 +588,7 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn exclusive_read_checks_owner_acl_and_observes_new_hard_links() {
+    fn relative_read_checks_owner_acl_and_observes_new_hard_links() {
         use rightkit_fs::{handle::link_count, private::verify_owner_only};
         use std::fs::OpenOptions;
 
@@ -608,8 +608,8 @@ mod tests {
         assert!(fs::rename(&path, path.with_file_name("providers-renamed.json")).is_err());
 
         // Same-SID processes can create a hard link using NTFS FileLinkInformation
-        // despite share_mode(0). The opened handle must observe the changed count,
-        // and a fresh load must fail closed until the extra name is removed.
+        // despite read-only share mode. The opened handle must observe the changed
+        // count, and a fresh load must fail closed until the extra name is removed.
         let alias = path.with_file_name("providers-alias.json");
         fs::hard_link(&path, &alias).unwrap();
         assert_eq!(link_count(&read_handle).unwrap(), 2);

@@ -9,7 +9,7 @@
 
 - Repositório `macrifilho13-netizen/Capri`; visibilidade pública observada, divergente de DEC-004.
 - `main` observada em `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.
-- PR #15 M0007 continua aberta/Draft, HEAD `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+- PR #15 M0007 continua aberta/Draft, HEAD `856f3bbd0928084800aff96de971b6b1daf30ce3`.
 - PR #16 documentação, branch `docs/operational-capabilities-mission-refresh`, recebeu commits sequenciais de sincronização nesta retomada; permanece aberta, Draft e sem merge.
 - M0001–M0006 permanecem DONE; nenhum documento de missão concluída foi alterado.
 - O usuário informou avanço até M0012; sem checkout local, manter M0008–M0012 em RECONCILIATION_REQUIRED, sem reabertura.
@@ -17,7 +17,7 @@
 ## M0007
 
 - Run #222 em SHA anterior `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: SUCCESS 3/3; AC-01/04/05/06 PASS, AC-02/03 NOT_VERIFIED.
-- Runs #239 e #240 em `e08473d`: CANCELLED; #241/#242 em `36e1e366` foram interrompidos por rustfmt. HEAD avançou para `f0c31c1`, adicionando teste de substituição/remoção; #243 falhou no HEAD anterior por Clippy `new_without_default` em `provider_configuration_file.rs:47` (exit code 101); commit `6544d3e` adicionou `Default`; #244 terminou CANCELLED; #245 no HEAD `6544d3e` estava IN_PROGRESS no job Windows x64 (Ollama/GUI skipped pelo evento push).
+- Runs #239 e #240 em `e08473d`: CANCELLED; #241/#242 em `36e1e366` foram interrompidos por rustfmt. HEAD avançou para `f0c31c1`, adicionando teste de substituição/remoção; #243 falhou no HEAD anterior por Clippy `new_without_default` em `provider_configuration_file.rs:47` (exit code 101); commit `6544d3e` adicionou `Default`; #244 terminou CANCELLED; #245 no SHA `6544d3e` permanecia IN_PROGRESS somente no job Windows x64; #246/#247 foram CANCELLED; #248 no HEAD `856f3bb` estava IN_PROGRESS nos três jobs PR (Windows x64, Ollama live, GUI). Os commits b904205/1a3a35f/856f3bb atualizam missão/evidências, sem alterações Rust.
 - Revisão estática encontrou possível falha na rejeição de Windows reparse points e corrida TOCTOU em `provider_configuration_file.rs`; comentário #6585542684 na PR #15.
 - M0007 permanece IN_PROGRESS. PR Draft; não mesclar.
 
@@ -33,9 +33,9 @@
 
 ## Addendum — retomada 2027-01-01
 
-- A PR #15 avançou para HEAD `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`, commit `fix(M0007): implement Default for provider config repository`.
-- O log da #243 foi inspecionado e a causa Clippy foi identificada. O commit posterior implementa a correção; a #245 é a validação remota desse HEAD e ainda não tinha resultado final na última consulta.
-- A #244 terminou CANCELLED após a atualização de HEAD, sem validar a nova revisão.
+- A PR #15 avançou para HEAD `856f3bbd0928084800aff96de971b6b1daf30ce3`. O commit `6544d3e` implementou `Default` para o repositório; os commits posteriores `b904205`, `1a3a35f` e `856f3bb` ajustaram documentação e evidências AC-02/AC-03, sem modificar código Rust.
+- O log da #243 foi inspecionado e a causa Clippy foi identificada. O commit posterior implementa a correção; a #245 validava o SHA anterior e ainda não tinha resultado final; a #248 passou a validar o HEAD `856f3bb` nos três jobs PR e ainda não tinha resultado final.
+- A #244, #246 e #247 terminaram CANCELLED após atualizações sucessivas da branch, sem validar o HEAD final.
 - A tentativa de clone local falhou por DNS de `github.com`; `cargo`, `rustc` e PowerShell não estão disponíveis no ambiente. Portanto nenhum teste local foi executado.
 - Nenhum código de produto foi alterado nesta sessão. O bloqueio Windows de reparse points/TOCTOU continua aberto; PRs seguem sem merge.
 

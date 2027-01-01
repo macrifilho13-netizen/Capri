@@ -2,7 +2,7 @@
 
 ## Aviso de reconciliação de estado — 2027-01-01
 
-O quadro abaixo não deve ser tratado como fotografia completa do estado atual. A main remota observada nesta auditoria permanece no commit 0b805d71ac73e3bd6a1b22853a8bda08132be8f1 (2026-12-17). A branch mission/M0007-provider-lifecycle e a PR #15 indicam M0007 IN_PROGRESS, com 0/6 AC em PASS no último registro remoto acessível. Em conversas recentes de 2026-12-30, o usuário informou avanço do projeto até M0012; não foi possível localizar branches/PRs remotas M0008–M0012 nem inspecionar a worktree local nesta auditoria. **A ausência de referências remotas não prova que o trabalho local não exista.**
+O quadro abaixo não deve ser tratado como fotografia completa do estado atual. A main remota observada nesta auditoria permanece no commit 0b805d71ac73e3bd6a1b22853a8bda08132be8f1 (2026-12-17). A branch mission/M0007-provider-lifecycle e a PR #15 indicam M0007 IN_PROGRESS. O HEAD atual observado é e08473d26cac00bd2cfdeb95846aeed30da980dd; run #222 (SHA anterior) passou com 4/6 AC PASS, enquanto runs #239 e #240 no HEAD atual foram CANCELLED. Em conversas recentes de 2026-12-30, o usuário informou avanço do projeto até M0012; não foi possível localizar branches/PRs remotas M0008–M0012 nem inspecionar a worktree local nesta auditoria. **A ausência de referências remotas não prova que o trabalho local não exista.**
 
 RECONCILIATION_REQUIRED é um sinal documental, não um novo estado formal de missão. Não reabrir, reescrever ou reiniciar missão concluída por causa deste snapshot. Antes de selecionar a próxima missão, localizar a worktree/branch mais recente e verificar ACs e evidências já produzidas. Até essa conferência, não há uma próxima missão selecionada com segurança.
 
@@ -26,7 +26,7 @@ RECONCILIATION_REQUIRED é um sinal documental, não um novo estado formal de mi
 | M0004 | P01 | Ambiente Windows reproduzível | M0003 | DONE |
 | M0005 | P01 | Fundação da aplicação GPUI | M0004 | DONE |
 | **M0006** | P02 | Shell, navegação e estrutura visual | M0005 | **DONE — 6/6 PASS; PR #11 integrada** |
-| **M0007** | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | **IN_PROGRESS — PR #15 Draft; último registro remoto: 0/6 AC PASS (2026-12-17)** |
+| **M0007** | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | **IN_PROGRESS — PR #15 Draft; HEAD e08473d; run #222 anterior 4/6 PASS (AC-01/04/05/06); runs #239/#240 no HEAD atual CANCELLED; AC-02/03 NOT_VERIFIED** |
 | M0008 | P02 | Conversação, contexto e histórico | M0006, M0007 | RECONCILIATION_REQUIRED — avanço posterior reportado; verificar evidências no workspace |
 | M0009 | P03 | Registro e execução controlada de ferramentas | M0003, M0008 | RECONCILIATION_REQUIRED — preservar registro; verificar evidências no workspace |
 | M0010 | P03 | Sistema de Skills | M0009 | RECONCILIATION_REQUIRED — preservar registro; verificar evidências no workspace |
@@ -81,12 +81,12 @@ flowchart TD
 
 - [x] M0001–M0006 permanecem DONE com evidências remotas registradas.
 - [x] M0006 encerrada formalmente com 6/6 AC PASS.
-- [x] PR #15 e branch M0007 identificadas; M0007 está IN_PROGRESS no último snapshot remoto disponível, com 0/6 AC PASS.
+- [x] PR #15 e branch M0007 identificadas; HEAD atual e08473d. Run #222 anterior confirmou 4/6 AC PASS; runs #239/#240 deste HEAD foram cancelados. AC-02/03 seguem NOT_VERIFIED.
 - [x] O contexto recente informado pelo usuário registra avanço até M0012; isso foi preservado como sinal de reconciliação, não como PASS inventado.
 - [ ] Obter a fotografia da worktree/branch atual e localizar evidências M0007–M0012 antes de selecionar missão.
 - [ ] Confirmar o primeiro próximo trabalho pela DAG depois da reconciliação.
 
-**Não iniciar M0001, não redefinir M0008–M0012 como pendentes e não editar os respectivos documentos históricos por causa deste snapshot.**
+**Não iniciar M0001, não redefinir M0008–M0012 como pendentes e não editar os respectivos documentos históricos por causa deste snapshot. M0007 está incompleta na PR #15; a missão do workspace local não pode ser escolhida até reconciliação.**
 
 ## Extensões planejadas — P07 pós-1.0
 

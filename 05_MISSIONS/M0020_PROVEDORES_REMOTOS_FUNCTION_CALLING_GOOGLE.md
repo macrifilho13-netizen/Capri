@@ -1,4 +1,4 @@
-# M0020 — Provedores remotos, function calling e recursos gratuitos da Google
+# M0020 — Provedores remotos de inferência Google e function calling
 
 **Fase:** P07 — expansão operacional pós-1.0  
 **Ordem:** 20  
@@ -22,7 +22,7 @@ Provider adapter remoto, tool-calling normalizado, política de egress por desti
 5. Fazer chamada ao provider e retorno da tool pelo fluxo de rede iniciado pela Capri. Não abrir listener público, túnel reverso, serviço remoto de controle ou endpoint para o modelo conectar-se ao PC.
 6. Salvar checkpoints e resultados intermediários localmente. A continuidade não depende de interaction IDs, sessões ou workers do provider.
 7. Criar roteador de provider com custo, disponibilidade, quota, latência medida, capabilities confirmadas e perfil de dados permitido.
-8. Inventariar serviços Google por categoria: inferência API, computação interativa, créditos/testes temporários e serviços pagos. Crédito promocional, plano consumidor e Colab não são automaticamente APIs de inferência gratuitas.
+8. Manter separados os serviços de inferência por API (escopo desta missão) e os ambientes de execução de jobs/notebooks. **Kaggle Notebooks é o alvo de computação externa da Capri e pertence à M0023**, não a esta missão nem ao Provider Gateway. Crédito promocional, plano consumidor e Colab não são automaticamente APIs de inferência gratuitas.
 9. Respeitar termos e cotas. Proibidos account rotation, múltiplas contas para contornar limites, proxies ou retries para burlar rate limits.
 
 ## 4. Restrições de dados e uso
@@ -35,7 +35,14 @@ Provider adapter remoto, tool-calling normalizado, política de egress por desti
 - Não enviar arquivos locais, histórico completo, clipboard, screenshots, credenciais ou conteúdo de outras conversas por conveniência. Context Composer e egress policy escolhem o mínimo necessário por chamada.
 - Dados locais só podem ser enviados mediante autorização de egress específica e compatível com o tier/termos.
 
-## 5. Colab e computação Google
+## 5. Colab e delimitação de serviços de computação
+
+- **Kaggle Notebooks não é Colab.** A necessidade de execução externa de workloads de IA da Capri foi especificada para Kaggle Notebooks e tem missão própria M0023, com Kaggle Execution Adapter separado do Provider Gateway. Não redirecionar essa integração para Colab, Gemini API ou Google Cloud.
+- Esta missão M0020 trata de inferência remota request/response via API. Ela não implementa submissão de notebooks, compute jobs, quotas GPU/TPU ou recuperação de artefatos Kaggle.
+- Colab gratuito é notebook interativo com recursos variáveis, não GPU garantida nem worker de produção.
+- A FAQ oficial restringe, no tier gratuito sem saldo de compute units, controle remoto (SSH/desktop remoto), interação primariamente por web UI fora do notebook e workers de computação distribuída; runtimes podem terminar sem aviso. Não usar Colab gratuito como nó permanente do CDF, servidor de inferência, worker remoto ou ponte de controle do PC.
+- Colab pode ser estudado apenas para experimentos interativos compatíveis com os termos. Para outros serviços Google, verificar billing, duração, disponibilidade, quota, região e termos antes de classificá-los como gratuitos.
+- Nunca somar RAM/VRAM de máquinas como se fosse memória compartilhada.
 
 - Colab gratuito é notebook interativo com recursos variáveis, não GPU garantida nem worker de produção.
 - A FAQ oficial restringe, no tier gratuito sem saldo de compute units, controle remoto (SSH/desktop remoto), interação primariamente por web UI fora do notebook e workers de computação distribuída; runtimes podem terminar sem aviso. Não usar Colab gratuito como nó permanente do CDF, servidor de inferência, worker remoto ou ponte de controle do PC.

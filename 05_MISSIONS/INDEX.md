@@ -26,7 +26,7 @@ RECONCILIATION_REQUIRED é um sinal documental, não um novo estado formal de mi
 | M0004 | P01 | Ambiente Windows reproduzível | M0003 | DONE |
 | M0005 | P01 | Fundação da aplicação GPUI | M0004 | DONE |
 | **M0006** | P02 | Shell, navegação e estrutura visual | M0005 | **DONE — 6/6 PASS; PR #11 integrada** |
-| **M0007** | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | **IN_PROGRESS — PR #15 Draft; HEAD f0c31c1; run #222 anterior 4/6 PASS (AC-01/04/05/06); #239/#240 CANCELLED; #241/#242 interrompidos por rustfmt; #243/#244 IN_PROGRESS na última consulta; AC-02/03 NOT_VERIFIED** |
+| **M0007** | P02 | Configuração e ciclo de vida dos provedores | M0005, M0003 | **IN_PROGRESS — PR #15 Draft; HEAD f0c31c1; run #222 anterior 4/6 PASS (AC-01/04/05/06); #239/#240 CANCELLED; #241/#242 interrompidos por rustfmt; #243 falhou por Clippy `new_without_default` em `provider_configuration_file.rs:47`; #244 IN_PROGRESS na última consulta; AC-02/03 NOT_VERIFIED** |
 | M0008 | P02 | Conversação, contexto e histórico | M0006, M0007 | RECONCILIATION_REQUIRED — avanço posterior reportado; verificar evidências no workspace |
 | M0009 | P03 | Registro e execução controlada de ferramentas | M0003, M0008 | RECONCILIATION_REQUIRED — preservar registro; verificar evidências no workspace |
 | M0010 | P03 | Sistema de Skills | M0009 | RECONCILIATION_REQUIRED — preservar registro; verificar evidências no workspace |

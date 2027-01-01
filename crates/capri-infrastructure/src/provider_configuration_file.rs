@@ -606,6 +606,7 @@ mod tests {
         assert_eq!(link_count(&read_handle).unwrap(), 1);
         assert!(OpenOptions::new().write(true).open(&path).is_err());
         assert!(fs::rename(&path, path.with_file_name("providers-renamed.json")).is_err());
+        assert!(fs::remove_file(&path).is_err());
 
         // Same-SID processes can create a hard link using NTFS FileLinkInformation
         // despite read-only share mode. The opened handle must observe the changed
@@ -628,6 +629,38 @@ mod tests {
 
         drop(repository);
         let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn pinned_state_directory_cannot_be_renamed_while_repository_is_live() {
+        let path = temporary_path();
+        let directory = path.parent().unwrap().to_path_buf();
+        let moved = directory.with_file_name(format!(
+            "capri-provider-config-moved-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&moved);
+
+        let repository = FileProviderConfigurationRepository::at_path(path.clone());
+
+        // StateDir pins the directory and its ancestors without FILE_SHARE_DELETE.
+        // A same-volume rename must fail while the repository retains that capability.
+        assert!(fs::rename(&directory, &moved).is_err());
+
+        futures::executor::block_on(repository.save(&valid_configuration())).unwrap();
+        assert_eq!(
+            futures::executor::block_on(repository.load()).unwrap(),
+            Some(valid_configuration())
+        );
+
+        drop(repository);
+
+        // Once every pinned handle is released, the same rename is allowed.
+        fs::rename(&directory, &moved).unwrap();
+        assert!(!directory.exists());
+        assert!(moved.exists());
+        let _ = fs::remove_dir_all(moved);
     }
 
     #[cfg(windows)]

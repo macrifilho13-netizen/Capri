@@ -4,7 +4,7 @@ Registrar consulta real por missão. Não preencher com data inventada.
 
 | Item | Fonte | Versão/revisão | Data | Conclusão | Missão |
 |---|---|---|---|---|---|
-| Windows lifecycle | Microsoft Learn | Release information | 2026-12-14 | Windows 10 22H2 fim do suporte regular geral em 14/10/2025; exceções ESU/LTSC devem ser distinguidas | M0003/M0004/M0017 |
+| Windows lifecycle / consumer ESU | Microsoft Learn + Microsoft Windows | Lifecycle FAQ + Consumer ESU | 2027-01-01 | Fim do suporte regular geral em 14/10/2025; Consumer ESU elegível até 12/10/2027. ESU entrega apenas updates Critical/Important e não restaura suporte geral/técnico. Programas comerciais, LTSC e elegibilidade por dispositivo são distintos. | M0003/M0004/M0017/M0018 |
 | Rust MSVC | Rust Reference | stable docs | 2026-12-14 | Windows 10+ no target; isso não prova compatibilidade da aplicação | M0004 |
 | GPUI | Upstream repository | main snapshot | 2026-12-14 | Pré-1.0; fixar tag/commit e validar APIs | M0003/M0004/M0005 |
 | UI Automation | Microsoft Learn | current docs | 2026-12-14 | Validar padrões e disponibilidade no alvo real | M0013 |

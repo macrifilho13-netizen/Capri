@@ -17,7 +17,7 @@
 ## M0007
 
 - Run #222 em SHA anterior `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: SUCCESS 3/3; AC-01/04/05/06 PASS, AC-02/03 NOT_VERIFIED.
-- Runs #239 e #240 em `e08473d`: CANCELLED; #241/#242 em `36e1e366` foram interrompidos por rustfmt. HEAD avançou para `f0c31c1`, adicionando teste de substituição/remoção; #243/#244 estavam IN_PROGRESS na última consulta.
+- Runs #239 e #240 em `e08473d`: CANCELLED; #241/#242 em `36e1e366` foram interrompidos por rustfmt. HEAD avançou para `f0c31c1`, adicionando teste de substituição/remoção; #243 falhou por Clippy `new_without_default` em `provider_configuration_file.rs:47` (construtor público sem `Default`, exit code 101); #244 permanecia IN_PROGRESS na última consulta.
 - Revisão estática encontrou possível falha na rejeição de Windows reparse points e corrida TOCTOU em `provider_configuration_file.rs`; comentário #6585542684 na PR #15.
 - M0007 permanece IN_PROGRESS. PR Draft; não mesclar.
 

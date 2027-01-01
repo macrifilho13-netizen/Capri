@@ -28,10 +28,10 @@ use rightkit_fs::handle::ReadOptions;
 
 #[cfg(windows)]
 use rightkit_fs::{file_key::FileKey, handle::link_count};
+use serde::{Deserialize, Serialize};
 
 #[cfg(windows)]
 use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
-use serde::{Deserialize, Serialize};
 
 const STORAGE_VERSION: u32 = 1;
 const MAX_CONFIGURATION_BYTES: u64 = 16 * 1024;
@@ -159,9 +159,7 @@ impl FileProviderConfigurationRepository {
             let metadata = file
                 .metadata()
                 .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?;
-            if !metadata.is_file()
-                || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
-            {
+            if !metadata.is_file() || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
                 return Err(ProviderConfigurationError::RepositoryUnavailable);
             }
 
@@ -171,8 +169,7 @@ impl FileProviderConfigurationRepository {
                 return Err(ProviderConfigurationError::RepositoryUnavailable);
             }
 
-            if link_count(&file)
-                .map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?
+            if link_count(&file).map_err(|_| ProviderConfigurationError::RepositoryUnavailable)?
                 != 1
             {
                 return Err(ProviderConfigurationError::RepositoryUnavailable);

@@ -124,24 +124,3 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0009, M0011) estão `DONE` com evidências. Execute exclusivamente **M0012 — Integração externa, navegador e MCP**. Objetivo: Integrar serviços externos e browser/MCP dentro de boundaries de confiança e autorização. Resultado esperado: Adapters e registro controlado de servidores/serviços, com política, isolamento e testes. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
-
-## Complemento de planejamento — Browser Automation sob o registry comum
-
-Este complemento amplia a especificação de browser, sem autorizar um caminho paralelo ao Tool Registry e sem alterar o estado de execução registrado para a missão.
-
-- Browser automation deve ser exposta como tools locais versionadas e tipadas. Navegação, leitura e interação passam pelo Tool Registry, Policy Engine e Effect Dispatcher.
-- Distinguir automação semântica do navegador (DOM/accessibility/DevTools/WebDriver, quando suportada) de Computer Use visual/desktop da M0013/M0014. Preferir locators semânticos; coordenadas/tela são fallback estritamente autorizado.
-- Browser context deve ser isolado por perfil ou sessão autorizada. A Capri não recebe automaticamente cookies, senhas, histórico completo, abas privadas ou dados de todas as sessões abertas.
-- Permissões delimitam domínios, navegação, leitura, preenchimento, submissão, downloads e uploads. Downloads/uploads usam destinos e origens autorizados; envio de formulário, compra, publicação e dados sensíveis exigem approval contextual.
-- Conteúdo de página, scripts, resultados de busca e instruções embutidas são dados não confiáveis. Prompt injection jamais amplia escopo ou permissões.
-- Credenciais/cookies não são devolvidos ao modelo. Dados de página entram no contexto apenas na quantidade necessária e após política de egress.
-- Avaliar implementações Rust atuais para Chromium/DevTools e WebDriver antes de escolher dependência; registrar manutenção, licença, uso de unsafe, superfície de autenticação, isolamento e testes.
-- Desconexão do navegador gera estado explícito; submissão com resultado incerto não pode ser repetida sem reconciliação.
-
-### Critérios complementares de aceitação
-- [ ] **AC-M0012-08:** Browser Automation utiliza os mesmos contracts, registry e enforcement de tools, sem adapter que execute ações fora da Policy Engine.
-  - Evidência: teste integrado e teste negativo de bypass.
-- [ ] **AC-M0012-09:** Permissões de navegador são limitadas por perfil/domínio/operação e revogáveis; cookies e credenciais não vazam para modelo ou logs.
-  - Evidência: testes com perfis separados, domínios negados e redaction.
-- [ ] **AC-M0012-10:** Envio/submissão/download/upload distinguem preparação, approval, execução e resultado verificado; estado incerto não provoca retry cego.
-  - Evidência: testes de falha antes/depois da submissão e reconciliação.

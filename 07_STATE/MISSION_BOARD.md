@@ -47,3 +47,13 @@ Inventariar o checkout mais recente e reconciliar missões M0007–M0012 antes d
 ## Última reconciliação de CI — 2027-01-01, 19:30 BRT
 
 HEAD documental da PR #15: `eaf3fb7`; código permanece `6544d3e`. #245 (push) segue IN_PROGRESS no job Windows x64. #248 tentativa 1 foi CANCELLED; tentativa 2 parcial iniciou somente Ollama live, enquanto Windows x64 e GUI continuam CANCELLED. Não há validação completa do HEAD.
+
+
+## Atualização de CI M0007 — 2027-01-01, 19:33 BRT
+
+- PR #15 permanece aberta/Draft. HEAD documental atual: `07c4f9b2b1d21c4f11308bd542e07c7932569726`. Os commits recentes atualizam somente Markdown/evidências; o código de produção permanece no SHA `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+- Run #245 (push, SHA 6544d3e) segue com status API `IN_PROGRESS` no job Windows x64, sem atualização desde 19:22:40 e sem arquivo de log disponível. Não classificar como PASS nem FAIL.
+- Run #248 (PR, SHA 856f3bb) terminou `CANCELLED` nas tentativas 1 e 2. Na tentativa 2, os jobs Windows x64, Ollama live e Windows 11 GUI foram todos CANCELLED.
+- O relatório M0007 e AC-02/AC-03 foram atualizados na branch da missão para apontar M0007-R5 e o estado cancelado do CI. AC-02/03 permanecem `NOT_VERIFIED`; M0007 `IN_PROGRESS`.
+- M0007-R5 continua OPEN: persistência por caminho não demonstrou proteção contra reparse points/junctions, hard links e TOCTOU. Cap-std é candidato de estudo, não foi adicionado nem validado.
+- Sem checkout local, `cargo fmt`, `cargo clippy`, `cargo test`, `cargo build` e PowerShell não foram executados nesta sessão.

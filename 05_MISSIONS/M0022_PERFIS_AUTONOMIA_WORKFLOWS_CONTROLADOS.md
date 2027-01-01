@@ -25,7 +25,7 @@ A classificação efetiva pertence à Policy Engine, nunca ao modelo. Texto da c
 
 Cada grant inclui task ID e actor; recursos delimitados (raízes/pastas/arquivos/aplicações/domínios); operações/capabilities; classes de risco máximas; duração/expiração/revogação; budgets de tempo, iterações, tokens, bytes, chamadas e concorrência; condições de parada e pós-condições; data scopes permitidos por provider e condição de egress.
 
-Permissões do agente filho são subconjuntos do grant pai. Nenhuma delegação amplia escopo, budgets ou risco. Revogação bloqueia novas chamadas e cancela operações compatíveis ainda não concluídas.
+Permissões do agente filho são subconjuntos do grant pai. Nenhuma delegação amplia escopo, budgets ou risco. Revogação bloqueia novas chamadas e cancela operações compatíveis ainda não concluídas. Se uma tarefa usar Kaggle, o grant deve identificar separadamente a submissão do notebook, cada input enviado, o destino/visibilidade, a quota/recursos e a recuperação de outputs; dependência técnica de Kaggle só pode ser usada após M0023 concluída.
 
 ## 5. Matriz de confirmação
 
@@ -35,11 +35,13 @@ Permissões do agente filho são subconjuntos do grant pai. Nenhuma delegação 
 - DESTRUCTIVE: exige preview, approval explícito e plano de recuperação/backup quando aplicável.
 - UNKNOWN: deny.
 - Ações privilegiadas, credenciais, autenticação, envio de dados fora do destino permitido, instalação/desinstalação, publicação, compras e operações financeiras permanecem bloqueadas ou exigem autorização específica independente. Modo autônomo não as libera.
+- Submeter notebooks/jobs ao Kaggle, enviar inputs a terceiros ou baixar artefatos externos não é LOW_RISK automático por padrão; exige grant e approval contextual específicos, mesmo quando a tarefa pai esteja no perfil AUTÔNOMO CONTROLADO.
 
 ## 6. Controles obrigatórios do Runtime
 
 - Policy Engine continua autoridade. Cada chamada revalida grant, versão da policy, target, digest de argumentos, orçamento, prazo e estado da tarefa.
 - Effect Dispatcher permanece única entrada para efeitos externos. Não criar execução paralela para autonomia.
+- Uma integração Kaggle, se aprovada e implementada em M0023, deve usar o mesmo Policy Engine/Effect Dispatcher. O modelo não pode submeter job, escolher visibilidade ou aumentar a lista de arquivos enviados por conta própria.
 - Kill switch global e por tarefa, pause/resume e revogação funcionam independentemente do provider.
 - Approval é single-use e vinculada ao intent exato; não há aprovação genérica para conversa, agente, ferramenta ou sessão.
 - Falha de policy, audit ou persistência crítica resulta em deny/pause, não permissões permissivas.
@@ -67,6 +69,7 @@ Permissões do agente filho são subconjuntos do grant pai. Nenhuma delegação 
 - [ ] **AC-M0022-08:** Audit persiste quem autorizou o quê, para qual recurso, perfil, duração e resultado, sem conteúdo sensível desnecessário.
 - [ ] **AC-M0022-09:** Providers locais/remotos estão sujeitos à mesma policy e não podem solicitar/conceder privilégios.
 - [ ] **AC-M0022-10:** Nenhum modo habilita shell arbitrário, scripts, código do modelo, autoelevação ou bypass de segurança.
+- [ ] **AC-M0022-11:** Uso do Kaggle, quando previsto em um workflow, depende de M0023 concluída, egress/grant próprios e approval contextual por job/inputs; não é liberado automaticamente pelo perfil de autonomia.
 
 ## 9. Riscos
 

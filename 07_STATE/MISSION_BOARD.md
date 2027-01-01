@@ -29,7 +29,8 @@
 | M0011 | RECONCILIATION_REQUIRED | Preservar seu histórico; localizar evidência de fechamento se concluída. |
 | M0012 | RECONCILIATION_REQUIRED | O usuário informou avanço até esta missão; localizar evidências sem reabrir ou reescrever seu documento. |
 | M0013–M0019 | RECONCILIATION_REQUIRED | Estado depende da sincronização real de M0007–M0012; não selecionar por snapshots antigos. |
-| M0020–M0022 | PROPOSED — P07 | Expansões pós-1.0. M0022 exige Change Request de autonomia aprovada. |
+| M0020–M0022 | PROPOSED — P07 | Inferência remota, ferramentas locais e autonomia; pós-1.0. M0022 exige CR de autonomia. |
+| **M0023** | **PROPOSED — P07** | **Kaggle Notebooks como executor remoto de jobs; depende de M0011/M0017/M0019/M0021 e CR de egress.** |
 
 > RECONCILIATION_REQUIRED é um marcador de consistência documental, não um novo estado formal de missão. Não substitui READY, IN_PROGRESS, DONE, BLOCKED ou DEFERRED.
 

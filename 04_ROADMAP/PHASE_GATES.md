@@ -39,3 +39,12 @@ Instalação, upgrade, rollback quando suportado, desinstalação, assinatura/ha
 ## G9 — 1.0
 
 Checklist fechado, release notes, known issues, matriz real de suporte e aprovação humana para publicar.
+
+## G10 — Expansão operacional P07
+
+- Providers locais e remotos utilizam o mesmo Tool Registry, Policy Engine e Effect Dispatcher; modelos remotos não possuem conexão direta ao computador.
+- Egress, termos, finalidade de uso, regiões, quotas e preços dos providers são verificados na data da implementação; dados pessoais/sensíveis não são enviados a tiers que não os permitem.
+- Tarefas sobrevivem a restart e troca de provider, com checkpoints locais e reconciliação de resultados UNKNOWN antes de retry.
+- Acesso a arquivos/sistema exige grants por recurso e operação, respeita ACL Windows e resiste a traversal, reparse points e TOCTOU.
+- A autonomia controlada só é liberada com Change Request aprovada; LOW_RISK fica dentro de grants/budgets, SENSITIVE/DESTRUCTIVE exigem approval, kill switch e audit passam em testes.
+- Nenhuma execução arbitrária de shell/scripts/código do modelo, bypass de quota, UAC ou controles de segurança.

@@ -40,6 +40,7 @@ A main remota está desatualizada em relação aos artefatos de M0007 e à revis
 - R-012: snapshots remotos antigos não refletem necessariamente o progresso local informado até M0012.
 - O status de build, testes e runtime da Capri após a branch M0007 não foi revalidado nesta auditoria documental.
 - Segredos, credenciais, dados pessoais e arquivos privados não devem ser adicionados ao repositório enquanto estiver público.
+- Foram feitas buscas pontuais por padrões comuns de tokens/chaves no branch main; não surgiram correspondências evidentes nessas consultas. **Não foi executado secret scanning completo do histórico Git**; essa verificação e a rotação/revogação de qualquer credencial eventualmente exposta permanecem pendentes.
 
 ## Próximo passo obrigatório
 

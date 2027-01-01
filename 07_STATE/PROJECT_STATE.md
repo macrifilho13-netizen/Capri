@@ -1,48 +1,43 @@
 # Estado persistente do projeto Capri
 
-**Atualizado:** 2027-01-01 (revisão da CI #222)  
-**Fase:** P02 — configuração e ciclo de vida dos provedores.  
-**Commit de integração do código M0006:** f1e99da59acdb3cb46e9afe0501bc54f61968aa8.  
-**M0005:** DONE — 6/6 PASS, PR #9 integrada.  
-**M0006:** DONE — 6/6 critérios PASS, PR #11 integrada.  
-**M0007:** IN_PROGRESS — 4/6 AC PASS (01, 04, 05, 06); 2 NOT_VERIFIED (02, 03), após CI #222.
+**Atualizado:** 2027-01-01 — CI #252 (PR #15).
+**Fase:** P02 — configuração e ciclo de vida dos provedores.
+**Commit de integração do código M0006:** f1e99da59acdb3cb46e9afe0501bc54f61968aa8.
+**M0005:** DONE — 6/6 PASS, PR #9 integrada.
+**M0006:** DONE — 6/6 critérios PASS, PR #11 integrada.
+**M0007:** IN_PROGRESS — 4/6 AC PASS (01, 04, 05, 06); 2 NOT_VERIFIED (02, 03). CI #252 SUCCESS em 3/3 jobs no HEAD 07c4f9b2b1d21c4f11308bd542e07c7932569726.
 
 ## Estado técnico
 
 | Área | Estado/evidência |
 |---|---|
-| Shell | Oito áreas em quatro grupos; testes de catálogo e smoke visual aprovados |
-| Arquitetura | Fronteiras verificadas; GPUI somente em Desktop; unsafe_code proibido nas raízes de crate |
-| M0007 provider gateway | CI #222 validou Ollama live, troca/inferência, contratos, Credential Manager same-SID logon e GUI smoke; 4/6 AC PASS; configuração persistente/UI pendentes |
-| Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; run #222 validou catálogo, /api/show, troca para qwen3.5:0.8b e inferência real |
-| Troca posterior de modelo | Run #222 confirmou troca real, snapshots imutáveis e inferência; UI ainda não conectada |
-| SecretStore | Run #222 confirmou redaction e persistência Local entre processos com novos tokens do mesmo SID; outros usuários e reboot completo não testados |
-| Configuração persistente | Ainda não implementada; permanece gap de AC-M0007-02 e entregável da missão |
-| Windows 10 22H2 | Não executado para M0007 |
-| Windows 11 x64 nativo | Não comprovado para M0007 |
+| Shell | Oito áreas em quatro grupos; smoke visual GPUI e ciclo de vida da janela passaram no run #252 em Windows 11 Enterprise ARM64 com alvo x64. |
+| Arquitetura | Fronteiras verificadas pela CI #252; GPUI somente em Desktop; unsafe_code proibido nas crates Capri. |
+| M0007 provider gateway | Ollama live, seleção/troca e inferência real validadas no run #252; 4/6 AC PASS. |
+| Par provider/model inicial | Ollama local + Qwen3.5:2b aprovado por DEC-013; runtime fixado, catálogo, /api/show, troca para qwen3.5:0.8b e inferência /api/chat passaram. |
+| Troca posterior de modelo | Troca validada sem alterar snapshot de requisição em andamento; falhas continuam fail-closed. |
+| SecretStore | CI #252 verificou persistência Local em processos distintos com novos tokens de logon do mesmo SID, leitura e exclusão. Isolamento entre SIDs e reinício completo ainda não demonstrados. |
+| Configuração persistente | JSON versionado sob LocalAppData; validação estrita, endpoint loopback allowlisted, referência opaca e sem valor de segredo. Testes de round-trip, rejeição, substituição e remoção passaram. M0007-R5 ainda bloqueia AC-02. |
+| UI Providers | Carrega preferência, pré-seleciona modelo instalado, salva/remove preferência separadamente da ativação. Cadastro/remoção de credencial real pela UI ainda ausente. |
+| Segurança do filesystem | OPEN — acesso atual por caminho não prova rejeição de todos os reparse points/junctions nem cobre hard links e TOCTOU. Bloqueia AC-02/AC-03. |
+| Windows 10 22H2 | Não executado para M0007. |
+| Windows 11 x64 nativo | Não comprovado; run #252 usou host ARM64 com alvo x64. |
 
 ## Estado Git observado
 
-- main no início da M0007: 0b805d71ac73e3bd6a1b22853a8bda08132be8f1.
+- Main observada no kickoff de M0007: 0b805d71ac73e3bd6a1b22853a8bda08132be8f1; não alterada nesta continuação.
 - Branch: mission/M0007-provider-lifecycle.
-- Working tree local do usuário: NOT_VERIFIED; não foi acessada nesta sessão.
-- PR #12 é uma PR antiga de correção M0006, direcionada à branch M0006; não é base nem parte da M0007 e não foi alterada.
+- HEAD validado pela CI #252: 07c4f9b2b1d21c4f11308bd542e07c7932569726.
+- PR #15: aberta, Draft, sem merge.
+- Working tree local do usuário: NOT_VERIFIED; esta sessão utilizou a integração GitHub, não um checkout local.
+- PR #12, antiga correção M0006, permanece intocada.
 
 ## Próxima execução M0007
 
-- CI #222 concluída com sucesso em 3/3 jobs; não repetir integração live sem mudança de código.
-- Pendência de validação: recuperar/revisar o ZIP de evidência Ollama (API não listou o artefato embora o log registre upload).
-- Implementar configuração tipada/persistente e conectar o serviço às ações de Providers na UI, sem aceitar endpoint remoto/custom não aprovado.
-- Expandir a validação de credenciais para isolamento entre usuários e cenários de reinício/logoff/login do ADR-CAPRI-013.
-- Manter endpoints não aprovados deny-by-default, segredos fora de config/log/export e capabilities não presumidas.
-- Não promover critérios para PASS sem código, teste, artefato e evidência revisados no HEAD final.
+1. Corrigir M0007-R5: ancorar I/O em handles de diretório/arquivo; validar o objeto efetivamente aberto, atributos de reparse point, identidade e contagem de links; impedir corrida de troca/remoção do destino.
+2. Adicionar testes Windows específicos para junctions e demais reparse points, hard links, troca concorrente, leitura, substituição e remoção. Não presumir que uma crate de capability filesystem cubra esses casos sem prova.
+3. Executar CI completa em novo HEAD e revisar logs/artefatos.
+4. Completar inspeção end-to-end de configuração, logs e export e implementar o ciclo de credenciais na UI sem expor conteúdo secreto.
+5. Completar a matriz pendente do ADR-CAPRI-013 (outro SID, reinício e cenários de perfil/falha) e documentar limites de suporte de OS/hardware.
 
-
-## Atualização de estado — 2027-01-01
-
-- PR #15 / M0007 HEAD `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: GitHub Actions run #222, evento pull_request, SUCCESS, 3/3 jobs.
-- Evidência detalhada: `07_STATE/EVIDENCE/M0007/CI-RUN-222-2026-12-17.md`.
-- AC-M0007-01, 04, 05 e 06: PASS; AC-M0007-02 e 03: NOT_VERIFIED. Nenhum critério FAIL.
-- M0007 continua IN_PROGRESS; a CI não substitui configuração tipada/persistente, integração da UI ou inspeção end-to-end de segredos.
-- Credential Manager foi exercitado com valor dummy entre processos com novos tokens de logon do mesmo SID. Não há prova de isolamento entre usuários diferentes ou reboot completo.
-- Nenhum teste foi executado localmente nesta revisão; resultados somente do runner GitHub Actions. Nenhuma missão futura foi iniciada.
+**Gate:** AC-02/03 permanecem NOT_VERIFIED até prova dos itens que os bloqueiam. M0008 permanece BLOCKED até M0007 chegar a DONE. Não reabrir M0001–M0006.

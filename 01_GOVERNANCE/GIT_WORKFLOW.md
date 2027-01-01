@@ -2,7 +2,7 @@
 
 ## Repositório
 
-O repositório do produto é privado no GitHub. A integração direta do GitHub é o método escolhido para o fluxo de trabalho quando estiver conectada e autorizada. A URL, organização, nome e identidade de acesso precisam ser confirmados na sessão. Nunca inferir endereço a partir do nome Capri. A decisão de integração direta não prova que a conexão está disponível nesta sessão.
+A decisão DEC-004 determina que o repositório do produto seja privado. **Divergência observada em 2027-01-01:** a API do GitHub retornou `private: false` para `macrifilho13-netizen/Capri`; portanto, a configuração remota observada é pública, apesar da decisão aprovada. Até que o responsável corrija essa divergência por ação autorizada, trate todo o conteúdo versionado como público. Não commit arquivos pessoais, credenciais, tokens, dados confidenciais, dumps, conversas privadas ou segredos. Não altere a visibilidade, permissões ou branch protection sem autorização humana específica. A integração direta do GitHub é o método escolhido quando estiver conectada e autorizada; confirme identidade, repositório e permissões em cada sessão. Nunca infira endereço a partir do nome Capri.
 
 ## Branches
 

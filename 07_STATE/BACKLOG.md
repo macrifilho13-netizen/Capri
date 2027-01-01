@@ -9,6 +9,7 @@ Este arquivo recebe melhorias descobertas fora da missão ativa. Não é autoriz
 | B-003 | Escolher catálogo inicial de tools nativas e side effects | M0002 / PD-M0002-03 | Alto | permissões/risco; M0009 | Must decision | OPEN — catálogo pendente |
 | B-004 | Decidir execução de scripts em Skills | M0002 / PD-M0002-04 | Alto | sandbox/supply chain; M0010 | Must decision | OPEN — proposta restritiva aguardando aprovação |
 | B-005 | Confirmar subset browser/MCP, Computer Use, voz/avatar, instalação/update, Windows, ARM64, export/import e telemetria | M0002 / PD-M0002-05..13 | Alto | segurança/custo/privacidade/suporte e impacto na DAG | Must decisions por tema | OPEN — ver OPEN_PRODUCT_DECISIONS.md |
+| **B-006** | **Integrar Kaggle Notebooks como backend de execução por jobs** | **P07 / PD-P07-01 / M0023** | **Alto** | **egress, quota variável, autenticação, privacidade, outputs não confiáveis; M0011/M0017/M0019/M0021 + CR** | **P07 pós-1.0** | **PROPOSED — detalhado em M0023; não iniciar antes dos gates** |
 
 ## Regras
 

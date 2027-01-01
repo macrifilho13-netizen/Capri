@@ -120,3 +120,20 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0006, M0011, M0013) estão `DONE` com evidências. Execute exclusivamente **M0015 — Painel integrado de desenvolvimento e operação**. Objetivo: Criar painel interno da Capri para observar, diagnosticar e controlar operações do próprio runtime. Resultado esperado: Painel com estado de serviços/tarefas, logs sanitizados, configuração e controles autorizados. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
+
+## Complemento de planejamento — painel de autonomia, permissões e continuidade
+
+- O painel apresenta, por execução, provider/model atual, local/remoto, capabilities confirmadas, latência/limites conhecidos e conectividade; não infere capacidade pelo nome do modelo.
+- Exibir tarefas persistentes e subtarefas com checkpoint, etapa atual, orçamento consumido, prazo, provider selecionado, ferramentas acionadas e resultado confirmado/incerto.
+- Exibir grants ativos por recurso (pasta/arquivo/aplicação) e operação (read/list/search/create/update/move/rename/delete/launch/interact), origem, escopo, duração/expiração e revogação.
+- Permitir pausar/cancelar tarefas, revogar grants e acionar kill switch por casos de uso da Application Core. A UI não altera diretamente Policy Engine nem Effect Dispatcher.
+- Apresentar fila de approvals com alvo/efeito exatos e receipts/pós-condições. UNKNOWN e RECOVERY_REQUIRED devem ser distintos de sucesso.
+- Export diagnóstico deve ser sanitizado e ter preview; screenshots, conteúdo de arquivos, contexto remoto e secrets ficam fora por padrão.
+
+### Critérios complementares de aceitação
+- [ ] **AC-M0015-07:** Painel diferencia execução local/remota e mostra capabilities descobertas e limites conhecidos sem fabricar métricas.
+  - Evidência: teste com providers de capacidades distintas.
+- [ ] **AC-M0015-08:** Tarefas recuperadas, resultados incertos, approvals pendentes e receipts refletem estado persistido real.
+  - Evidência: restart e reconciliação de tarefa de teste.
+- [ ] **AC-M0015-09:** Grants são apresentados por recurso/operação/expiração e revogação bloqueia novas execuções no backend.
+  - Evidência: teste de revogação e consistência UI/runtime.

@@ -1,34 +1,117 @@
 # Quadro de missões — Capri
 
-**Atualizado:** 2026-12-17  
-**Commit de integração do código M0006:** `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`  
-**M0006:** DONE — merge commit `f1e99da`; PR #11 integrada.  
-**PR #10:** fechada sem merge; SUPERSEDED.  
-**Próxima missão:** M0007 — READY.
+**Atualizado:** 2027-01-01 (America/Sao_Paulo)
+**Estado do quadro:** RECONCILIATION_REQUIRED quanto ao workspace mais recente do usuário.
 
-| ID | Fase | Estado | Progresso | Dependência | Observação |
-|---|---|---|---:|---|---|
-| M0001 | P00 | DONE | 100% (6/6) | — | Diagnóstico |
-| M0002 | P00 | DONE | 100% (7/7) | M0001 | Baseline |
-| M0003 | P00 | DONE | 100% (7/7 documental) | M0002 | Arquitetura/ADRs |
-| M0004 | P01 | DONE | 100% (6/6) | M0003 | PR #8 |
-| M0005 | P01 | DONE | 100% (6/6 PASS) | M0004 | PR #9 |
-| **M0006** | P02 | **DONE** | **100% (6/6 AC PASS)** | M0005 | PR #11 merged; CI #169 pré-merge e #170 pós-merge SUCCESS |
-| **M0007** | P02 | **READY** | **0%** | M0005, M0003 | Próxima missão; ainda não iniciada |
-| M0008 | P02 | BLOCKED | 0% | M0006, M0007 | Aguarda M0007 |
-| M0009–M0019 | P03–P06 | BLOCKED | 0% | Conforme missão | Não iniciar |
+## Estado remoto verificável
 
-## Fechamento M0006
+- `main`: `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` (snapshot de 2026-12-17).
+- M0007 branch: `mission/M0007-provider-lifecycle` em `eaf3fb73d345f1750a8847555c0e816acf296237` (código Rust inalterado desde `6544d3e`).
+- PR #15 (M0007): aberta, Draft, sem merge; M0007 IN_PROGRESS.
+- PR #16 (auditoria documental): aberta, Draft, sem merge; não integrada em main.
+- Worktree local: NOT_VERIFIED. O usuário informou avanço até M0012; não se descarta esse avanço nem se reabrem missões concluídas.
 
-- PR #11: https://github.com/macrifilho13-netizen/Capri/pull/11 — merged.
-- Commit de integração da implementação M0006: `f1e99da59acdb3cb46e9afe0501bc54f61968aa8`.
-- PR #13 (documentação de fechamento): merged; registrou este quadro, as seis evidências e a liberação da M0007.
-- PR #10: https://github.com/macrifilho13-netizen/Capri/pull/10 — closed sem merge, identificada como SUPERSEDED.
-- Run #169: https://github.com/macrifilho13-netizen/Capri/actions/runs/50055526644 — pull_request SUCCESS, ambos os jobs; inclui smoke gráfico e seis arquivos de artefato inspecionados.
-- Run #170: https://github.com/macrifilho13-netizen/Capri/actions/runs/50061108977 — push SUCCESS no merge commit; Windows x64 MSVC job aprovado. Job de desktop gráfico SKIPPED por condição de evento; smoke gráfico permanece comprovado pelo #169 no mesmo tree de código.
-- ACs: 6/6 PASS. Relatório completo em `07_STATE/EVIDENCE/M0006/CLOSEOUT.md`.
-- Limites de plataforma, DPI e método continuam registrados no risco; não foram convertidos em cobertura não testada.
+## Estado das missões
 
-## Seleção M0007
+| ID | Estado | Evidência/observação |
+|---|---|---|
+| M0001 | DONE | Evidências e encerramento persistidos; preservar. |
+| M0002 | DONE | Baseline CAPRI-1.0-RB-0.1 aprovada; preservar. |
+| M0003 | DONE | Arquitetura/ADRs documentais concluídos; preservar. |
+| M0004 | DONE | PR #8 integrada; preservar. |
+| M0005 | DONE | PR #9 integrada; 6/6 PASS no fechamento; preservar. |
+| M0006 | DONE | PR #11 integrada; 6/6 AC PASS; limitações registradas; preservar. |
+| M0007 | IN_PROGRESS (branch/PR remota) | PR #15 Draft; HEAD eaf3fb7 (código 6544d3e); commits recentes atualizaram documentação/evidências AC-02/03, sem alterar código Rust. Run #222 passou no SHA anterior (4/6 AC PASS), runs #239/#240 em e08473d foram CANCELLED e #241/#242 em 36e1e366 foram interrompidos por rustfmt; run #243 no HEAD anterior falhou por Clippy `new_without_default`; run #244 terminou CANCELLED; run #245 no SHA `6544d3e` permanecia IN_PROGRESS no job Windows x64 (outros jobs skipped no push); #246/#247 foram CANCELLED; #248 no HEAD `856f3bb` estava IN_PROGRESS nos três jobs PR (Windows x64, Ollama, GUI). AC-02/03 NOT_VERIFIED; revisão encontrou gap de reparse point/TOCTOU. |
+| M0008 | RECONCILIATION_REQUIRED | Não reabrir; verificar evidência na worktree recente. |
+| M0009 | RECONCILIATION_REQUIRED | Não reabrir nem editar conteúdo histórico; localizar fechamento/evidência. |
+| M0010 | RECONCILIATION_REQUIRED | Preservar histórico; reconciliar com workspace. |
+| M0011 | RECONCILIATION_REQUIRED | Não reabrir; localizar evidência de fechamento. |
+| M0012 | RECONCILIATION_REQUIRED | Usuário informou avanço até esta missão; não reabrir nem editar seu documento. |
+| M0013–M0019 | RECONCILIATION_REQUIRED | Não selecionar antes de conferir a saída de M0012 e a DAG no workspace real. |
+| M0020–M0022 | PROPOSED — P07 | Extensões pós-1.0; M0022 exige CR de autonomia. |
+| M0023 | PROPOSED — P07 | Kaggle Notebooks como executor de jobs; depende dos gates M0011/M0017/M0019/M0021 e CR de egress. |
 
-M0005 e M0003 estão DONE e são as dependências definidas para M0007. Pela regra de executar uma missão por vez e selecionar a menor ordem/ID READY, M0007 fica como próxima missão única. Nenhum trabalho de implementação M0007 começou neste commit documental.
+## Regras de continuidade
+
+1. Não reexecutar M0001–M0006.
+2. Não reabrir M0008–M0012 por ausência de refs na fotografia remota.
+3. M0007 continua IN_PROGRESS na PR #15; a sessão não deve tratá-la como conclusão.
+4. A missão ativa no workspace real continua NOT_VERIFIED até a inspeção local.
+5. PR #15 e PR #16 permanecem Draft; nenhum merge executado.
+6. A próxima ação é recuperar o workspace e as evidências de M0012, sem mutações destrutivas ou mudanças de branch.
+
+## Próxima ação
+
+Inventariar o checkout mais recente e reconciliar missões M0007–M0012 antes de selecionar qualquer missão subsequente.
+
+## Última reconciliação de CI — 2027-01-01, 19:30 BRT
+
+HEAD documental da PR #15: `eaf3fb7`; código permanece `6544d3e`. #245 (push) segue IN_PROGRESS no job Windows x64. #248 tentativa 1 foi CANCELLED; tentativa 2 parcial iniciou somente Ollama live, enquanto Windows x64 e GUI continuam CANCELLED. Não há validação completa do HEAD.
+
+
+## Atualização de CI M0007 — 2027-01-01, 19:33 BRT
+
+- PR #15 permanece aberta/Draft. HEAD documental atual: `07c4f9b2b1d21c4f11308bd542e07c7932569726`. Os commits recentes atualizam somente Markdown/evidências; o código de produção permanece no SHA `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+- Run #245 (push, SHA 6544d3e) segue com status API `IN_PROGRESS` no job Windows x64, sem atualização desde 19:22:40 e sem arquivo de log disponível. Não classificar como PASS nem FAIL.
+- Run #248 (PR, SHA 856f3bb) terminou `CANCELLED` nas tentativas 1 e 2. Na tentativa 2, os jobs Windows x64, Ollama live e Windows 11 GUI foram todos CANCELLED.
+- O relatório M0007 e AC-02/AC-03 foram atualizados na branch da missão para apontar M0007-R5 e o estado cancelado do CI. AC-02/03 permanecem `NOT_VERIFIED`; M0007 `IN_PROGRESS`.
+- M0007-R5 continua OPEN: persistência por caminho não demonstrou proteção contra reparse points/junctions, hard links e TOCTOU. Cap-std é candidato de estudo, não foi adicionado nem validado.
+- Sem checkout local, `cargo fmt`, `cargo clippy`, `cargo test`, `cargo build` e PowerShell não foram executados nesta sessão.
+
+## Atualização de execução — CI #254 (2027-01-01, 16:56 BRT)
+
+- PR #15 / M0007 permanece aberta e Draft; branch `mission/M0007-provider-lifecycle`, HEAD de CI `86d3a461219178de348f48ec088d61b76a4e9ab6`.
+- GitHub Actions run #254 (`53190971443`), evento `pull_request`, foi observado como `in_progress`; a API retornou 3 jobs também `in_progress`: Windows x64 MSVC/Rust 1.100.1, Ollama live/Qwen3.5 e Windows 11 Enterprise GUI smoke. Passos de setup/checkout/toolchain (e runtime Ollama) terminaram com sucesso, mas as etapas de validação/build/teste ainda estavam em execução. Nenhum resultado final foi observado nesta sessão.
+- PR #16 (auditoria documental) permanece aberta/Draft; nenhum merge foi executado.
+- M0007 continua IN_PROGRESS: 4/6 AC PASS registrados no run #252/HEAD `07c4f9b`; AC-02 e AC-03 permanecem NOT_VERIFIED devido a M0007-R5 e gaps de inspeção end-to-end/UI de credenciais.
+- M0007-R5 permanece OPEN: reparse points/junctions, hard links e TOCTOU no armazenamento de preferência. Não houve alteração de Rust nesta sessão.
+- A worktree do usuário não está acessível nesta sessão. Nenhum comando local `cargo fmt`, `cargo clippy`, `cargo test`, `cargo build` ou PowerShell foi executado.
+- A execução atual usou apenas leitura da API GitHub; não houve edição de código, push, merge, mudança de visibilidade, alteração de permissões ou execução Kaggle.
+- Próximo passo: consultar novamente o resultado final de #254 e recuperar o checkout/workspace que contém o avanço reportado até M0012; reconciliar sem reabrir M0001–M0006 nem alterar M0008–M0012 sem evidência.
+
+
+## Retomada técnica — 2027-01-01, 17:05 BRT
+
+- Repositório e owner confirmados: `macrifilho13-netizen/Capri`; nenhum acesso ao checkout local/worktree do usuário nesta sessão.
+- PR #15 permanece aberta/Draft, sem merge. Branch `mission/M0007-provider-lifecycle` avançou para `fd997687c3166de7d865526249cf7d1e8e47cc07`. Os dois commits desde `88cc43f79cac970b6e51b71963788f87313c17eb` alteraram somente Markdown: adicionaram `07_STATE/EVIDENCE/M0007/M0007-R5-TECHNICAL-ASSESSMENT-2027-01-01.md` e link no relatório M0007. Nenhum código Rust foi alterado.
+- CI #255, tentativa 1, no SHA `88cc43f79cac970b6e51b71963788f87313c17eb`: job Ollama live terminou SUCCESS. Os logs confirmam `/api/tags` com dois modelos, `/api/show` para Qwen3.5:2b, troca para Qwen3.5:0.8b preservando snapshot em voo e inferência real `/api/chat`. Artefato `capri-ollama-live-53191412108`, ID `18422896636`, SHA-256 `ae2e904a0c788fe17c26f24ab6bacb1a333f16c3b84522dd8ac6e3014af9891a`.
+- Na mesma tentativa 1, os jobs Windows x64 e Windows 11 GUI terminaram CANCELLED. Logs mostram `The operation was canceled` durante a compilação de dependências, sem erro de compilador/teste identificado antes do cancelamento. O job GUI não chegou à captura; nenhum artefato gráfico foi produzido.
+- Uma nova tentativa foi observada na API como `run_attempt=2`, status `in_progress`, conclusão `null`, sem jobs retornados na primeira leitura. A chamada para reexecutar manualmente recebeu 403 informando que o workflow já estava em execução; não repetir enquanto estiver ativo. Consultar novamente a tentativa 2 antes de concluir.
+- Avaliação R5 está registrada na evidência acima. `cap-std 4.0.3` pode auxiliar com diretórios abertos/operações relativas, mas não prova hard-link count; `MetadataExt::number_of_links` permanece API unstable/nightly na documentação consultada. Nenhuma dependência foi adicionada. R5 continua OPEN; AC-02 e AC-03 permanecem NOT_VERIFIED.
+- Validação desta sessão: inspeção estática do arquivo de persistência e logs GitHub Actions; **não executados** cargo fmt/clippy/test/build locais nem testes R5 de junction/reparse point, hard link ou TOCTOU. Não houve alteração em `main`, merge, mudança de visibilidade ou permissões.
+- Progresso reportado até M0012 continua NOT_VERIFIED por ausência da worktree. Preservar M0001–M0006 DONE e não reabrir nem alterar M0008–M0012. Não selecionar missão posterior até reconciliar o workspace mais recente.
+
+
+## Estado incremental da CI #255 — tentativa 2 (2027-01-01, 17:06 BRT)
+
+- Run #255 continua `in_progress`, tentativa 2, no SHA `88cc43f79cac970b6e51b71963788f87313c17eb`.
+- Job `Windows x64 MSVC / Rust 1.100.1` (job `164720210680`) está `in_progress` no passo de validação do workspace/janela; os passos de Credential Manager e finalização ainda não começaram.
+- Job `Windows 11 Enterprise desktop / native GUI smoke` (job `164720211901`) terminou `cancelled` durante o passo de build/teste. A captura de janela foi `skipped`; não há screenshot/artefato gráfico.
+- Job `Ollama live integration / Qwen3.5` (job `164720246157`) terminou `success` novamente e completou os checks live e upload do artefato.
+- A tentativa 2 não está concluída; não atribuir motivo ao cancelamento além do estado retornado e da linha de log `The operation was canceled`. Não houve evidência de falha de compilação/teste anterior ao cancelamento nos logs consultados.
+- M0007 permanece IN_PROGRESS: 4/6 PASS da CI #252; AC-02/03 NOT_VERIFIED; R5 OPEN. A CI #255 não inclui testes de junction/reparse points, hard links ou TOCTOU.
+
+
+
+## CI #255 — resultados detalhados e tentativa 3 (2027-01-01, 17:10 BRT)
+
+- Tentativa 1, job Windows 11 Enterprise ARM64 host / x64 target: `cargo fmt --check`, Clippy do workspace e `cargo test --workspace --all-targets` terminaram sem erros reportados. Quatro suites mostraram 19, 14, 3 e 17 testes aprovados; suites vazias também retornaram sucesso. O job foi CANCELLED durante a compilação seguinte; não houve screenshot nem smoke gráfico.
+- Tentativa 2, job Windows x64: format check, smoke do toolchain (1/1), build/run do smoke, verificações arquiteturais e Clippy do workspace com `-D warnings` terminaram sem erro. `cargo test --workspace --all-targets` começou e foi cancelado antes de resultados; Credential Manager não foi executado. Job GUI cancelado antes da captura. Ollama live SUCCESS.
+- Tentativa 3: rerun isolado do job Windows x64 aceito pelo GitHub. Última leitura: Windows x64 `in_progress` durante instalação do toolchain; Windows 11 GUI `cancelled` antes da captura; Ollama live `success`. Sem conclusão final da tentativa.
+- Os resultados acima pertencem ao HEAD de CI `88cc43f79cac970b6e51b71963788f87313c17eb`. Commits posteriores da branch M0007 alteram apenas documentação/evidências; nenhum código Rust mudou.
+- M0007 continua IN_PROGRESS, 4/6 AC PASS com base em evidência anterior; AC-02/03 NOT_VERIFIED e M0007-R5 OPEN. Nenhuma tentativa executou testes de junction/reparse point, hard link ou TOCTOU. Sem testes locais nesta sessão.
+- Worktree do usuário segue NOT_VERIFIED. Não reabrir M0001–M0006 nem M0008–M0012; não escolher M0013 até reconciliar o workspace que contém o progresso reportado até M0012.
+
+
+
+## Estado final da CI #255 — tentativa 3 concluída (2027-01-01, 17:11 BRT)
+
+- Workflow #255 foi concluído como CANCELLED, tentativa 3, HEAD de CI `88cc43f79cac970b6e51b71963788f87313c17eb`.
+- Windows x64 MSVC job `164721806918`: CANCELLED durante instalação do toolchain; a etapa de validação workspace foi SKIPPED, sem build/teste completo/Credential Manager nesta tentativa.
+- Windows 11 GUI job `164721808403`: CANCELLED durante build/teste; captura SKIPPED e sem screenshot.
+- Ollama live job `164721808967`: SUCCESS novamente com integração real.
+- Não serão iniciados retries repetidos desta CI nesta retomada.
+- Resultados reutilizáveis: tentativa 1 GUI concluiu `fmt`, Clippy e testes do workspace sem falhas reportadas (suites de 19, 14, 3 e 17 testes); o job foi cancelado posteriormente durante compilação e não fez smoke gráfico. Tentativa 2 x64 concluiu `fmt`, smoke de toolchain 1/1, verificações arquiteturais e Clippy completo com `-D warnings`; teste completo foi cancelado ao iniciar.
+- Nenhuma das três tentativas testou junctions/reparse points, hard links ou TOCTOU. M0007-R5 continua OPEN; AC-M0007-02/03 NOT_VERIFIED; M0007 IN_PROGRESS.
+- A branch M0007 contém somente alterações documentais desde o HEAD de CI `88cc43f`; o código Rust permanece inalterado.
+- Worktree local do usuário permanece NOT_VERIFIED; não reabrir M0001–M0006 ou M0008–M0012. A missão posterior não está selecionada antes da reconciliação das evidências de M0012.

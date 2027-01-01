@@ -2,7 +2,7 @@
 
 ## Engine escolhida
 
-SQLite é a engine local de referência da Capri 1.0, sem servidor separado. O wrapper crate Rust e a versão compilada efetiva serão selecionados e auditados em M0004. A versão embutida deve ser >= 3.51.3 devido à correção do WAL-reset bug; a release upstream observada em 2026-12-14 era 3.55.0 (2026-12-07).
+SQLite é a engine local de referência da Capri 1.0, sem servidor separado, conforme ADR-CAPRI-012. M0004 selecionou `rusqlite = 0.44.0` com a feature `bundled`, que incorpora SQLite 3.55.0 via `libsqlite3-sys 0.41.0`; o workspace de produção deve manter o lockfile e verificar a versão compilada/runtime. A versão efetiva precisa ser >= 3.51.3 devido à correção do WAL-reset bug.
 
 ## Localização e estrutura
 
@@ -24,11 +24,11 @@ Aplicar ACL privada ao perfil do usuário, canonicalizar diretórios e negar jun
 - Transações curtas; statement parametrizado; busy timeout limitado.
 - O arquivo principal e o WAL devem ser tratados como um conjunto enquanto conexões estão abertas; usar API de backup ou shutdown/checkpoint verificado para snapshot consistente.
 - Não desligar checkpoint automático sem workload e teste.
-- M0004 deve fixar versão SQLite >= 3.51.3 e validar a versão compilada/runtime efetiva.
+- M0004 selecionou a versão mínima e o wrapper; a integração no workspace de produção deve validar a versão compilada/runtime efetiva antes de considerar o requisito fechado.
 
 ## SecretStore
 
-Provider credential usa Windows Credential Manager, tipo Generic, por usuário. Application guarda apenas SecretReference. CredentialBlob tem máximo documentado de 5 × 512 bytes (2.560 bytes); oversized secret é recusado com erro específico. Nunca gravar secret no DB, config JSON, log, clipboard, crash payload, backup ou prompt. Se provider exigir segredo maior, bloquear até decisão técnica revisada; nunca fallback plaintext.
+Credenciais de provider usam Windows Credential Manager, tipo Generic, por usuário, com `CREDENTIALW.Persist = CRED_PERSIST_LOCAL_MACHINE` explicitamente em cada gravação, conforme DEC-014/ADR-CAPRI-013. A persistência é limitada ao mesmo usuário e computador, sem roaming. Application guarda apenas SecretReference. CredentialBlob tem máximo documentado de 2.560 bytes; oversized secret é recusado com erro específico. Falha de armazenamento ou impossibilidade de aplicar o escopo aprovado resulta em erro e fail-closed; nunca reduzir silenciosamente para SESSION/ENTERPRISE nem usar fallback plaintext. Testes de logoff/login, reinício, isolamento e falha continuam necessários em M0007.
 
 ## Criptografia de dados de conversa
 

@@ -9,7 +9,7 @@ Segurança, privacidade, lei e autorização explícita prevalecem. Depois, deci
 Diferenciar FEITO, TENTADO, NÃO EXECUTADO, FALHOU e BLOQUEADO. Não declarar acesso, PR, teste, compilação, instalação ou publicação sem executar e observar. Conclusões precisam de evidência atual. Sem verificação, manter NOT_VERIFIED. Não esconder falhas.
 
 ## 3. Escopo
-Uma missão por vez; respeitar DAG; não antecipar funcionalidade futura. Melhorias fora do escopo vão para backlog. M0001 é read-only.
+Uma missão por vez; respeitar DAG; não antecipar funcionalidade futura. Melhorias fora do escopo vão para backlog. M0001 é read-only e corresponde ao diagnóstico inicial histórico: não reiniciar M0001 se já houver evidência de conclusão. Não reabrir ou reescrever missão concluída apenas porque um snapshot/branch remoto está antigo ou incompleto. Se o estado local e o remoto divergirem, reconciliar antes de escolher missão; ausência de branch/PR remota não prova ausência de trabalho local.
 
 ## 4. Continuidade entre chats
 O usuário abre um chat novo após cada missão. Nunca depender do histórico anterior. Ler CURRENT_CONTEXT e handoff mais recente. Reconciliar cápsula com o repositório real. Não iniciar próxima missão no chat de encerramento. Gerar NEXT_SESSION_PROMPT autocontido com decisões, estado do repo/branch/commit, missão, dependências, critérios, arquivos, testes, falhas, riscos, permissões e primeiro passo. Missão incompleta/bloqueada deve ser retomada no novo chat. Registrar handoffs sem sobrescrever histórico e não incluir segredos. Ver 06_WORKFLOW/CHAT_HANDOFF_PROTOCOL.md.
@@ -27,7 +27,7 @@ Menor privilégio e deny-by-default. Segredos em armazenamento seguro, nunca em 
 Preservar Windows 10 22H2 como alvo de compatibilidade e Windows 11 secundário. Compatibilidade não equivale a suporte de segurança. Testar SO/edição/build reais. Fixar toolchain, dependências e revisão GPUI.
 
 ## 9. Git
-Branch por missão, PR por entrega coerente e commits rastreáveis. Usar integração GitHub quando conectada/autorizada e confirmar acesso em cada sessão. Não fazer merge, release pública, force push, apagar branch, reescrever histórico ou alterar secrets sem aprovação específica.
+Branch por missão, PR por entrega coerente e commits rastreáveis. Usar integração GitHub quando conectada/autorizada e confirmar acesso, visibilidade e permissões em cada sessão. DEC-004 determina repositório privado, mas em 2027-01-01 a API retornou `private: false`; até correção autorizada, tratar o repositório como público e nunca inserir segredos ou material privado. Não alterar visibilidade/permissões, fazer merge, release pública, force push, apagar branch, reescrever histórico ou alterar secrets sem aprovação humana específica.
 
 ## 10. Encerramento
 Atualizar estado, board, missão, evidências, decisões, riscos, backlog e prompt seguinte autocontido.

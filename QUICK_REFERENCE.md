@@ -1,12 +1,14 @@
 # Referência rápida — Capri
 
-**Playbook 2.1.0.** O usuário abre um chat novo após cada missão; o contexto deve ser transferido explicitamente.
+**Playbook 2.2.0.** O usuário abre um chat novo após cada missão; o contexto deve ser transferido explicitamente.
 
-## Estado inicial
-- Missão liberada: M0001 (inspeção read-only).
+## Recuperação do estado
+- Não há missão liberada fixa neste guia. Reconciliar CURRENT_CONTEXT, PROJECT_STATE, MISSION_BOARD, branches/PRs, evidências e worktree local antes de selecionar trabalho. M0001 é histórica e só se aplica se o diagnóstico inicial ainda não estiver comprovadamente concluído.
 - Produto: desktop Rust + GPUI.
+- DEC-013: primeiro par Ollama local + Qwen3.5:2b; permitir seleção/troca validada de modelos compatíveis; sem remoto/download automático.
+- DEC-014: `CRED_PERSIST_LOCAL_MACHINE` explícito no Credential Manager; sem fallback SESSION/ENTERPRISE/plaintext.
 - Windows: 10 22H2 como alvo de compatibilidade escolhido; Windows 11 secundário.
-- GitHub: privado; integração direta quando conectada/autorizada; branch por missão; PR; merge humano.
+- GitHub: DEC-004 determina privado, mas a API retornou `private: false` em 2027-01-01. Tratar conteúdo como público até correção autorizada; não versionar segredos.
 - IA de desenvolvimento: ChatGPT no navegador.
 - Painel próprio integrado à Capri.
 - Playbook apenas Markdown; sem runtime de gestão.

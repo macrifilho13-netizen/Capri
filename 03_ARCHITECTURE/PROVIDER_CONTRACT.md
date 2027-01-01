@@ -4,6 +4,16 @@
 
 Normalizar o ciclo de chamada sem fingir que providers oferecem capabilities iguais. O gateway recebe configuração sem segredo, uma referência de segredo e um request já aprovado pelo egress/data-scope policy.
 
+## Identidade, catálogo e troca de modelos
+
+- O Provider Gateway e o domínio não podem codificar um modelo nominal (incluindo Qwen3.5:2b) como constante de comportamento. O provider adapter recebe um identificador de modelo selecionado por configuração/perfil; os nomes e IDs específicos são dados do provider.
+- Um perfil de modelo deve identificar ao menos provider, model ID/tag exato, endpoint aprovado, estado de disponibilidade e revisão/versão quando o provider a expuser. O nome de exibição é separado do identificador técnico.
+- Quando suportado pelo provider, a aplicação deve enumerar os modelos instalados/disponíveis em runtime e permitir selecionar outro perfil compatível. A ausência de um modelo local deve ser mostrada como indisponibilidade; não iniciar download/instalação implícitos.
+- Trocar o modelo ativo é uma operação validada: validar configuração e disponibilidade, atualizar capabilities para o alvo e somente então ativar a nova seleção de forma atômica. Se qualquer etapa falhar, preservar a seleção ativa anterior e informar o motivo.
+- A seleção nova vale para novas requisições. Cada requisição em andamento mantém snapshot imutável de provider, model ID, endpoint e configuração; não mudar o destino no meio de uma geração. Uma conversa pode continuar com o modelo selecionado para a próxima mensagem, mas não alterar retroativamente as requisições anteriores.
+- A seleção não pode exigir recompilação nem alterações no domínio para trocar entre modelos suportados pelo mesmo adapter. Adicionar provider diferente exige adapter/contrato e decisão de produto próprios; não significa aceitar providers desconhecidos.
+- CapabilitySet e métricas devem permanecer associadas ao modelo/revisão/endpoint efetivos, e não ser reutilizadas automaticamente para outro modelo.
+
 ## Port mínimo
 
 - validate_config(profile) → ConfigValidation
@@ -12,6 +22,8 @@ Normalizar o ciclo de chamada sem fingir que providers oferecem capabilities igu
 - stream(request, deadline, cancellation) → stream de eventos tipados, quando suportado
 - cancel(request_id) → CancelOutcome, quando suportado
 - health/check connection → resultado sem registrar conteúdo ou credencial
+- list_models(profile) → catálogo com IDs técnicos e estado instalado/disponível
+- discover_capabilities(profile) → capabilities verificadas, datadas e vinculadas à revisão exata do modelo
 
 Não tornar embeddings, image generation, audio, multimodal, tool-calling ou structured output implícitos.
 
@@ -30,9 +42,19 @@ CapabilitySet deve registrar, por provider/model/endpoint e data da verificaçã
 
 Capability desconhecida é unsupported até prova. Nunca inferir apenas pelo nome do modelo.
 
+## Caso de uso de seleção
+
+A descoberta do catálogo e das capabilities é assíncrona e deve ocorrer fora da thread de renderização. A aplicação reserva um ticket por tentativa de troca; somente a tentativa mais recente pode confirmar a seleção. A atualização do estado ativo ocorre em uma única etapa após:
+1. encontrar o ID exato no catálogo do provider selecionado;
+2. confirmar disponibilidade instalada;
+3. obter capabilities vinculadas ao provider, modelo e revisão exatos;
+4. confirmar que text generation é suportada e verificada.
+
+Qualquer falha mantém a seleção ativa anterior. Cada nova requisição obtém um snapshot imutável da seleção ativa. Trocas subsequentes não modificam snapshots já emitidos. Capabilities opcionais desconhecidas permanecem Unknown/unsupported.
+
 ## Request/response
 
-Request contém messages/context selecionados, parâmetros suportados, request ID/correlation ID e deadline. Não contém secret no DTO comum. Secret é resolvido somente dentro do adapter de transporte.
+Request contém messages/context selecionados, parâmetros suportados, request ID/correlation ID, deadline e snapshot do perfil provider/model selecionado. Não contém secret no DTO comum. Secret é resolvido somente dentro do adapter de transporte. O snapshot impede que uma troca de modelo redirecione silenciosamente uma geração já iniciada.
 
 Stream events: Started, Delta, Usage(optional), Completed, Failed, Cancelled/CancelRequested, OutcomeUnknown. Evento deve ter sequência e request ID. Partial não é final.
 

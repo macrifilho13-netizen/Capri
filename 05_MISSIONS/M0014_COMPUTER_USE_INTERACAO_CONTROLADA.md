@@ -123,3 +123,22 @@ Aplicar DoD. Só alterar estado para `DONE` após todos os AC obrigatórios esta
 Você é o agente de desenvolvimento da Capri. Antes de atuar, leia `README.md`, `AGENTS.md`, `AI_RULES.md`, `QUICK_REFERENCE.md`, `01_GOVERNANCE/OPERATING_CONTRACT.md`, `01_GOVERNANCE/DEFINITION_OF_DONE.md`, `01_GOVERNANCE/SECURITY_RULES.md`, `01_GOVERNANCE/HUMAN_APPROVALS.md`, `01_GOVERNANCE/DECISION_LOG.md`, `02_PRODUCT/PRODUCT_VISION.md`, `02_PRODUCT/V1_SCOPE.md`, `02_PRODUCT/REQUIREMENTS.md`, `03_ARCHITECTURE/ARCHITECTURE_PRINCIPLES.md`, `04_ROADMAP/ROADMAP.md`, `07_STATE/PROJECT_STATE.md`, `07_STATE/MISSION_BOARD.md` e esta missão integralmente.
 
 Confirme repo/branch/commit/working tree e que dependências (M0013, M0011) estão `DONE` com evidências. Execute exclusivamente **M0014 — Computer Use — interação controlada**. Objetivo: Adicionar ações de desktop individualizadas, aprovadas e verificadas, sem controle irrestrito. Resultado esperado: Action dispatcher com preview, approval, execução limitada, pós-condição, cancelamento e kill switch. Siga tarefas, limites e ACs. Não invente estado, APIs, comandos ou resultados. Faça mudanças incrementais e preserve trabalho existente. Para tecnologias mutáveis, consulte a documentação oficial da revisão realmente usada. Não faça merge/publicação/ação sensível sem aprovação humana. Ao terminar, valide cada AC, atualize estado/board/risco/backlog/decisões, preencha este relatório e escreva o próximo prompt em `09_PROMPTS/NEXT_SESSION_PROMPT.md`. Apresente resumo, evidências, testes e limitações. Se bloqueado, pare no limite seguro e registre o próximo passo específico.
+
+## Complemento de planejamento — fronteira entre ação assistida e autonomia
+
+M0014 permanece responsável pela ação assistida delimitada da baseline 1.0. A extensão para workflows sem confirmação a cada ação não deve ser implementada dentro desta missão nem introduzida implicitamente.
+
+- Toda ação de Computer Use é proposta tipada e resolvida contra janela/processo/elemento atuais; preview exibe aplicação, alvo, operação e efeito esperado.
+- Preferir padrões semânticos UI Automation. Entrada por coordenadas/teclado só pode ser fallback excepcional, limitado ao alvo explícito, com preview, approval e verificação posterior.
+- Cada ação mutável revalida locator imediatamente antes da execução e verifica pós-condição. Divergência, alvo stale ou estado desconhecido interrompe a sequência.
+- Abrir aplicações será capability de launch tipada definida em M0021, não shell ou linha de comando livre. Interação com conteúdo da janela continua no dispatcher Computer Use.
+- Não introduzir AUTOMATION_SESSION, auto-approval genérico, execução em lote sem fronteira de policy ou acesso elevado. Kill switch interrompe novas ações e propaga cancelamento quando suportado.
+- O modo Autônomo Controlado, com autorização de tarefa para LOW_RISK delimitado, está especificado em M0022 e exige Change Request e aprovação antes de implementação.
+
+### Critérios complementares de aceitação
+- [ ] **AC-M0014-08:** Target/locator é revalidado imediatamente antes da ação; troca de janela, PID, processo ou elemento invalida a autorização.
+  - Evidência: testes de target stale, troca de foco e replay.
+- [ ] **AC-M0014-09:** Nenhum caminho de ação chama shell, executa script ou recebe permissões diretas de processo/UI fora do dispatcher aprovado.
+  - Evidência: teste arquitetural e inspeção estática.
+- [ ] **AC-M0014-10:** Timeout/falha após ação mutável resulta em UNKNOWN até reconciliação da pós-condição; não existe retry automático cego.
+  - Evidência: testes fault-injection antes/depois da ação.

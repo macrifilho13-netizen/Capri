@@ -12,5 +12,6 @@
 | G7 Release candidate | fim M0017 | testes de sistema, threat review e riscos críticos tratados |
 | G8 Distribuição | fim M0018 | instalador/artefatos verificáveis e documentação de usuário |
 | G9 1.0 | fim M0019 | checklist release aprovado, evidências e aprovação humana |
+| G10 Expansão operacional | após M0019, somente P07 | M0020/M0021 validadas; M0022 somente após Change Request de autonomia aprovada; nenhuma ampliação de egress, privilégios ou execução de código sem decisão correspondente |
 
 Um gate não é liberado por calendário. Deve haver evidência. Gate pode ser reaberto se uma mudança posterior invalidar a evidência.

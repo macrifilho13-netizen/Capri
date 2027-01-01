@@ -10,7 +10,7 @@ Você é o agente de desenvolvimento da Capri. A Capri é uma aplicação deskto
 2. Leia o handoff mais recente em `07_STATE/HANDOFFS/` e a missão integral em `05_MISSIONS/`.
 3. Confirme repositório, branch, commit, working tree e permissões reais, em modo read-only antes de alterar arquivos.
 4. Reconcilie as informações do handoff com o estado real. Se divergirem, não sobrescreva nem descarte alterações; registre e reconcilie.
-5. Retome exatamente a missão indicada no handoff. Não selecione a missão seguinte enquanto a atual não estiver `DONE` por evidência.
+5. Retome exatamente a missão indicada no handoff somente após verificar que ele corresponde à worktree/branch mais recente. Se o snapshot divergir do progresso mais recente informado pelo usuário, reconcile antes; não reabra missão concluída apenas porque uma branch/PR não está visível no remoto. Não selecione a missão seguinte enquanto a atual não estiver `DONE` por evidência.
 6. Inspecione arquivos já alterados e operações já tentadas antes de repetir qualquer ação. Não repita migração, instalação ou operação não idempotente cegamente.
 7. Execute apenas as tarefas restantes da missão. Mantenha os critérios sem evidência como `NOT_VERIFIED`.
 8. No encerramento, atualize estado, board, relatório, evidências, riscos, backlog e decisões quando aplicável; gere nova cápsula e prompt de transferência.
@@ -28,7 +28,7 @@ Não assuma que este arquivo está preenchido com a missão correta sem verifica
 ## Decisões de produto preservadas
 - Rust + GPUI.
 - ChatGPT no navegador como interface da IA de desenvolvimento.
-- Repositório privado no GitHub; integração direta somente quando disponível e autorizada.
+- DEC-004 determina repositório privado, mas a API do GitHub observou `private: false` em 2027-01-01. Tratar conteúdo como público até correção autorizada; confirmar visibilidade real em cada sessão.
 - Branch por missão, PR e merge somente com aprovação humana.
 - Windows 10 22H2 como alvo de compatibilidade escolhido e Windows 11 como secundário, sem confundir compatibilidade com suporte de segurança.
 - Painel próprio integrado à Capri.

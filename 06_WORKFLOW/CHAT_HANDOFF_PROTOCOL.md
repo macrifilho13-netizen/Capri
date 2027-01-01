@@ -21,7 +21,7 @@ A transferência precisa permitir que outro modelo, em outro chat e sem acesso a
 
 ## 2. Unidade de troca de chat
 
-- A unidade padrão é **uma missão** (`M0001` a `M0019`).
+- A unidade padrão é **uma missão**. O plano-base da 1.0 abrange M0001–M0019; as extensões M0020–M0022 pertencem à P07 pós-1.0 e só podem começar após os gates e aprovações indicados.
 - O chat que conclui uma missão não deve iniciar a implementação da missão seguinte.
 - Após a revisão e o encerramento formal, a IA prepara o contexto completo e o prompt para o novo chat.
 - O usuário abre outro chat e envia o conteúdo integral de `09_PROMPTS/NEXT_SESSION_PROMPT.md` como primeira mensagem.
@@ -42,7 +42,7 @@ O novo chat deve aplicar esta ordem:
 8. Prompt recebido no novo chat.
 9. Histórico de conversas anteriores, somente se o usuário o fornecer e apenas como referência secundária.
 
-O prompt de transferência não pode sobrepor evidências mais recentes do repositório. Se houver divergência, o novo chat deve parar antes de alterar arquivos, registrar a divergência e reconciliar o estado.
+O prompt de transferência não pode sobrepor evidências mais recentes do repositório. A ausência de branch/PR remota não prova ausência de trabalho local. Declarações recentes do usuário sobre progresso posterior devem levar o agente a procurar a worktree, branch, artefatos e evidências correspondentes; não podem ser descartadas por causa de snapshot antigo. Ao mesmo tempo, não se marca `DONE` apenas pelo relato: exige-se evidência revisável. Se o workspace ou prova não estiver acessível, registrar `RECONCILIATION_REQUIRED/NOT_VERIFIED`, preservar os registros de missão existentes e não selecionar/reabrir missão até reconciliar.
 
 ## 4. Artefatos obrigatórios de transferência
 
@@ -75,7 +75,7 @@ A cápsula em `07_STATE/CURRENT_CONTEXT.md` deve conter no mínimo:
 - Produto exclusivo Capri 1.0.
 - Produto implementado em Rust + GPUI.
 - ChatGPT no navegador como interface de trabalho da IA de desenvolvimento.
-- Repositório privado no GitHub; integração direta quando conectada e autorizada.
+- DEC-004 define a intenção de repositório privado; a verificação de 2027-01-01 encontrou `private: false` no GitHub. Registrar a visibilidade real da sessão e tratar conteúdo como público enquanto a divergência não for corrigida por ação autorizada.
 - Branch por missão e PR; merge somente com aprovação humana.
 - Windows 10 22H2 como alvo de compatibilidade escolhido e Windows 11 como alvo secundário, com ressalva explícita sobre ciclo de suporte.
 - Painel próprio de desenvolvimento/operação dentro da Capri.
@@ -178,6 +178,8 @@ O novo chat não deve pedir ao usuário para repetir decisões já documentadas.
 ## 9. Regras contra perda, duplicação e corrupção de contexto
 
 - Não confiar em memória implícita do modelo, nomes de arquivos sem verificar existência ou resumos narrativos sem evidência.
+- Snapshot remoto antigo não é fonte suficiente para reabrir missão. Antes de alterar estado, procurar o trabalho no branch/workspace de desenvolvimento e verificar AC/evidências. Se indisponível, preservar o conteúdo histórico e sinalizar a lacuna.
+- Não marcar como pendente uma missão que o usuário identifica como concluída sem primeiro verificar o workspace/branch atual. Não marcá-la como DONE sem evidência persistente.
 - Não copiar segredos, tokens, chaves, cookies, dados pessoais desnecessários ou conteúdo privado para a cápsula ou prompt.
 - Não embutir logs integrais enormes; registrar caminho do log, comando, resultado resumido e trecho relevante sanitizado.
 - Não omitir falhas para reduzir o tamanho do prompt.

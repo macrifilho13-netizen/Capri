@@ -12,7 +12,7 @@
 | Repositório | https://github.com/macrifilho13-netizen/Capri |
 | Visibilidade | **Público** (`private: false`) em 2027-01-01; diverge da DEC-004 (privado). Tratar conteúdo como público. |
 | `main` | `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` — snapshot de 2026-12-17. |
-| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `eaf3fb73d345f1750a8847555c0e816acf296237` (últimos commits apenas documentais; código permanece em `6544d3e`). |
+| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `07c4f9b2b1d21c4f11308bd542e07c7932569726` (últimos commits apenas documentais; código permanece em `6544d3e`). |
 | PR #15 | Aberta, Draft, sem merge; M0007 IN_PROGRESS. |
 | Branch documental | `docs/operational-capabilities-mission-refresh` — PR #16, aberta e Draft. |
 | Worktree local | **NOT_VERIFIED** — não disponível nesta sessão. |
@@ -86,3 +86,13 @@ Comentário de revisão registrado na PR #15 (review id `6585542684`). É um blo
 - O risco M0007-R5 descreve reparse points/junctions, hard links e TOCTOU no repositório de configuração; permanece OPEN e bloqueia AC-02/03.
 - Cap-std 4.0.3 é apenas uma alternativa técnica a avaliar: fornece operações filesystem relativas a um `Dir` aberto e documenta suporte Windows, mas ainda requer revisão de dependências/MSRV/licença e testes específicos; não foi adicionada ao Cargo.toml nem validada nesta sessão.
 - A worktree local permanece NOT_VERIFIED; não foram executados cargo fmt/clippy/test/build locais.
+
+
+## Atualização de CI M0007 — 2027-01-01, 19:33 BRT
+
+- PR #15 permanece aberta/Draft. HEAD documental atual: `07c4f9b2b1d21c4f11308bd542e07c7932569726`. Os commits recentes atualizam somente Markdown/evidências; o código de produção permanece no SHA `6544d3ea5a9e6ba95ef853fca59f18a0fe9fc183`.
+- Run #245 (push, SHA 6544d3e) segue com status API `IN_PROGRESS` no job Windows x64, sem atualização desde 19:22:40 e sem arquivo de log disponível. Não classificar como PASS nem FAIL.
+- Run #248 (PR, SHA 856f3bb) terminou `CANCELLED` nas tentativas 1 e 2. Na tentativa 2, os jobs Windows x64, Ollama live e Windows 11 GUI foram todos CANCELLED.
+- O relatório M0007 e AC-02/AC-03 foram atualizados na branch da missão para apontar M0007-R5 e o estado cancelado do CI. AC-02/03 permanecem `NOT_VERIFIED`; M0007 `IN_PROGRESS`.
+- M0007-R5 continua OPEN: persistência por caminho não demonstrou proteção contra reparse points/junctions, hard links e TOCTOU. Cap-std é candidato de estudo, não foi adicionado nem validado.
+- Sem checkout local, `cargo fmt`, `cargo clippy`, `cargo test`, `cargo build` e PowerShell não foram executados nesta sessão.

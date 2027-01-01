@@ -2,7 +2,7 @@
 
 **Fase:** P02  
 **Ordem:** 06  
-**Estado:** `IN_PROGRESS` — 4/6 AC PASS somente no SHA anterior validado pelo CI #222 (`60afa400`). A configuração tipada/persistente e a integração da preferência na UI foram adicionadas em commits posteriores; a validação desse novo código permanece pendente. AC-02/03 continuam `NOT_VERIFIED`.  
+**Estado:** `IN_PROGRESS` — 4/6 AC PASS (AC-01, 04, 05 e 06); 2/6 `NOT_VERIFIED` (AC-02 e AC-03). A CI #252 passou em 3/3 jobs no HEAD 07c4f9b; configuração persistente e UI agora têm cobertura de build/testes, mas M0007-R5 (reparse points, hard links e TOCTOU) ainda bloqueia a aprovação de AC-02/03 e o encerramento.  
 **Dependências:** M0005 (`DONE`), M0003 (`DONE`); M0006 (`DONE`) confirmada como contexto de shell.  
 **Branch:** `mission/M0007-provider-lifecycle`.  
 **Base inicial da branch:** `0b805d71ac73e3bd6a1b22853a8bda08132be8f1`.  
@@ -101,7 +101,7 @@ Esta missão transforma uma parte do roadmap em resultado verificável. Ela não
 | ID | Risco | Impacto | Mitigação/evidência | Estado |
 |---|---|---|---|---|
 | M0007-R1 | Adapter ou fluxo de seleção pode ficar acoplado ao Qwen3.5:2b e impedir troca futura | O produto ficaria limitado ao primeiro modelo aprovado | Adapter genérico por provider; model ID como configuração; catálogo, validação e troca com preservação da seleção anterior; testes com pelo menos dois modelos de fixture quando viável | OPEN |
-| M0007-R2 | Persistência local selecionada pode não ser aplicada ou persistir incorretamente em todos os cenários Windows aprovados | Credenciais podem desaparecer, ficar acessíveis fora do escopo ou falhar sem diagnóstico | Definir explicitamente CRED_PERSIST_LOCAL_MACHINE; validar sessões, logoff/login, restart, outro usuário, perfil ausente e erros; falhar fechado | OPEN — implementação/testes pendentes |
+| M0007-R2 | Persistência local selecionada pode não ser aplicada ou persistir incorretamente em todos os cenários Windows aprovados | Credenciais podem desaparecer, ficar acessíveis fora do escopo ou falhar sem diagnóstico | DEC-014 define CRED_PERSIST_LOCAL_MACHINE; CI #252 confirmou gravação, leitura em novo token de logon do mesmo SID e exclusão. Isolamento entre SIDs, reinício completo, perfil ausente e demais cenários ADR continuam pendentes; falhar fechado. | MITIGATED — matriz incompleta |
 | M0007-R3 | Endpoint não confiável ou egress fora do escopo selecionado | Exposição de contexto a host indevido | Loopback para provider local; HTTPS/origem verificados para remoto; sem endpoint custom permissivo | OPEN |
 | M0007-R4 | Capabilities, rate limit e cancelamento diferem por modelo/versão | Falsa promessa ou estado inconsistente | Descobrir/testar por provider/model/endpoint e registrar data; desconhecido = unsupported | OPEN |
 | M0007-R5 | Repositório de configuração pode seguir reparse points/junctions ou sofrer troca de caminho entre verificação e uso (TOCTOU); hard links também precisam ser tratados | Leitura/gravação fora do objeto de configuração pretendido e corrupção de dados | Usar diretório aberto por handle e operações relativas ao handle; provar comportamento Windows para junctions/reparse points e hard links; validar identidade/link count do arquivo aberto; testar substituição concorrente e rename/remove com diretório fixado. Avaliar cap-std como candidato, sem presumir que resolve todos os casos antes dos testes. | OPEN — bloqueia AC-02/AC-03 |
@@ -177,3 +177,16 @@ A revisão estática de provider_configuration_file.rs apontou que symlink_metad
 - Run #248 (PR, SHA `856f3bb`) terminou `CANCELLED` na tentativa 1 e também na tentativa 2. Na tentativa 2, os jobs Ollama live, Windows x64 e Windows 11 GUI terminaram CANCELLED.
 - O HEAD `4142356` e os commits documentais seguintes não alteram Rust. A ausência de execução dos testes no novo código é mantida como pendência de evidência, não como falha de teste.
 - AC-02/AC-03 continuam `NOT_VERIFIED`; M0007 continua `IN_PROGRESS`.
+
+## Addendum de continuidade — CI #252 e estado de segurança (2027-01-01)
+
+- HEAD validado: 07c4f9b2b1d21c4f11308bd542e07c7932569726; branch mission/M0007-provider-lifecycle; PR #15 permanece aberta e Draft.
+- GitHub Actions run #252 (53188391594), evento pull_request, conclusão SUCCESS, 3/3 jobs. Relatório: 07_STATE/EVIDENCE/M0007/CI-RUN-252-2027-01-01.md.
+- Windows Server 2022 / x64: cargo fmt --all -- --check, Clippy de workspace com -D warnings, testes de workspace e validação de fronteiras arquiteturais passaram. O teste do Credential Manager gravou uma credencial dummy, recuperou-a em processo separado com novo token de logon do mesmo SID e a apagou.
+- Windows 11 Enterprise em host ARM64: compilação/teste do alvo x64, abertura e encerramento da janela GPUI, capturas e probes de foco/teclado passaram. Isso não é validação em hardware x64 nativo.
+- Integração Ollama live: runtime fixado e verificado; catálogo retornou dois modelos, /api/show validou capabilities de qwen3.5:2b, a troca para qwen3.5:0.8b preservou o snapshot anterior e /api/chat concluiu inferência real.
+- A configuração tipada/versionada em LocalAppData, as validações fail-closed, a UI de preferência e os testes de substituição/remoção passaram no workspace. A UI salva/remove preferência de modelo; não implementa ainda o ciclo completo de cadastrar/remover credencial real.
+- **Não promover AC-02 nem AC-03.** A revisão estática #6585542684 identificou que o acesso ao arquivo continua baseado em caminho, sem prova de rejeição de todos os reparse points/junctions, de hard links e de mitigação da corrida TOCTOU. M0007-R5 permanece OPEN e bloqueia ambos os critérios.
+- Limites restantes: corrigir a fronteira de filesystem usando handle/identidade do objeto e operações relativas ao diretório fixado; testes Windows para junction/reparse point, hard link e substituição/remoção concorrente; inspeção end-to-end de config/log/export; fluxo UI de credenciais; isolamento entre usuários e reinício completo; Windows 10 22H2 e hardware x64 físico.
+- O run #246 no código anterior foi cancelado; o run #245 push foi bem-sucedido, e o run #252 é a validação PR completa do HEAD 07c4f9b.
+- Estado: 4/6 AC PASS, 0 FAIL, 2 NOT_VERIFIED; M0007 IN_PROGRESS. M0008 continua BLOCKED. Nenhuma missão concluída foi reaberta, nenhum merge foi executado e main não foi alterada.

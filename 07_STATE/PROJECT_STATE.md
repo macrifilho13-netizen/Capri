@@ -12,7 +12,7 @@
 | Repositório | https://github.com/macrifilho13-netizen/Capri |
 | Visibilidade | **Público** (`private: false`) em 2027-01-01; diverge da DEC-004 (privado). Tratar conteúdo como público. |
 | `main` | `0b805d71ac73e3bd6a1b22853a8bda08132be8f1` — snapshot de 2026-12-17. |
-| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `e08473d26cac00bd2cfdeb95846aeed30da980dd`. |
+| Branch M0007 | `mission/M0007-provider-lifecycle` — HEAD `f0c31c194dba202d0ee9d4873cfa56c87049195a`. |
 | PR #15 | Aberta, Draft, sem merge; M0007 IN_PROGRESS. |
 | Branch documental | `docs/operational-capabilities-mission-refresh` — PR #16, aberta e Draft. |
 | Worktree local | **NOT_VERIFIED** — não disponível nesta sessão. |
@@ -27,7 +27,7 @@
 
 ## M0007 — implementação e validação remota
 
-PR #15 HEAD: `e08473d26cac00bd2cfdeb95846aeed30da980dd`.
+PR #15 HEAD: `f0c31c194dba202d0ee9d4873cfa56c87049195a`.
 
 Implementação documentada na branch:
 - seleção/catálogo de modelos Ollama e snapshots de requisição;
@@ -38,8 +38,10 @@ Implementação documentada na branch:
 
 **Evidências de CI:**
 - Run #222, SHA `60afa4000f4c8c6853c9815bcb7792cc25d2241c`: SUCCESS 3/3 jobs. AC-01, AC-04, AC-05 e AC-06 foram registrados PASS; AC-02 e AC-03 permaneceram NOT_VERIFIED. Esse resultado não valida os commits posteriores.
-- Run #239, SHA `e08473d26cac00bd2cfdeb95846aeed30da980dd`, evento push: **CANCELLED**. O job Windows x64 foi cancelado durante a etapa de validação; o teste de Credential Manager foi skipped. Ollama e GUI foram skipped por filtro do evento push.
-- Run #240, mesmo SHA, evento pull_request: **CANCELLED** nos três jobs. Windows x64 foi cancelado durante a etapa de validação; Ollama foi cancelado durante o build do smoke; GUI foi cancelada durante teste/build. Nenhum dos três concluiu validação final.
+- Run #239, no SHA `e08473d`, evento push: **CANCELLED**; o job Windows x64 falhou na etapa de validação e foi cancelado; Ollama e GUI foram skipped pelo evento push.
+- Run #240, no SHA `e08473d`, evento pull_request: **CANCELLED** nos três jobs; passos de validação/build foram cancelados.
+- Run #241/#242, no SHA `36e1e366`, foram interrompidos por `rustfmt` na nova asserção de substituição/remoção.
+- HEAD atual avançou para `f0c31c194dba202d0ee9d4873cfa56c87049195a`, que adiciona `valid_configuration_can_be_replaced_and_removed`. Runs #243 (push) e #244 (pull_request) estavam IN_PROGRESS na última consulta; sem resultado final observado.
 - Não executar testes locais nesta sessão: não havia checkout nem terminal Windows/Rust disponível.
 
 Matriz conservadora no HEAD atual: AC-01/04/05/06 têm evidência PASS apenas no SHA anterior do run #222; a continuidade do código posterior não foi revalidada. AC-02 e AC-03 seguem NOT_VERIFIED. M0007 permanece IN_PROGRESS; não promover critério com base em run cancelado.
